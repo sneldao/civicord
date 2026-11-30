@@ -313,6 +313,10 @@ Program: <https://dorahacks.io/hackathon/2349/detail> · rules:
 [forum topic 205](https://forum.anna.partners/t/turn-your-ai-agents-apps-into-recurring-monthly-grants-join-the-anna-ai-os-founding-builder-program-up-to-80k-month-pool/205)
 (read 2026-11-16; the 16 November entry here was written from a summary and
 had the window, the money and the multi-app rule wrong — corrected below).
+**2026-11-30: deep ecosystem research landed — platform mechanics, review
+criteria, the store's white space and where Civicord fits are now in
+[anna-ecosystem.md](anna-ecosystem.md); the app itself was rebuilt
+mention-first the same day.**
 
 | | |
 |---|---|
@@ -404,12 +408,19 @@ no deploy. A re-audit means regenerating the snapshot and cutting a version.
   `leadLine`, now exported from `mcp/ledger.mjs` and used by `seatAnswer`
   itself, so the MCP tool and the app speak one sentence. `npm run check` in
   `mcp/` passed after the change.
-- 19 tests + 11 smoke checks, `anna-app validate --strict`, one run through
-  the local dev harness. Uncommitted; nothing published or submitted.
+- **2026-11-30 status: committed (2ae8981, then the mention-first rebuild
+  daf83d1) — 29 tests + 11 smoke checks, `anna-app validate --strict`
+  passes.** The app now renders directly from `open_app_view` payloads
+  (`{"seat": "…"}` — deterministic, zero model calls) and offers the
+  labeled, never-saved AI live check (host agent session). Full mechanics
+  and positioning: [anna-ecosystem.md](anna-ecosystem.md).
 
-The verdict above stands on priority: third of three. The AI-native question
-has been posted but remains unanswered; do not spend a review round until
-Anna staff answer whether closed-set routing counts as an AI-native core.
+The AI-native question has been posted and remains unanswered (re-checked
+2026-11-30 — one post, no replies); do not spend a review round until
+Anna staff answer whether closed-set routing counts as an AI-native core —
+or until the three same-portfolio apps already in review (doorknock,
+databard, brume) reveal the bar in practice. A follow-up post referencing
+the March-31 window is drafted and ready.
 
 **Posted 2026-11-17** as topic 594 in Developers:
 <https://forum.anna.partners/t/review-criteria-question-does-closed-set-model-routing-count-as-an-ai-native-core/594>

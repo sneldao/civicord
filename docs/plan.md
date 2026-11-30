@@ -26,7 +26,9 @@ Delivery phases, current priorities, and risks. Last updated 2026-11-30 UTC.
 >    ~Mar (see [cadence.md](cadence.md)).
 > 6. **Publish the HackerNoon draft** ([hackernoon-decentralize-ai.md](hackernoon-decentralize-ai.md))
 >    — Round 2 open until Feb; doubles as shipping the significance findings.
-> 7. **Anna** — ✅ built, tests green and committed 2026-11-30 (11/11 checks +
+> 7. **Anna** — ecosystem research in [anna-ecosystem.md](anna-ecosystem.md)
+>    (platform mechanics, review criteria, store white space, Founding
+>    Builder economics). ✅ built, tests green and committed 2026-11-30 (11/11 checks +
 >   smoke, `anna-app validate --strict` passes, snapshot parity holds against
 >   the `leadLine` refactor); same day rebuilt **mention-first** from the
 >   ecosystem research: `open_app_view` payloads name a seat and the record

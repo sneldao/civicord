@@ -27,6 +27,20 @@ party-neutral: any campaign points it at any party, including their own.
 Built for the Campaign Lab hack night; persona notes in
 [docs/personas.md](docs/personas.md) §2b.
 
+**2026-11-30 UTC · Anna app rebuilt mention-first after deep ecosystem research.**
+The Anna platform treats apps as capabilities the assistant summons, not
+destinations — so the Civicord app now renders a record directly from an
+`open_app_view` payload that names a seat (deterministic, zero model calls),
+keeps the ask-box flow for free-text questions, and adds a labeled
+**AI live check** (host agent session fetching the recorded campaign sites
+right now) whose output is never saved — the committed snapshot stays the
+only citable answer. The research doc covers the platform mechanics, the
+published review criteria, the store's civic-app white space (zero
+competitors), and the Founding Builder Program economics (Tier E 200 MAU =
+$50/mo, portfolio-level, window to March 31 2027):
+[docs/anna-ecosystem.md](docs/anna-ecosystem.md). 29 tests + smoke,
+`validate --strict` pass; submission still gated on the topic 594 answer.
+
 **2026-11-30 UTC · Take-the-pen finish: the acceptance flow is closed.** A claim
 or correction no longer dead-ends at "queued for review": the candidate record
 page now fetches that record's queue rows and decisions live and renders them
