@@ -144,6 +144,15 @@ issues to *resolving* them. What this means for Civicord:
   and a meaningful result — a bare `storage.set` does not count, a
   successful `llm.complete` producing the result can.
 
+### Roadmap: v0.3.0 — the record instrument
+
+After the review resolves: the personal civic watchlist — pin any public
+page, byte-true snapshots via the host's `web.fetch`, deterministic
+sentence diffs, citation share cards on the platform's `share.*` growth
+loop, the UK ledger as bundled day-one content. The universal layer that
+makes the app useful to any politically engaged user anywhere. Spec:
+[anna-watchlist.md](anna-watchlist.md).
+
 ### Submission record (2026-11-30 — submitted)
 
 **Submitted for review, v0.2.1 pinned (re-pinned from v0.2.0 minutes after

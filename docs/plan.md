@@ -53,6 +53,12 @@ Delivery phases, current priorities, and risks. Last updated 2026-11-30 UTC.
 >   portfolio-level with doorknock/databard/brume). Next: watch for the
 >   review outcome — feedback arrives by email; rejection is recoverable
 >   (edit + resubmit).
+>    - **Next (v0.3.0, post-review): the personal civic watchlist** — the
+>      abstraction leap to "useful no matter where you are": pin any public
+>      page (host `web.fetch`, byte-true snapshots in user storage),
+>      deterministic sentence diffs, citation share cards via the
+>      platform's `share.*` loop, the UK ledger as bundled day-one content.
+>      Spec: [anna-watchlist.md](anna-watchlist.md).
 > 8. **France 2027** — the second-jurisdiction proof; spike notes in
 >    [france-2027.md](france-2027.md).
 > 9. **Frontend polish backlog** (2026-11-30 product design review,
