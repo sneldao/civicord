@@ -116,6 +116,7 @@ export function parseRoute(text, shortlistSeats) {
  *   {seat: "Clacton"}      → deterministic shortlist; 1 match → direct render,
  *                            >1 → tappable shortlist, 0 → no-match
  *   {question: "..."}      → prefill the ask box (the person presses Ask)
+ *   {url: "..."}           → open the watchlist with the pin form prefilled
  *
  * Extras {candidates, focus} are sanitized against the closed sets exactly
  * like parseRoute; anything invalid degrades to the safe default instead of
@@ -137,6 +138,10 @@ export function routePayload(payload, index) {
   }
   if (typeof payload.question === "string" && payload.question.trim()) {
     return { kind: "prefill", question: payload.question };
+  }
+  // {"url": "..."} — the watchlist payload: prefill the pin form.
+  if (typeof payload.url === "string" && payload.url.trim()) {
+    return { kind: "pin", url: payload.url.trim() };
   }
   return null;
 }

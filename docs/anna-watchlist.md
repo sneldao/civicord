@@ -3,8 +3,13 @@
 **Pin any public page. Keep what it said. See what changed. Cite it with
 its limits.**
 
-Status: spec, 2026-11-30 — build **after** the v0.2.1 review resolves
-([anna-ecosystem.md](anna-ecosystem.md) has the submission record). This
+Status: **increment 1 built 2026-11-30** (pins core + watchlist view +
+`{"url": "…"}` payload vocabulary + 12 new tests, 43/43 green,
+`validate --strict` passes — see anna/README.md Flow §6). Remaining
+before the 0.3.0 cut (still gated on the v0.2.1 review resolving): the
+citation share card (needs the `share.*` flow verified against the
+current harness), the `web.fetch` response-shape confirmation in the
+local harness, and fresh captures. This
 is the abstraction leap: from "we tracked UK candidates for you" to "track
 what you need tracked" — the same honest machinery, aimed at any public
 web presence anywhere in the world. The UK ledger stays in the bundle as

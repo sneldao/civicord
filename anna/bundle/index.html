@@ -34,6 +34,9 @@
           <button id="btn-ask" class="primary" type="button">Ask</button>
         </div>
         <div id="example-questions" class="examples"></div>
+        <div class="row-actions">
+          <button id="btn-show-watchlist" type="button" class="textlink">Watchlist — pin any public page ↗</button>
+        </div>
 
         <div id="shortlist-box" class="banner" hidden>
           <p class="kicker">Which seat did you mean?</p>
@@ -62,6 +65,24 @@
           </p>
           <p id="live-check-status" class="hint"></p>
           <div id="live-check-out" class="live-check-out"></div>
+        </div>
+      </section>
+
+      <section id="screen-watchlist" class="screen" hidden>
+        <p id="watchlist-lede" class="standing-line">Pin any public page. Keep what it said. See what changed. Cite it with its limits.</p>
+        <label class="kicker" for="pin-url-input">Pin a public page (public pages and public figures in public roles only)</label>
+        <div class="pin-row">
+          <input id="pin-url-input" type="url" placeholder="https://www.gov.uk/some-policy-page" />
+          <button id="btn-pin" class="primary" type="button">Pin</button>
+        </div>
+        <p id="pin-status" class="hint" role="status" aria-live="polite"></p>
+        <div id="pin-list"></div>
+        <div class="row-actions">
+          <button id="btn-watchlist-back" type="button" class="textlink">← Back to the ledger ask</button>
+        </div>
+        <div id="pin-limits" class="limits">
+          <span class="block-label">Limits — always</span>
+          <ul class="plain" id="pin-limits-list"></ul>
         </div>
       </section>
 

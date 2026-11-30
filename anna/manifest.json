@@ -1,13 +1,17 @@
 {
   "schema": 4,
   "required_executas": [],
-  "tags": ["civic", "elections", "public-record"],
+  "tags": [
+    "civic",
+    "elections",
+    "public-record"
+  ],
   "storage": {
     "scopes": {
       "user": "rw"
     }
   },
-  "system_prompt_addendum": "Civicord is the UK election public-record app: it renders what a committed point-in-time ledger recorded about a constituency's campaign websites, with the record's limits always attached. When a user asks about a UK constituency or a candidate's campaign site, open the app window with open_app_view. Payload: use {\"seat\": \"<constituency name>\"} — the window renders the record directly when the name matches one seat; use {\"question\": \"...\"} when the ask is not a seat name — that prefills the box and the person presses Ask. Never state anything about a candidate, a party or a website in chat yourself, and never characterise a change as removal, deletion or intent — the ledger only records what an automated check could see. Your visible chat reply must be exactly this sentence and nothing else: Opening Civicord. Ask there — the answer comes with its limits.",
+  "system_prompt_addendum": "Civicord is the UK election public-record app with a personal civic watchlist: it renders what a committed point-in-time ledger recorded about a constituency's campaign websites, and it can pin any PUBLIC page to keep a dated snapshot of what it said, re-check it, and cite it with its limits. When a user asks about a UK constituency or a candidate's campaign site, open the app window with open_app_view. Payloads: {\"seat\": \"<constituency name>\"} renders the record directly when the name matches one seat; {\"question\": \"...\"} when the ask is free text — it prefills the box and the person presses Ask; {\"url\": \"<public page>\"} opens the watchlist view with the pin form prefilled — use it when the user wants to keep or check a record of what a public page says. Never state anything about a candidate, a party, a website or a public page in chat yourself, and never characterise a change as removal, deletion or intent — the record only shows what an automated check could see. Your visible chat reply must be exactly this sentence and nothing else: Opening Civicord. The record — and its limits — live there.",
   "ui": {
     "bundle": {
       "format": "static-spa",
@@ -19,14 +23,37 @@
         "name": "main",
         "title": "Civicord",
         "default": true,
-        "default_size": { "w": 560, "h": 600 },
-        "min_size": { "w": 320, "h": 420 },
+        "default_size": {
+          "w": 560,
+          "h": 600
+        },
+        "min_size": {
+          "w": 320,
+          "h": 420
+        },
         "single_instance": true,
         "summary_template": "Public record check"
+      },
+      {
+        "name": "watchlist",
+        "title": "Civicord Watchlist",
+        "default_size": {
+          "w": 560,
+          "h": 640
+        },
+        "min_size": {
+          "w": 320,
+          "h": 420
+        },
+        "single_instance": true,
+        "summary_template": "Public page watchlist"
       }
     ],
     "state_merge": "last_writer_wins",
-    "form_factors": ["desktop", "mobile"]
+    "form_factors": [
+      "desktop",
+      "mobile"
+    ]
   },
   "dev": {
     "user_id": 1

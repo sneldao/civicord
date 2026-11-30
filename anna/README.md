@@ -20,6 +20,9 @@ the ledger code it is generated from.
 bundle/
   index.html / app.css / app.js   screens + host wiring (Public Record tokens)
   livecheck.js                   agent-session live check (labeled, never saved)
+  pins.js                        watchlist core: deterministic extract, sentence diff,
+                                 bounds, storage — no motive fields exist
+  watchlist.js                   pin/check flows over the host's web.fetch (one per action)
   data.js                         snapshot loader (index + lazy seat files)
   route.js                        shortlist(), buildRoutePrompt(), parseRoute(),
                                   routePayload() + sanitizeRouteExtras() (entry payloads)
@@ -64,6 +67,15 @@ scripts/build-snapshot.mjs        node --experimental-strip-types (Node ≥ 22.6
    focus, auditDate, at}`; Home reopens it rendered fresh from the snapshot.
    Saved answers contain snapshot strings only — live-check output never
    reaches storage.
+6. **Watchlist (v0.3.0)** — pin any PUBLIC page: one `web.fetch` → a
+   deterministic text extract → a dated, hash-pinned baseline snapshot in
+   the user's own storage. Check on press: one fetch → a deterministic
+   sentence diff (kept / no-longer-found / added counts + bounded
+   samples). Copy citation carries the pin's limits. `{"url": "…"}`
+   payloads open the watchlist with the pin form prefilled. Bounds by
+   construction: 32 KB stored text per check, 5 checks per pin, 100 pins;
+   one fetch per action; the schema has no field that could express
+   intent.
 
 ## Tests
 

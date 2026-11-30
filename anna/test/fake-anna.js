@@ -3,7 +3,7 @@
 // {items:[{key}], next_cursor}, web.search → {results:[…]}, llm.complete →
 // {content:{text}, stopReason, usage}.
 
-export function fakeAnna({ search, llm, agent } = {}) {
+export function fakeAnna({ search, llm, agent, fetchPage } = {}) {
   const store = new Map();
   const calls = { search: [], llm: [], set: [], get: [], agent: [], runs: [] };
 
@@ -35,6 +35,15 @@ export function fakeAnna({ search, llm, agent } = {}) {
       search: async (args) => {
         calls.search.push(args);
         return search ? search(args) : { results: [] };
+      },
+      // fake of the host-managed fetch (web/fetch): returns
+      // { content: { text } } — the shape watchlist.js normalizes first.
+      fetch: async (args) => {
+        calls.fetch = calls.fetch || [];
+        calls.fetch.push(args);
+        const page = fetchPage ? fetchPage(args) : null;
+        if (page == null) return { ok: false, error: { code: "not_found" } };
+        return { ok: true, result: { content: { text: page } } };
       },
     },
     llm: {

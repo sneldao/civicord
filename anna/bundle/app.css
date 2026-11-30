@@ -191,3 +191,10 @@ ul.plain li { margin-bottom: 5px; }
 }
 .live-check .kicker { color: var(--warn); }
 .live-check-out p { margin: 6px 0; font-size: 0.92em; overflow-wrap: anywhere; }
+
+/* Watchlist — the personal civic watchlist (v0.3.0). */
+.pin-row { display: flex; gap: 8px; margin: 6px 0 10px; }
+.pin-row input[type="url"] { flex: 1; }
+.pin-card { border-top: 1px solid var(--rule); padding: 10px 0 4px; }
+.pin-line { margin: 0; word-break: break-all; }
+.pin-card .row-actions { margin-top: 6px; }

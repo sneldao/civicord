@@ -5,6 +5,8 @@
 import { loadIndex, loadSeat } from "./data.js";
 import { shortlist, buildRoutePrompt, parseRoute, routePayload, sanitizeRouteExtras } from "./route.js";
 import { extractUrls, gateLiveCheck, runLiveCheck } from "./livecheck.js";
+import { PIN_LIMITS, listPins, pinStatusLine } from "./pins.js";
+import { pinUrl, checkPin } from "./watchlist.js";
 import { renderAnswer, answerAsText, HEADER } from "./render.js";
 import {
   readActiveTask,
@@ -31,6 +33,7 @@ const els = {
     ask: $("screen-ask"),
     run: $("screen-run"),
     answer: $("screen-answer"),
+    watchlist: $("screen-watchlist"),
     error: $("screen-error"),
   },
   standing: $("standing-line"),
@@ -131,6 +134,13 @@ function wireEntryPayload() {
       answerFor(r.slug, extras.candidates, extras.focus, p.question || r.seat.name, `p-${Date.now()}`);
       return;
     }
+    if (r.kind === "pin") {
+      renderWatchlist();
+      const input = document.getElementById("pin-url-input");
+      if (input) input.value = r.url;
+      showScreen("watchlist");
+      return;
+    }
     if (r.kind === "shortlist") {
       els.shortlistBox.hidden = false;
       renderShortlistOptions(r.seats);
@@ -208,7 +218,110 @@ const EXAMPLE_TEMPLATES = [
 ];
 
 function wire() {
-  els.startupRetry.onclick = () => boot();
+  els.startupRetry.onclick = () => // ── watchlist ───────────────────────────────────────────────────────────
+
+async function renderWatchlist() {
+  const list = document.getElementById("pin-list");
+  const limitsList = document.getElementById("pin-limits-list");
+  if (!list) return;
+  list.replaceChildren();
+  for (const l of PIN_LIMITS) {
+    if (limitsList && !limitsList.hasChildNodes()) {
+      const li = el("li", "", l);
+      limitsList.append(li);
+    }
+  }
+  let pins = [];
+  try {
+    pins = await listPins(anna);
+  } catch { /* the list stays empty */ }
+  if (!pins.length) {
+    list.append(el("p", "hint", "No pins yet. Pin a public page and the app keeps a dated snapshot of what it said."));
+    return;
+  }
+  for (const pin of pins) {
+    const card = el("div", "pin-card");
+    const head = el("p", "pin-line");
+    const a = el("a", "", pin.url);
+    a.href = pin.url;
+    a.rel = "noopener";
+    a.target = "_blank";
+    head.append(a);
+    card.append(head);
+    card.append(el("p", "hint", pinStatusLine(pin)));
+    const row = el("div", "row-actions");
+    const check = el("button", "ghost-btn");
+    check.type = "button";
+    check.textContent = "Check now";
+    check.onclick = () => checkNow(pin, check, card);
+    const copy = el("button", "ghost-btn");
+    copy.type = "button";
+    copy.textContent = "Copy citation";
+    copy.onclick = () => {
+      const lines = [
+        `Civicord watchlist — ${pin.url}`,
+        `Pinned ${new Date(pin.firstAt).toISOString().slice(0, 10)}.`,
+        pinStatusLine(pin),
+        "",
+        "LIMITS",
+        ...PIN_LIMITS.map((l) => `- ${l}`),
+      ].join("\n");
+      navigator.clipboard?.writeText(lines).then(() => {
+        copy.textContent = "Copied";
+        setTimeout(() => (copy.textContent = "Copy citation"), 1500);
+      }, () => {});
+    };
+    row.append(check, copy);
+    card.append(row);
+    list.append(card);
+  }
+}
+
+async function pinNow() {
+  const input = document.getElementById("pin-url-input");
+  const status = document.getElementById("pin-status");
+  if (!input || !status) return;
+  const url = input.value.trim();
+  if (!url) return;
+  status.textContent = "Fetching the page once — storing a dated snapshot…";
+  try {
+    const r = await pinUrl(anna, { url });
+    if (!r.ok) {
+      const copy = {
+        url: "That does not look like a public http(s) page.",
+        private: "Private and local addresses cannot be pinned — public pages only.",
+        duplicate: "That page is already on the watchlist.",
+        fetch: "The page could not be fetched — the site may be down or blocking. Nothing was stored.",
+        "no-text": "The page returned no readable text.",
+      };
+      status.textContent = copy[r.error] ?? "The pin was refused.";
+      return;
+    }
+    status.textContent = `Pinned. ${r.pin.checks[0].sentenceCount} sentences recorded, dated today — the record of what it said now exists.`;
+    input.value = "";
+    renderWatchlist();
+  } catch (e) {
+    status.textContent = `The pin could not be created — ${e?.message ?? "unknown error"}. Nothing was stored.`;
+  }
+}
+
+async function checkNow(pin, btn, card) {
+  const status = document.getElementById("pin-status");
+  if (btn?.disabled) return;
+  if (btn) btn.disabled = true;
+  if (status) status.textContent = "One fetch, then a deterministic diff…";
+  try {
+    const updated = await checkPin(anna, pin);
+    if (status) status.textContent = pinStatusLine(updated);
+    renderWatchlist();
+  } catch (e) {
+    if (status) status.textContent = `The check could not run — ${e?.message ?? "unknown error"}. The stored record is unchanged.`;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+boot();
   els.btnAsk.onclick = () => ask();
   els.question.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) ask();
@@ -218,6 +331,12 @@ function wire() {
   els.btnErrorRetry.onclick = () => ask();
   els.btnLast.onclick = () => { if (lastAnswer) openSaved(lastAnswer); };
   els.liveCheck?.addEventListener("click", () => liveCheckNow());
+  document.getElementById("btn-show-watchlist")?.addEventListener("click", () => { renderWatchlist(); showScreen("watchlist"); });
+  document.getElementById("btn-pin")?.addEventListener("click", () => pinNow());
+  document.getElementById("btn-watchlist-back")?.addEventListener("click", () => showScreen("ask"));
+  document.getElementById("pin-url-input")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") pinNow();
+  });
   els.btnCopy.onclick = () => {
     if (!currentBlocks) return;
     navigator.clipboard?.writeText(answerAsText(currentBlocks)).then(
@@ -392,6 +511,109 @@ async function refreshLast() {
     }
   } catch { /* none */ }
   els.lastCard.hidden = true;
+}
+
+// ── watchlist ───────────────────────────────────────────────────────────
+
+async function renderWatchlist() {
+  const list = document.getElementById("pin-list");
+  const limitsList = document.getElementById("pin-limits-list");
+  if (!list) return;
+  list.replaceChildren();
+  for (const l of PIN_LIMITS) {
+    if (limitsList && !limitsList.hasChildNodes()) {
+      const li = el("li", "", l);
+      limitsList.append(li);
+    }
+  }
+  let pins = [];
+  try {
+    pins = await listPins(anna);
+  } catch { /* the list stays empty */ }
+  if (!pins.length) {
+    list.append(el("p", "hint", "No pins yet. Pin a public page and the app keeps a dated snapshot of what it said."));
+    return;
+  }
+  for (const pin of pins) {
+    const card = el("div", "pin-card");
+    const head = el("p", "pin-line");
+    const a = el("a", "", pin.url);
+    a.href = pin.url;
+    a.rel = "noopener";
+    a.target = "_blank";
+    head.append(a);
+    card.append(head);
+    card.append(el("p", "hint", pinStatusLine(pin)));
+    const row = el("div", "row-actions");
+    const check = el("button", "ghost-btn");
+    check.type = "button";
+    check.textContent = "Check now";
+    check.onclick = () => checkNow(pin, check, card);
+    const copy = el("button", "ghost-btn");
+    copy.type = "button";
+    copy.textContent = "Copy citation";
+    copy.onclick = () => {
+      const lines = [
+        `Civicord watchlist — ${pin.url}`,
+        `Pinned ${new Date(pin.firstAt).toISOString().slice(0, 10)}.`,
+        pinStatusLine(pin),
+        "",
+        "LIMITS",
+        ...PIN_LIMITS.map((l) => `- ${l}`),
+      ].join("\n");
+      navigator.clipboard?.writeText(lines).then(() => {
+        copy.textContent = "Copied";
+        setTimeout(() => (copy.textContent = "Copy citation"), 1500);
+      }, () => {});
+    };
+    row.append(check, copy);
+    card.append(row);
+    list.append(card);
+  }
+}
+
+async function pinNow() {
+  const input = document.getElementById("pin-url-input");
+  const status = document.getElementById("pin-status");
+  if (!input || !status) return;
+  const url = input.value.trim();
+  if (!url) return;
+  status.textContent = "Fetching the page once — storing a dated snapshot…";
+  try {
+    const r = await pinUrl(anna, { url });
+    if (!r.ok) {
+      const copy = {
+        url: "That does not look like a public http(s) page.",
+        private: "Private and local addresses cannot be pinned — public pages only.",
+        duplicate: "That page is already on the watchlist.",
+        fetch: "The page could not be fetched — the site may be down or blocking. Nothing was stored.",
+        "no-text": "The page returned no readable text.",
+      };
+      status.textContent = copy[r.error] ?? "The pin was refused.";
+      return;
+    }
+    status.textContent = `Pinned. ${r.pin.checks[0].sentenceCount} sentences recorded, dated today — the record of what it said now exists.`;
+    input.value = "";
+    renderWatchlist();
+  } catch (e) {
+    status.textContent = `The pin could not be created — ${e?.message ?? "unknown error"}. Nothing was stored.`;
+  }
+}
+
+async function checkNow(pin, btn, card) {
+  const status = document.getElementById("pin-status");
+  if (btn?.disabled) return;
+  if (btn) btn.disabled = true;
+  if (status) status.textContent = "One fetch, then a deterministic diff…";
+  try {
+    const updated = await checkPin(anna, pin);
+    if (status) status.textContent = pinStatusLine(updated);
+    renderWatchlist();
+  } catch (e) {
+    if (status) status.textContent = `The check could not run — ${e?.message ?? "unknown error"}. The stored record is unchanged.`;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 boot();
