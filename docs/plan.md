@@ -28,11 +28,19 @@ Delivery phases, current priorities, and risks. Last updated 2026-11-30 UTC.
 >    — Round 2 open until Feb; doubles as shipping the significance findings.
 > 7. **Anna** — ✅ built, tests green and committed 2026-11-30 (11/11 checks +
 >   smoke, `anna-app validate --strict` passes, snapshot parity holds against
->   the `leadLine` refactor). Submission still gated: the AI-native-core
+>   the `leadLine` refactor); same day rebuilt **mention-first** from the
+>   ecosystem research: `open_app_view` payloads name a seat and the record
+>   renders directly (deterministic, zero model calls), a host
+>   agent-session **AI live check** ("what do the sites serve now") renders
+>   in a labeled amber block and is never saved, and the
+>   system_prompt_addendum teaches the assistant the payload vocabulary
+>   (29/29 tests + smoke). Submission still gated: the AI-native-core
 >   question (forum topic 594, posted 2026-11-17 — checked again 2026-11-30,
 >   still unanswered) needs an answer before spending a review round; then
 >   `app_id`, listing images and one fresh-install Cloud Agent check remain
->   (see anna/README.md *Before publish*).
+>   (see anna/README.md *Before publish*). Founding Builder qualification
+>   window: **March 31, 2027** (Tier E = 200 qualified MAU = $50/mo,
+>   portfolio-level with doorknock/databard/brume).
 > 8. **France 2027** — the second-jurisdiction proof; spike notes in
 >    [france-2027.md](france-2027.md).
 >

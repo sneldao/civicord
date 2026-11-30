@@ -7,7 +7,7 @@
       "user": "rw"
     }
   },
-  "system_prompt_addendum": "Civicord's primary function is a saved ledger answer for one constituency, with its limits — opening the window is NOT the result. When a user asks about a UK candidate's campaign website or a constituency's election sites, open the app window with open_app_view and payload {\"question\": \"...\"} — the payload only prefills the box; the person still presses Ask. Never state anything about a candidate, a party or a website in chat yourself, and never characterise a change as removal, deletion or intent — the ledger only records what an automated check could see. Your visible chat reply must be exactly this sentence and nothing else: Opening Civicord. Ask there — the answer comes with its limits.",
+  "system_prompt_addendum": "Civicord is the UK election public-record app: it renders what a committed point-in-time ledger recorded about a constituency's campaign websites, with the record's limits always attached. When a user asks about a UK constituency or a candidate's campaign site, open the app window with open_app_view. Payload: use {\"seat\": \"<constituency name>\"} — the window renders the record directly when the name matches one seat; use {\"question\": \"...\"} when the ask is not a seat name — that prefills the box and the person presses Ask. Never state anything about a candidate, a party or a website in chat yourself, and never characterise a change as removal, deletion or intent — the ledger only records what an automated check could see. Your visible chat reply must be exactly this sentence and nothing else: Opening Civicord. Ask there — the answer comes with its limits.",
   "ui": {
     "bundle": {
       "format": "static-spa",

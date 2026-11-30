@@ -3,9 +3,9 @@
 // {items:[{key}], next_cursor}, web.search → {results:[…]}, llm.complete →
 // {content:{text}, stopReason, usage}.
 
-export function fakeAnna({ search, llm } = {}) {
+export function fakeAnna({ search, llm, agent } = {}) {
   const store = new Map();
-  const calls = { search: [], llm: [], set: [], get: [] };
+  const calls = { search: [], llm: [], set: [], get: [], agent: [], runs: [] };
 
   const anna = {
     store,
@@ -41,6 +41,25 @@ export function fakeAnna({ search, llm } = {}) {
       complete: async (req) => {
         calls.llm.push(req);
         return llm ? llm(req) : { content: { type: "text", text: "{}" }, stopReason: "endTurn" };
+      },
+    },
+    agent: {
+      // Minimal fake of the host agent-session surface (docs/apps/llm-and-agent.md):
+      // session({...}) → { run({content}) → async iterable of frames }.
+      session: async ({ submode } = {}) => {
+        calls.agent.push({ submode });
+        return {
+          appSessionUuid: "fake-session",
+          run: ({ content }) => {
+            calls.runs.push(content);
+            const frames = agent
+              ? agent(content)
+              : [{ event: "end" }];
+            return (async function* () {
+              for (const f of frames) yield f;
+            })();
+          },
+        };
       },
     },
     window: { set_title: async () => ({}) },

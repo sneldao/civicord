@@ -1,10 +1,15 @@
 # Civicord — Anna App
 
-**What the check could see.** Bundle-only Anna App (no executas): ask one
-question about a constituency or a candidate's campaign site → deterministic
-shortlist → the model only *selects* a route (slug + candidate indexes +
-focus) → every rendered sentence comes from the committed snapshot → saved
-answer. No model-written text is ever rendered or saved.
+**What the check could see.** Bundle-only Anna App (no executas), built
+mention-first: the assistant opens the window with a payload that names a
+seat (`{"seat": "Clacton"}`) and the record renders directly — zero model
+calls — or with `{"question": "..."}` which prefills the ask box. The ask
+flow stays: deterministic shortlist → the model only *selects* a route
+(slug + candidate indexes + focus) → every rendered sentence comes from
+the committed snapshot → saved answer. The record renders no model text;
+the optional **AI live check** (a host agent session fetching the recorded
+sites now) renders model text only in its own labeled block and saves
+nothing.
 
 The bundle is covered by the repository's root `LICENCE` (AGPL-3.0), same as
 the ledger code it is generated from.
@@ -14,8 +19,10 @@ the ledger code it is generated from.
 ```
 bundle/
   index.html / app.css / app.js   screens + host wiring (Public Record tokens)
+  livecheck.js                   agent-session live check (labeled, never saved)
   data.js                         snapshot loader (index + lazy seat files)
-  route.js                        shortlist(), buildRoutePrompt(), parseRoute()
+  route.js                        shortlist(), buildRoutePrompt(), parseRoute(),
+                                  routePayload() + sanitizeRouteExtras() (entry payloads)
   render.js                       renderAnswer() — snapshot strings only
   recovery.js                     civicord/active-task + answers/<ts>, answers/last
   session.js                      unwrap/storage helpers, withTimeout
@@ -25,6 +32,7 @@ bundle/
 test/
   snapshot.mjs                    regeneration parity + no internal slugs
   route.mjs / render.mjs          shortlist, strict parse, no-model-strings render
+  payload.mjs                    entry-payload routing + live check (fake agent host)
   recovery.mjs / smoke.mjs        checkpoint, saved answers, model-call counts
   fake-anna.js                    in-memory fake host
 scripts/build-snapshot.mjs        node --experimental-strip-types (Node ≥ 22.6)
@@ -32,8 +40,13 @@ scripts/build-snapshot.mjs        node --experimental-strip-types (Node ≥ 22.6
 
 ## Flow
 
-1. **Ask** — one question box; three examples built from real seats. Entry
-   payload `{question}` only prefills. Checkpoint keeps the question text.
+1. **Mention or Ask** — the assistant opens the window via `open_app_view`
+   with a payload. `{"seat": "<name>"}` renders the record directly when the
+   deterministic shortlist has exactly one match (ambiguous → tappable
+   shortlist; `{slug}` validated against the index; extras sanitized against
+   the closed sets — never a model call). `{"question": "..."}` prefills the
+   box and the person presses Ask; three examples built from real seats.
+   Checkpoint keeps the question text.
 2. **Route** — `shortlist()` runs locally first; an empty shortlist means
    zero model calls and a tap-to-pick seat list. Otherwise one
    `llm.complete` (maxTokens 200) returns `{"slug","candidates","focus"}`;
@@ -42,8 +55,15 @@ scripts/build-snapshot.mjs        node --experimental-strip-types (Node ≥ 22.6
 3. **Render** — `renderAnswer()` pulls speech + limits + candidate stories
    from `seats/<slug>.json`. Limits always render directly beneath the
    speech; a change signal is never presented as removal or intent.
-4. **Saved** — `answers/<ts>` + `answers/last` `{question, slug, candidates,
+4. **Live check (optional)** — "Check the sites now (AI)" runs one host
+   agent session (submode auto, server-side web tools) that fetches the
+   recorded URLs. Its output is model text: rendered only in the amber
+   "AI live check — not the record" block, never saved, and the prompt
+   carries the record's limits (observe, never characterise intent).
+5. **Saved** — `answers/<ts>` + `answers/last` `{question, slug, candidates,
    focus, auditDate, at}`; Home reopens it rendered fresh from the snapshot.
+   Saved answers contain snapshot strings only — live-check output never
+   reaches storage.
 
 ## Tests
 

@@ -105,3 +105,55 @@ export function parseRoute(text, shortlistSeats) {
   if (!FOCUS.includes(focus)) throw new Error(`focus "${focus}" unknown`);
   return { slug, candidates, focus };
 }
+
+/**
+ * Entry-payload routing (mention-driven flow): the host assistant opens the
+ * window with a payload, and the app decides — deterministically, with zero
+ * model calls — whether the payload already names a record.
+ *
+ * Payload vocabulary (see manifest system_prompt_addendum):
+ *   {slug: "..."}          → direct render when the slug exists in the index
+ *   {seat: "Clacton"}      → deterministic shortlist; 1 match → direct render,
+ *                            >1 → tappable shortlist, 0 → no-match
+ *   {question: "..."}      → prefill the ask box (the person presses Ask)
+ *
+ * Extras {candidates, focus} are sanitized against the closed sets exactly
+ * like parseRoute; anything invalid degrades to the safe default instead of
+ * failing — never a second model call.
+ */
+export function routePayload(payload, index) {
+  if (!payload || typeof payload !== "object") return null;
+  const seats = index?.seats ?? [];
+  if (typeof payload.slug === "string" && payload.slug.trim()) {
+    const slug = payload.slug.trim();
+    const seat = seats.find((s) => s.slug === slug);
+    return seat ? { kind: "direct", slug, seat } : { kind: "no-match" };
+  }
+  if (typeof payload.seat === "string" && payload.seat.trim()) {
+    const short = shortlist(payload.seat, index);
+    if (short.length === 1) return { kind: "direct", slug: short[0].slug, seat: short[0] };
+    if (short.length > 1) return { kind: "shortlist", seats: short };
+    return { kind: "no-match" };
+  }
+  if (typeof payload.question === "string" && payload.question.trim()) {
+    return { kind: "prefill", question: payload.question };
+  }
+  return null;
+}
+
+/** Sanitize payload extras against the closed sets — degrade, never fail. */
+export function sanitizeRouteExtras(payload, seat) {
+  const count = seat?.candidates?.length ?? 0;
+  let candidates = [];
+  if (Array.isArray(payload?.candidates)) {
+    const seen = new Set();
+    for (const i of payload.candidates) {
+      if (Number.isInteger(i) && i >= 0 && i < count && !seen.has(i)) {
+        seen.add(i);
+        candidates.push(i);
+      }
+    }
+  }
+  const focus = FOCUS.includes(payload?.focus) ? payload.focus : "overview";
+  return { candidates, focus };
+}

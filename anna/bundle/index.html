@@ -49,10 +49,20 @@
       <section id="screen-answer" class="screen" hidden>
         <div class="row-actions answer-actions">
           <span class="spacer"></span>
+          <button id="btn-live-check" type="button" class="ghost-btn" hidden>Check the sites now (AI)</button>
           <button id="btn-copy" type="button" class="ghost-btn">Copy as text</button>
           <button id="btn-again" type="button" class="ghost-btn">Ask again</button>
         </div>
         <article id="answer-doc" class="answer-doc"></article>
+        <div id="live-check" class="live-check" hidden>
+          <p class="kicker">AI live check — not the record</p>
+          <p id="live-check-label" class="hint">
+            Fetched just now by an AI agent. It is not part of the committed record, it is
+            never saved, and the record above stays the citable answer.
+          </p>
+          <p id="live-check-status" class="hint"></p>
+          <div id="live-check-out" class="live-check-out"></div>
+        </div>
       </section>
 
       <section id="screen-error" class="screen" hidden>

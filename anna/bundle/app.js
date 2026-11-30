@@ -3,7 +3,8 @@
 // shortlist; every sentence on screen comes from the committed snapshot.
 
 import { loadIndex, loadSeat } from "./data.js";
-import { shortlist, buildRoutePrompt, parseRoute } from "./route.js";
+import { shortlist, buildRoutePrompt, parseRoute, routePayload, sanitizeRouteExtras } from "./route.js";
+import { extractUrls, runLiveCheck } from "./livecheck.js";
 import { renderAnswer, answerAsText, HEADER } from "./render.js";
 import {
   readActiveTask,
@@ -48,12 +49,14 @@ const els = {
   errorMessage: $("error-message"),
   btnErrorRetry: $("btn-error-retry"),
   btnErrorHome: $("btn-error-home"),
+  liveCheck: $("btn-live-check"),
 };
 
 let anna = null;
 let index = null;
 let activeRunId = null;
 let currentBlocks = null;
+let currentSeatDoc = null;
 let lastAnswer = null;
 
 const showScreen = (name) => {
@@ -111,14 +114,76 @@ async function boot() {
   refreshLast();
 }
 
+// Mention-driven: the host assistant opens this window with a payload. A
+// payload that already names a record renders it directly — zero model
+// calls, the same closed-set checks as the ask flow. Anything ambiguous
+// degrades to the tappable shortlist, never to a second model call.
 function wireEntryPayload() {
   const apply = (p) => {
-    if (p && typeof p === "object" && typeof p.question === "string") els.question.value = p.question;
+    const r = routePayload(p, index);
+    if (!r) return;
+    if (r.kind === "prefill") {
+      els.question.value = r.question;
+      return;
+    }
+    if (r.kind === "direct") {
+      const extras = sanitizeRouteExtras(p, r.seat);
+      answerFor(r.slug, extras.candidates, extras.focus, p.question || r.seat.name, `p-${Date.now()}`);
+      return;
+    }
+    if (r.kind === "shortlist") {
+      els.shortlistBox.hidden = false;
+      renderShortlistOptions(r.seats);
+      showScreen("ask");
+      return;
+    }
+    // no-match: name the constituency — offer the same fallback the ask flow uses
+    renderShortlistOptions(index.seats.filter((s) => s.candidates?.length).slice(0, 12));
+    showScreen("ask");
   };
   try {
     if (anna.entryPayload) apply(anna.entryPayload);
     anna.on?.("entry_payload", apply);
   } catch { /* best-effort */ }
+}
+
+// The live check is offered only when the host provides agent sessions AND
+// the seat records at least one site URL; it is reset (hidden) per answer.
+function resetLiveCheck(seat) {
+  const box = document.getElementById("live-check");
+  const out = document.getElementById("live-check-out");
+  const status = document.getElementById("live-check-status");
+  if (out) out.replaceChildren();
+  if (status) status.textContent = "";
+  if (box) box.hidden = true;
+  const btn = document.getElementById("btn-live-check");
+  if (btn) btn.hidden = !(anna?.agent?.session && extractUrls(seat ?? {}).length > 0);
+}
+
+// The AI live check: optional, labeled, never saved. The committed record
+// above stays the only thing this app persists.
+async function liveCheckNow() {
+  if (!currentSeatDoc) return;
+  const box = document.getElementById("live-check");
+  const out = document.getElementById("live-check-out");
+  const btn = document.getElementById("btn-live-check");
+  if (!box || !out || btn?.disabled) return;
+  box.hidden = false;
+  const status = document.getElementById("live-check-status");
+  out.replaceChildren();
+  if (btn) btn.disabled = true;
+  status.textContent = "Asking an AI agent to fetch the recorded sites now…";
+  try {
+    const text = await runLiveCheck(anna, currentSeatDoc, index.auditDate, {
+      onToken: () => {},
+    });
+    for (const line of text.split("\n").filter(Boolean)) out.append(el("p", "", line));
+    status.textContent = "";
+  } catch (e) {
+    status.textContent = `The live check could not run — ${e?.message ?? "unknown error"}. The record above is unchanged.`;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 async function restoreCheckpoint() {
@@ -146,6 +211,7 @@ function wire() {
   els.btnErrorHome.onclick = () => showScreen("ask");
   els.btnErrorRetry.onclick = () => ask();
   els.btnLast.onclick = () => { if (lastAnswer) openSaved(lastAnswer); };
+  els.liveCheck?.addEventListener("click", () => liveCheckNow());
   els.btnCopy.onclick = () => {
     if (!currentBlocks) return;
     navigator.clipboard?.writeText(answerAsText(currentBlocks)).then(
@@ -242,6 +308,8 @@ async function answerFor(slug, candidates, focus, question, runId) {
     feed("record", `rendering ${slug} from the snapshot`);
     const seat = await loadSeat(slug);
     if (runId && activeRunId !== runId) return;
+    currentSeatDoc = seat;
+    resetLiveCheck(seat);
     const blocks = renderAnswer(seat, { candidates, focus }, index);
     renderBlocks(blocks);
 
@@ -299,6 +367,8 @@ function renderBlocks(b) {
 async function openSaved(record) {
   try {
     const seat = await loadSeat(record.slug);
+    currentSeatDoc = seat;
+    resetLiveCheck(seat);
     renderBlocks(renderAnswer(seat, { candidates: record.candidates, focus: record.focus }, index));
   } catch (e) {
     showError(`The saved answer could not be re-rendered — ${e?.message ?? "unknown error"}.`);

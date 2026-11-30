@@ -6,7 +6,7 @@
   "description": "Civicord — Anna App. Saved ledger answers with their limits, rendered only from the committed snapshot. Bundle-only (no executas).",
   "scripts": {
     "snapshot": "node --experimental-strip-types scripts/build-snapshot.mjs",
-    "test": "node --experimental-strip-types --test test/snapshot.mjs test/route.mjs test/render.mjs test/recovery.mjs && node test/smoke.mjs"
+    "test": "node --experimental-strip-types --test test/snapshot.mjs test/route.mjs test/render.mjs test/recovery.mjs test/payload.mjs && node test/smoke.mjs"
   },
   "devDependencies": {
     "@anna-ai/cli": "^0.1.64"
