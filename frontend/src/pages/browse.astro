@@ -134,7 +134,7 @@ function slugify(name: string): string {
     <header class="masthead">
       <h1 class="wordmark">Browse<span class="dot">.</span></h1>
       <p class="lede">All {candidates.length.toLocaleString("en-GB")} candidates — filter, search, then open the record.</p>
-      <p class="muted" style="font-size:0.85rem;max-width:70ch">Responding means HTTP success at the 7 September 2026 audit, not proof that campaign content survived. Redirects overlap HTTP outcomes.</p>
+      <p class="muted" style="font-size:0.85rem;max-width:70ch">Responding means HTTP success at the September 2026 audit, not proof that campaign content survived. Redirects overlap HTTP outcomes.</p>
       <p class="tagline">
         Every row is a candidate website from Campaign Lab's April 2025 scrape, re-checked September 2026.
         <a href="/methodology">Methodology ↗</a> · <a href="/uk">← Back to UK overview</a>
@@ -149,7 +149,7 @@ function slugify(name: string): string {
     </div>
 
     <div class="filterbar" role="search" aria-label="Filter candidates">
-      <input id="q" type="search" placeholder="Filter by candidate, party, constituency, website… — try “farrage” or “Ynys Môn”" autocomplete="off" aria-label="Search" list="browse-constituencies" />
+      <input id="q" type="search" placeholder="Filter by candidate, party, constituency, website… — try “Farage” or “Ynys Môn”" autocomplete="off" aria-label="Search" list="browse-constituencies" />
       <datalist id="browse-constituencies">
         {constituencyNamesForDatalist.map((n) => <option value={n}></option>)}
       </datalist>

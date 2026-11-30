@@ -187,6 +187,7 @@ const scopeText = structural && lead?.afterText
           </datalist>
           <button type="button" id="q-go">Search the record →</button>
         </div>
+        <p class="muted" style="font-size:0.85rem">Exact constituency names open the seat — anything else filters the ledger.</p>
         <div class="browse-actions" style="margin-top:0.55rem">
           <a class="btn-ghost" href="/browse">Browse the ledger ↗</a>
           <button type="button" id="random-home" class="btn-ghost">Surprise me — random record</button>
@@ -260,6 +261,12 @@ const scopeText = structural && lead?.afterText
         <h2 id="doors-title">Choose how you work with the record</h2>
         <p class="muted">Same audit facts, shaped around the question you actually arrive with.</p>
         <div class="feature-grid">
+          <a class="feature-card" href="#walkback-lead">
+            <span class="f-label">New to Civicord</span>
+            <h3>See one disappearance</h3>
+            <span class="f-meta">One quoted pledge, April 2025 → September 2026 — the whole idea in 30 seconds.</span>
+            <span class="f-cta">Start here →</span>
+          </a>
           <a class="feature-card feature-card--wide" href="/steward">
             <span>
               <span class="f-label">For roster stewards</span>
@@ -281,10 +288,19 @@ const scopeText = structural && lead?.afterText
             <span class="f-meta">2,375 candidate records keyed on stable IDs, filterable by outcome, party and place. Copy citation on every record.</span>
             <span class="f-cta">Enter the ledger →</span>
           </a>
+          <a class="feature-card" href="/browse">
+            <span class="f-label">For candidates</span>
+            <h3>Is this your record?</h3>
+            <span class="f-meta">Find yourself in the ledger, then claim the record or propose a correction. Nothing changes until a person reviews it.</span>
+            <span class="f-cta">Find your record →</span>
+          </a>
+          <a class="feature-card" href="/uk">
+            <span class="f-label">For campaigners</span>
+            <h3>The digital picture by party</h3>
+            <span class="f-meta">Party-by-party response rates and the seats to watch — drill from the map to any seat's campaign lens.</span>
+            <span class="f-cta">Explore the UK →</span>
+          </a>
         </div>
-        <p class="also-links">
-          Also: <a href="/methodology#verified">what is verified, and what is not</a> · <a href="/steward">roster digest</a> · <a href="/journalists">journalist leads</a>
-        </p>
       </section>
 
       <div data-reveal>

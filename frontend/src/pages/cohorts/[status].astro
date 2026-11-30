@@ -80,7 +80,7 @@ const blurb: Record<StatusCohort["slug"], string> = {
         <h2>Top destinations</h2>
         <p class="muted">Redirect destinations recorded at the audit.</p>
         <table>
-          <thead><tr><th>Destination</th><th>Sites</th></tr></thead>
+          <thead><tr><th scope="col">Destination</th><th scope="col">Sites</th></tr></thead>
           <tbody>
             {cohort.destinations.map((d) => (
               <tr>
@@ -113,7 +113,7 @@ const blurb: Record<StatusCohort["slug"], string> = {
 
     <footer>
       <p>
-        Civicord record · <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
+        <a href="/">Home</a> · <a href="/browse">Ledger</a> · <a href="/steward">Roster digest</a> · <a href="/methodology">Methodology</a> · {cohort.title} · <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
       </p>
     </footer>
 

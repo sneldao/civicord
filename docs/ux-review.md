@@ -19,18 +19,18 @@ no-JS/degraded story is weaker than the JS story.
 
 ## A. Cross-cutting findings
 
-- [ ] **A1. Footers still differ in 4 places.** Standard (Home · Ledger · Digest ·
+- [x] **A1. Footers still differ in 4 places (done 2026-11-30).** Standard (Home · Ledger · Digest ·
   Methodology) is on records, seats, reply, review, themes, journalists. NOT on:
   `methodology` ("Civicord record · data…"), `cohorts/[status]` ("Civicord record ·
   github"), `uk` (customData/Methodology/Home — decent but off-pattern), `404`
   (Methodology/Source only). Roll the standard footer everywhere; keep the
   page-specific bit (e.g. seat name, audit date) as a prefix.
-- [ ] **A2. Three searches, no signposting.** Hero search (exact constituency-name
+- [x] **A2. Three searches, no signposting (done 2026-11-30** — hint lines under both hero searches; fixed `farrage` typo in ledger placeholder). Hero search (exact constituency-name
   → seat, else `browse?q=`), ledger filterbar (faceted), ⌘K palette (everything +
   actions). Each is good; first-timers can't tell which to use. One line of
   placeholder/microcopy each: hero = "name a place or person", palette already
   says what it covers, filterbar = "filter what you see".
-- [ ] **A3. Persona doors cover 3 of 6.** Homepage doors: steward, journalist,
+- [x] **A3. Persona doors cover 3 of 6 (done 2026-11-30** — added public/candidate/campaigner doors; dropped the duplicating also-links). Homepage doors: steward, journalist,
   researcher. Recipes also promise candidate, campaigner, public. The campaigner
   door exists implicitly (seat campaign lens); the candidate door is the record
   claim flow; the public has the Exhibit. Add the missing doors or a "start
@@ -45,10 +45,10 @@ no-JS/degraded story is weaker than the JS story.
   the copy is honest, but "follow" implies "tell me". Rename to Track/Watchlist,
   or add the steward nudge on follow (ExitMeter gives us the hook: after N
   follows, "see them change on your digest").
-- [ ] **A6. Table headers need `scope="col"` in 3 places.** Done on browse + record
+- [x] **A6. Table headers need `scope="col"` in 3 places (done 2026-11-30** — themes, methodology, cohorts). Done on browse + record
   evidence + seat lens. Missing: `themes`, `methodology` (status table),
   `cohorts/[status]` (destinations table). Five-minute sweep.
-- [ ] **A7. Time language rots.** `/uk` lede says "audited 17 months later";
+- [x] **A7. Time language rots (done 2026-11-30** — pinned September 2026 everywhere; steward already computes relative age). `/uk` lede says "audited 17 months later";
   "7 September 2026" is hardcoded in browse/steward/journalists ledes while
   `AUDIT_LABEL`/`CHECKED_AT` constants exist. Compute relative age (steward
   already does `audit-age` client-side — reuse the pattern) or pin the date.
@@ -167,8 +167,7 @@ fine), FollowingPanel. No changes proposed except via the page items above.
 
 ## D. Phased plan
 
-**Phase 1 — consistency (one pass, no behavior change):** A1 footers, A6
-scopes, A7 time language, A2 search microcopy, B1 also-links.
+**Phase 1 — consistency (done 2026-11-30):** A1 footers, A6 scopes, A7 time language, A2 search microcopy, A3 doors + B1 also-links removal.
 **Phase 2 — self-serve story:** A3 doors (esp. data-partner), A11 intake spec,
 B5/B12 loop-proof, B8 triage link, B13 /mcp decision.
 **Phase 3 — delight + reach:** A5 follow naming/nudge, A9 record OG images,

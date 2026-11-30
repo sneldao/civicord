@@ -65,7 +65,7 @@ const onchain = candidates.filter((c) => c.onchain);
       </p>
       <p>The stored status “live” means a successful HTTP response after redirects. It does not establish that campaign content survived. Surname matching searches the response body and can match a domain-sale page or unrelated text; it is a weak signal, not content verification. Redirects are tracked separately and overlap HTTP outcomes.</p>
       <table>
-        <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+        <thead><tr><th scope="col">Status</th><th scope="col">Meaning</th></tr></thead>
         <tbody>
           <tr><td>Responding (live)</td><td>Successful HTTP response after redirects at the audit</td></tr>
           <tr><td>Unreachable (gone)</td><td>DNS failure or connection failure at the audit</td></tr>
@@ -133,7 +133,7 @@ const onchain = candidates.filter((c) => c.onchain);
       </p>
       <h3>Observed and stored</h3>
       <ul>
-        <li>The HTTP result of each audited URL on 7 September 2026, including redirects recorded that day.</li>
+        <li>The HTTP result of each audited URL at the September 2026 audit, including redirects recorded that day.</li>
         <li>Short excerpts and page filenames from the Campaign Lab April 2025 scrape. An excerpt is the opening of a stored extract, not the whole page and not the later text.</li>
         <li>
           Where a sentence comparison exists: sentences from that April site-wide text that were not found in a later homepage fetch, and sentences on that homepage that were not in the April text.
@@ -167,7 +167,7 @@ const onchain = candidates.filter((c) => c.onchain);
 
     <footer>
       <p>
-        Civicord record · data: Campaign Lab scrape (April 2025) ·{" "}
+        <a href="/">Home</a> · <a href="/browse">Ledger</a> · <a href="/steward">Roster digest</a> · data: Campaign Lab scrape (April 2025) ·{" "}
         <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
       </p>
     </footer>
