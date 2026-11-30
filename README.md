@@ -27,6 +27,14 @@ party-neutral: any campaign points it at any party, including their own.
 Built for the Campaign Lab hack night; persona notes in
 [docs/personas.md](docs/personas.md) §2b.
 
+**2026-11-30 UTC · Anna app submitted for review (v0.2.0, `pending_review`).**
+Listing live (app_id 1104, category `data`, logo + screenshots + honest
+copy), the fresh-install Cloud Agent check passed on the real host — one
+in-app ask routed Clacton and rendered the committed record with all its
+limits — and the review round is spent on the mention-first build plus the
+labeled AI live check. Feedback arrives by email within days; rejection is
+recoverable. Submission details: [anna/README.md](anna/README.md).
+
 **2026-11-30 UTC · Anna app rebuilt mention-first after deep ecosystem research.**
 The Anna platform treats apps as capabilities the assistant summons, not
 destinations — so the Civicord app now renders a record directly from an

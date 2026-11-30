@@ -415,12 +415,16 @@ no deploy. A re-audit means regenerating the snapshot and cutting a version.
   labeled, never-saved AI live check (host agent session). Full mechanics
   and positioning: [anna-ecosystem.md](anna-ecosystem.md).
 
-The AI-native question has been posted and remains unanswered (re-checked
-2026-11-30 — one post, no replies); do not spend a review round until
-Anna staff answer whether closed-set routing counts as an AI-native core —
-or until the three same-portfolio apps already in review (doorknock,
-databard, brume) reveal the bar in practice. A follow-up post referencing
-the March-31 window is drafted and ready.
+**Submitted 2026-11-30, without waiting for the 594 answer** — the
+mention-first rebuild plus the agent-session live check made the
+AI-native case strong enough to spend the round: app_id 1104, v0.2.0 cut
+and pinned, `pending_review`. The fresh-install Cloud Agent check passed
+on the real host (one in-app ask → Clacton → record with limits; two
+earlier chats were spent discovering that the `#civicord` mention chip
+must be clicked to attach — raw text does not register the mention, the
+assistant then researches the web instead of opening the app; observed,
+not an app defect). The 594 follow-up post stays drafted but unprioritised
+unless the review comes back unclear on AI-native grounds.
 
 **Posted 2026-11-17** as topic 594 in Developers:
 <https://forum.anna.partners/t/review-criteria-question-does-closed-set-model-routing-count-as-an-ai-native-core/594>

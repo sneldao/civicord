@@ -40,9 +40,16 @@ Delivery phases, current priorities, and risks. Last updated 2026-11-30 UTC.
 >   question (forum topic 594, posted 2026-11-17 — checked again 2026-11-30,
 >   still unanswered) needs an answer before spending a review round; then
 >   `app_id`, listing images and one fresh-install Cloud Agent check remain
->   (see anna/README.md *Before publish*). Founding Builder qualification
+>   (see anna/README.md *Before publish*). **→ SUBMITTED 2026-11-30 without
+>   waiting further:** app_id 1104, category `data`, v0.2.0 cut and pinned,
+>   `pending_review` — listing (logo + 4 screenshots + honest mention-first
+>   copy) live, and the fresh-install Cloud Agent check passed on the real
+>   host (Clacton ask → routed → record rendered with limits; live-check
+>   affordance offered). Founding Builder qualification
 >   window: **March 31, 2027** (Tier E = 200 qualified MAU = $50/mo,
->   portfolio-level with doorknock/databard/brume).
+>   portfolio-level with doorknock/databard/brume). Next: watch for the
+>   review outcome — feedback arrives by email; rejection is recoverable
+>   (edit + resubmit).
 > 8. **France 2027** — the second-jurisdiction proof; spike notes in
 >    [france-2027.md](france-2027.md).
 > 9. **Frontend polish backlog** (2026-11-30 product design review,

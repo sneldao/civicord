@@ -78,10 +78,18 @@ under `../frontend/src/lib/`, or the data under `../frontend/src/data/`:
 `npm run snapshot` (writes `bundle/data/`; a re-run on unchanged inputs is
 byte-identical — `test/snapshot.mjs` fails otherwise).
 
-## Before publish
+## Submission status (2026-11-30)
 
-- `app.json` → replace `"app_id": "TODO-APP-ID-BEFORE-PUBLISH"` after first
-  `anna-app apps publish`.
-- Listing images / screenshots (see `test/capture-listing.mjs` candidates —
-  fake-host captures with synthetic data, not model-quality evidence).
-- One fresh-install Cloud Agent check (uses real quota — keep to one chat).
+**Submitted for review — v0.2.0 pinned (`pending_review`), app_id 1104.**
+
+- `app_id` 1104 recorded in `app.json` + `.anna/app.json` (first push minted it).
+- Listing live: logo (record-card mark, CDN), 4 screenshots (raw GitHub URLs of
+  the regenerated captures), homepage/support URLs, honest mention-first
+  description (category: `data` — `reference` is not a supported category).
+- Fresh-install Cloud Agent check done on the real host (2026-11-30): window
+  boots from the dock, one in-app ask routed Clacton, the record rendered with
+  all limits + per-candidate stories + the full-record link, and the host
+  offered the AI live check (agent sessions available to the app). Note: the
+  dashboard `#civicord` **mention chip must be clicked to attach** — raw text
+  does not register the mention and the assistant researches the web instead;
+  observed twice, worth knowing for demos.

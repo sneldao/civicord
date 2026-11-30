@@ -104,16 +104,25 @@ The app is now **mention-first** (see anna/README.md):
   the live-check surface, while every citable sentence comes from the
   committed snapshot by design.
 
-### Submission checklist (all that remains)
+### Submission record (2026-11-30 — submitted)
 
-1. Topic 594 answer — or the decision to submit anyway (three of the
-   portfolio's apps are already in the same review queue; their outcomes
-   will set the real bar).
-2. `app_id` after first `anna-app apps publish` (replace the TODO in
-   `anna/app.json`).
-3. Listing images (capture candidates in `anna/test/capture-listing.mjs`).
-4. One fresh-install Cloud Agent check (real quota — keep to one chat).
-5. Category: `data`; mobile form factors already declared.
+**Submitted for review, v0.2.0 pinned, `pending_review`, app_id 1104.**
+
+1. Topic 594 — answer never came; the round was spent on the strength of
+   the mention-first build instead.
+2. `app_id` 1104 minted by first push; recorded in `anna/app.json`.
+3. Listing: logo (record-card mark) on the platform CDN, 4 screenshots
+   (raw GitHub URLs), homepage + support URLs, honest copy; category
+   `data` (`reference` is not a supported category).
+4. Fresh-install Cloud Agent check passed on the real host: dock →
+   window boots → one in-app ask → Clacton routed → committed record
+   rendered with limits; AI live check offered by the host. Operational
+   note: the `#civicord` mention chip must be clicked to attach — raw
+   text does not register the mention and the assistant researches the
+   web instead of opening the app.
+5. Feedback arrives by email; rejection is recoverable (edit + resubmit).
+   The Founding Builder window (March 31, 2027) now turns on the review
+   outcome and distribution, not on more building.
 
 ### Distribution thesis (why 200 MAU is reachable)
 
