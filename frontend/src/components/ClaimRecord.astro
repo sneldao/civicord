@@ -6,7 +6,7 @@ interface Props {
 const { personId, personName } = Astro.props;
 ---
 
-<section class="correction-request record-evidence" id="claim" aria-labelledby="claim-title" tabindex="-1">
+<section class="correction-request record-evidence" id="claim" aria-labelledby="claim-title" tabindex="-1" data-person-id={personId}>
   <h2 id="claim-title">Is this your record?</h2>
   <p class="muted">
     If you are {personName} or work on their campaign, you can claim this record.
@@ -14,6 +14,15 @@ const { personId, personName } = Astro.props;
     live site, or your Democracy Club profile. A claim is queued for a person to
     check; it grants no edit access and changes nothing until verified.
   </p>
+  <div id="claim-review-status" class="claim-review-status" hidden aria-live="polite">
+    <h3>Review status</h3>
+    <ul id="claim-review-status-list"></ul>
+    <p class="muted">
+      Decisions are public — see the <a href="/review#decisions">decisions log</a>. An accepted
+      correction is applied by a maintainer in the next publish cycle; nothing on the record is
+      edited silently.
+    </p>
+  </div>
   <form id="claim-form" action="/api/corrections" method="post" data-person-id={personId}>
     <input type="hidden" name="personId" value={personId} />
     <input type="hidden" name="personName" value={personName} />
@@ -44,6 +53,93 @@ const { personId, personName } = Astro.props;
 <script>
   import { validateClaim } from "../lib/corrections.mjs";
 
+  // The acceptance surface: queue rows and decisions for THIS record, fetched
+  // live. All copy is built with textContent, so no stored text is ever
+  // rendered as HTML. If the API is unreachable the strip simply stays hidden
+  // and the record reads as before.
+  type PublicRow = { id: string; kind: string; status: string; date: string; note: string };
+
+  function dateOf(iso?: string): string {
+    const d = iso ? new Date(iso) : null;
+    if (!d || Number.isNaN(d.getTime())) return "";
+    return d.toISOString().slice(0, 10);
+  }
+
+  function statusLine(row: PublicRow): string {
+    const what = row.kind === "claim" ? "claim" : "correction";
+    const note = row.note ? ` ${row.note}` : "";
+    if (row.status === "queued") {
+      return `A ${what} is awaiting review (received ${row.date}).`;
+    }
+    if (row.status === "accepted" && row.kind === "claim") {
+      return `Claim accepted ${row.date} — this record has a verified claimant.${note}`;
+    }
+    if (row.status === "accepted") {
+      return `Correction accepted ${row.date} — it will be applied by a maintainer in the next publish cycle.${note}`;
+    }
+    if (row.status === "rejected") {
+      return `A ${what} was reviewed and rejected ${row.date}.${note}`;
+    }
+    return `A ${what} is in review.`;
+  }
+
+  async function loadReviewStatus(personId: string) {
+    const box = document.querySelector<HTMLElement>("#claim-review-status");
+    const list = document.querySelector<HTMLUListElement>("#claim-review-status-list");
+    if (!box || !list || box.dataset.loaded === "1") return;
+    box.dataset.loaded = "1";
+    try {
+      const [queueRes, decisionsRes] = await Promise.allSettled([
+        fetch(`/api/corrections?personId=${encodeURIComponent(personId)}`, {
+          headers: { accept: "application/json" },
+        }),
+        fetch(`/api/corrections/decisions?personId=${encodeURIComponent(personId)}`, {
+          headers: { accept: "application/json" },
+        }),
+      ]);
+      const byId = new Map<string, PublicRow>();
+      if (queueRes.status === "fulfilled" && queueRes.value.ok) {
+        const body = await queueRes.value.json();
+        for (const r of Array.isArray(body?.requests) ? body.requests : []) {
+          if (!r?.id) continue;
+          byId.set(String(r.id), {
+            id: String(r.id),
+            kind: r.kind === "claim" ? "claim" : "correction",
+            status: String(r.status ?? "queued"),
+            date: dateOf(r.decidedAt ?? r.receivedAt),
+            note: String(r.decisionNote ?? ""),
+          });
+        }
+      }
+      if (decisionsRes.status === "fulfilled" && decisionsRes.value.ok) {
+        const body = await decisionsRes.value.json();
+        for (const d of Array.isArray(body?.decisions) ? body.decisions : []) {
+          if (!d?.id) continue;
+          // The decision log is the citable record of review — it wins on duplicates.
+          byId.set(String(d.id), {
+            id: String(d.id),
+            kind: d.kind === "claim" ? "claim" : "correction",
+            status: String(d.decision ?? "queued"),
+            date: dateOf(d.decidedAt),
+            note: String(d.note ?? ""),
+          });
+        }
+      }
+      const rows = [...byId.values()];
+      if (!rows.length) return;
+      rows
+        .sort((a, b) => (b.date < a.date ? -1 : b.date > a.date ? 1 : 0))
+        .forEach((row) => {
+          const li = document.createElement("li");
+          li.textContent = statusLine(row);
+          list.append(li);
+        });
+      box.hidden = false;
+    } catch {
+      /* the strip is supplementary — a static record is complete without it */
+    }
+  }
+
   const fieldCopy: Record<string, string> = {
     claimantName: "Add your name.",
     contact: "Add an email a reviewer can reach you at.",
@@ -53,6 +149,8 @@ const { personId, personName } = Astro.props;
   };
 
   function bindClaimForm() {
+    const section = document.querySelector<HTMLElement>("#claim");
+    if (section?.dataset.personId) loadReviewStatus(section.dataset.personId);
     const form = document.querySelector<HTMLFormElement>("#claim-form");
     if (!form || form.dataset.bound === "1") return;
     form.dataset.bound = "1";

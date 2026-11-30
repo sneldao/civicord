@@ -184,6 +184,68 @@ test("a decision flips the row once and lands in the public log", async () => {
   assert.equal(log.length, 1);
   assert.equal(log[0].decision, "accepted");
   assert.equal(log[0].note, "verified against the campaign domain");
+
+  // Per-record filter: the candidate record page shows only this person's decisions.
+  const mine = await listDecisions(decisionsFile, "38841");
+  assert.equal(mine.length, 1);
+  assert.equal(mine[0].personId, "38841");
+  const notMine = await listDecisions(decisionsFile, "5693");
+  assert.equal(notMine.length, 0);
+});
+
+test("GET /api/corrections/decisions filters by personId", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "civicord-decisions-api-"));
+  const file = path.join(dir, "correction-queue.json");
+  const decisionsFile = decisionsFileFor(file);
+  const first = await submitCorrection(file, good, new Date("2026-11-28T09:00:00Z"));
+  const second = await submitCorrection(
+    file,
+    { ...good, personId: "5693", personName: "Anna" },
+    new Date("2026-11-28T10:00:00Z"),
+  );
+  await submitDecision(
+    file,
+    decisionsFile,
+    { id: first.request.id, decision: "accepted" },
+    new Date("2026-11-28T11:00:00Z"),
+  );
+  await submitDecision(
+    file,
+    decisionsFile,
+    { id: second.request.id, decision: "rejected" },
+    new Date("2026-11-28T12:00:00Z"),
+  );
+
+  const server = createServer((req, res) => {
+    handleCorrectionRequest(req, res, file).then((handled) => {
+      if (!handled) {
+        res.statusCode = 404;
+        res.end();
+      }
+    });
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const all = await (await fetch(`${base}/api/corrections/decisions`)).json();
+    assert.equal(all.decisions.length, 2);
+    assert.equal(all.decisions[0].id, second.request.id, "newest first");
+
+    const mine = await (await fetch(`${base}/api/corrections/decisions?personId=38841`)).json();
+    assert.equal(mine.decisions.length, 1);
+    assert.equal(mine.decisions[0].id, first.request.id);
+    assert.equal(mine.decisions[0].decision, "accepted");
+    assert.equal("contact" in mine.decisions[0], false);
+
+    const empty = await (await fetch(`${base}/api/corrections/decisions?personId=999999`)).json();
+    assert.equal(empty.decisions.length, 0);
+
+    const bad = await fetch(`${base}/api/corrections/decisions?personId=abc`);
+    assert.equal(bad.status, 400);
+  } finally {
+    server.close();
+  }
 });
 
 test("POST /api/corrections/decide needs the review token", async () => {

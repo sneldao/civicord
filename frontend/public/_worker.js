@@ -1081,12 +1081,18 @@ async function handleDecide(request, env) {
   return correctionJson({ ...decision, note: DECISION_NOTE }, 200);
 }
 
-async function handleDecisions(request, env) {
+async function handleDecisions(request, url, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsJson });
   if (request.method !== "GET") {
     return correctionJson({ error: "method_not_allowed", note: DECISION_NOTE }, 405);
   }
-  const decisions = (await readDecisionLog(env)).slice().reverse();
+  const personId = (url.searchParams.get("personId") || "").trim();
+  if (personId && !/^\d{1,12}$/.test(personId)) {
+    return correctionJson({ error: "personId_invalid", note: DECISION_NOTE }, 400);
+  }
+  const log = await readDecisionLog(env);
+  const rows = personId ? log.filter((d) => d.personId === personId) : log;
+  const decisions = rows.slice().reverse();
   return correctionJson({ decisions, effect: "review-log", note: DECISION_NOTE });
 }
 
@@ -1099,7 +1105,7 @@ export default {
       return handleDecide(request, env);
     }
     if (pathname === "/api/corrections/decisions" || pathname === "/api/corrections/decisions/") {
-      return handleDecisions(request, env);
+      return handleDecisions(request, url, env);
     }
     if (pathname === "/api/corrections" || pathname === "/api/corrections/") {
       return handleCorrections(request, url, env);

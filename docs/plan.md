@@ -1,6 +1,6 @@
 # Plan
 
-Delivery phases, current priorities, and risks. Last updated 2026-11-26 UTC.
+Delivery phases, current priorities, and risks. Last updated 2026-11-30 UTC.
 
 > **2026-11-25 update — current priorities.** The Sept sprint plan below is
 > historical. The live opportunity stack, ranked (full reasoning in
@@ -9,8 +9,14 @@ Delivery phases, current priorities, and risks. Last updated 2026-11-26 UTC.
 > 1. **Send the outreach drafts** — four finished emails, still unsent as of
 >    the 2026-11-16 outreach review; the institutional-home question is the
 >    project's durability story.
-> 2. **Take-the-pen finish** — acceptance flow + decisions log + delegate
->    grant tool (KV already bound; `/review` was read-only).
+> 2. **Take-the-pen finish** — ✅ **landed 2026-11-30** (see
+>    [claim-flow.md](claim-flow.md)): acceptance surface on the candidate
+>    record (queue rows + decisions, fetched live, plain-text only),
+>    `?personId=` filter on `GET /api/corrections/decisions` (worker + dev
+>    plugin + tests), maintainer next-steps on `/review`. Decisions log,
+>    review actions and the ENSv2 delegate grant tool shipped 2026-11-16.
+>    Remaining beyond code: Campaign Lab distributing the "claim your record"
+>    path — that is item 1 (outreach).
 > 3. **Two-stage vantage close-out** — `--status` re-check + merge (landed
 >    2026-11-16), then the monthly cadence is trustworthy.
 > 4. **NLnet OIS grant** (deadline 3 Jan 2027, €5–50k) — the largest single

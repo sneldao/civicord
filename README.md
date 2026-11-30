@@ -16,6 +16,17 @@ web-monitoring and the Library of Congress's Elections Web Archive — see
 
 ## Status
 
+**2026-11-30 UTC · Take-the-pen finish: the acceptance flow is closed.** A claim
+or correction no longer dead-ends at "queued for review": the candidate record
+page now fetches that record's queue rows and decisions live and renders them
+as plain text ("awaiting review (received …)", "Claim accepted …", "Correction
+accepted — applied by a maintainer in the next publish cycle", "reviewed and
+rejected"), with `GET /api/corrections/decisions?personId=` as the per-record
+filter in both the Pages worker and the dev server. `/review` states the
+maintainer next steps, including the ENSv2 delegate grant path
+(`scripts/publish/grant.py`, namespace-scoped key caveat unchanged). Design,
+abuse model and storage notes in [docs/claim-flow.md](docs/claim-flow.md).
+
 **2026-11-26 UTC · X Layer DeWEB mirror published, verified and linked.** A bounded
 seven-candidate Holborn and St Pancras evidence bundle is live as a versioned
 publication mirror at `tape://20.2.272.tape` /

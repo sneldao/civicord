@@ -69,7 +69,12 @@ export async function handleCorrectionRequest(req, res, file) {
     if (req.method !== "GET") {
       return sendJson(res, 405, { error: "method_not_allowed", note: DECISION_NOTE }), true;
     }
-    const decisions = await listDecisions(decisionsFileFor(file));
+    const url = new URL(req.url || "/", "http://127.0.0.1");
+    const personId = (url.searchParams.get("personId") || "").trim();
+    if (personId && !/^\d{1,12}$/.test(personId)) {
+      return sendJson(res, 400, { error: "personId_invalid", note: DECISION_NOTE }), true;
+    }
+    const decisions = await listDecisions(decisionsFileFor(file), personId);
     return sendJson(res, 200, { decisions, effect: "review-log", note: DECISION_NOTE }), true;
   }
   if (pathname === "/api/corrections/decide") {

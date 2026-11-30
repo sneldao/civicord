@@ -48,6 +48,15 @@ import "../styles/global.css";
       <section id="review-decisions" aria-labelledby="decisions-h" hidden>
         <h2 id="decisions-h">Decisions log</h2>
         <ol class="correction-queue" id="review-decisions-list"></ol>
+        <p class="muted">
+          After accepting: an accepted correction is applied to the record in the next
+          publish/audit cycle (input to the pipeline, never a queue-side edit). An accepted claim
+          may be followed by an ENSv2 delegate grant —
+          <code>python scripts/publish/grant.py --account 0x… --key vnd.civicord.corrections</code>
+          — noting the key grant covers that key on every name on the resolver
+          (see <code>docs/claim-flow.md</code> in the repository). Accepted rows are
+          also surfaced on the candidate record page.
+        </p>
       </section>
     </main>
 

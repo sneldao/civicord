@@ -74,6 +74,9 @@ export async function submitDecision(queueFile, decisionsFile, input, now = new 
   return { ok: true, decision };
 }
 
-export async function listDecisions(decisionsFile) {
-  return (await readQueue(decisionsFile)).slice().reverse();
+export async function listDecisions(decisionsFile, personId = "") {
+  const log = await readQueue(decisionsFile);
+  const id = String(personId ?? "").trim();
+  const rows = id ? log.filter((d) => d.personId === id) : log;
+  return rows.slice().reverse();
 }
