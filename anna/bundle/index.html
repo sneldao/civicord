@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Civicord</title>
+    <link rel="stylesheet" href="./app.css" />
+    <script src="./app.js" type="module"></script>
+  </head>
+  <body>
+    <header class="topbar"><span class="kicker">Civicord · public record check</span></header>
+
+    <div id="startup-panel" role="status">
+      <p id="startup-message">Opening the ledger…</p>
+      <button id="btn-startup-retry" type="button" hidden>Retry</button>
+      <p class="hint" id="startup-help" hidden>
+        The snapshot could not be loaded, or the host did not answer. Saved answers are untouched — retry.
+      </p>
+    </div>
+
+    <main id="root" hidden>
+      <section id="screen-ask" class="screen" hidden>
+        <p id="standing-line" class="standing-line"></p>
+
+        <div id="last-answer-card" class="banner" hidden>
+          <p><span class="kicker">Last answer</span><br /><span id="last-answer-line"></span></p>
+          <button id="btn-last-answer" type="button" class="textlink">Reopen it</button>
+        </div>
+
+        <label class="kicker" for="question-input">Ask about a constituency or a candidate's campaign site</label>
+        <textarea id="question-input" rows="3"
+          placeholder="e.g. are any campaign sites in Gravesham gone?"></textarea>
+        <div class="row-actions">
+          <button id="btn-ask" class="primary" type="button">Ask</button>
+        </div>
+        <div id="example-questions" class="examples"></div>
+
+        <div id="shortlist-box" class="banner" hidden>
+          <p class="kicker">Which seat did you mean?</p>
+          <div id="shortlist-list"></div>
+        </div>
+      </section>
+
+      <section id="screen-run" class="screen" hidden>
+        <p class="kicker">Routing to a record <span class="caret">▌</span></p>
+        <div id="run-feed" class="feed"></div>
+      </section>
+
+      <section id="screen-answer" class="screen" hidden>
+        <div class="row-actions answer-actions">
+          <span class="spacer"></span>
+          <button id="btn-copy" type="button" class="ghost-btn">Copy as text</button>
+          <button id="btn-again" type="button" class="ghost-btn">Ask again</button>
+        </div>
+        <article id="answer-doc" class="answer-doc"></article>
+      </section>
+
+      <section id="screen-error" class="screen" hidden>
+        <p class="kicker">Stopped</p>
+        <p id="error-message" class="error-line"></p>
+        <div class="row-actions">
+          <button id="btn-error-retry" class="primary" type="button">Retry</button>
+          <button id="btn-error-home" type="button" class="textlink">Back</button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

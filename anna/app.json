@@ -1,0 +1,9 @@
+{
+  "name": "Civicord",
+  "version": "0.1.0",
+  "tagline": "What the check could see.",
+  "description": "Civicord answers one question about a UK election constituency or a candidate's campaign website — from a committed point-in-time ledger of what an automated check recorded.\n\nAsk about a seat and a deterministic lookup routes the question to the ledger: the app selects from a shortlist of real seats, then renders the recorded speech block, every per-candidate outcome story, and the limits that always travel with an answer — liveness was checked once, absence from the record is not proof of absence, and a change signal is never a finding about anyone's conduct.\n\nNo live web access, no second guessing: every sentence on screen comes from the same committed snapshots the public site renders. Answers save to your own Anna storage and reopen rendered fresh from the record.",
+  "category": "reference",
+  "slug": "civicord",
+  "app_id": "TODO-APP-ID-BEFORE-PUBLISH"
+}

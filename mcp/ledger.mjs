@@ -339,6 +339,14 @@ function browseUrl({ signal, party, status, query }) {
  * seat page renders, so the spoken version and the page version are the same
  * sentences. Limits travel attached, never as a separate optional field.
  */
+/** The lead-walkback sentence seatAnswer speaks — one source for the MCP
+ *  tool, the Anna snapshot and anything else that quotes it. */
+export function leadLine(lead) {
+  return lead
+    ? `${lead.name} carried this in the April text, and it was not found in the September fetch: "${clipText(lead.text, 220)}"`
+    : null;
+}
+
 export function seatAnswer(slugOrName) {
   const seat =
     seatsBySlug.get(slugOrName) ?? seatsBySlug.get(seatNameKey(slugOrName)) ?? null;
@@ -358,7 +366,7 @@ export function seatAnswer(slugOrName) {
   const speech = [
     `${seat.name}: ${onSeat.length} candidate${onSeat.length === 1 ? "" : "s"} on the ledger.`,
     auditBeat ? auditBeat.body : timeline.beats[0]?.body ?? "",
-    lead ? `${lead.name} carried this in the April text, and it was not found in the September fetch: "${clipText(lead.text, 220)}"` : "",
+    leadLine(lead) ?? "",
   ].filter(Boolean).join(" ");
 
   const limits = [

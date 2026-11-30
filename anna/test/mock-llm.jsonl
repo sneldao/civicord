@@ -1,0 +1,1 @@
+{"ns":"llm","method":"complete","result":{"role":"assistant","content":{"type":"text","text":"{\"slug\":\"gravesham\",\"candidates\":[],\"focus\":\"status\"}"},"stopReason":"endTurn"}}

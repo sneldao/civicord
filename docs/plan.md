@@ -26,8 +26,13 @@ Delivery phases, current priorities, and risks. Last updated 2026-11-30 UTC.
 >    ~Mar (see [cadence.md](cadence.md)).
 > 6. **Publish the HackerNoon draft** ([hackernoon-decentralize-ai.md](hackernoon-decentralize-ai.md))
 >    — Round 2 open until Feb; doubles as shipping the significance findings.
-> 7. **Anna** — built, uncommitted; AI-native-core question posted as forum
->    topic 594 on 2026-11-17, answer still pending before submission.
+> 7. **Anna** — ✅ built, tests green and committed 2026-11-30 (11/11 checks +
+>   smoke, `anna-app validate --strict` passes, snapshot parity holds against
+>   the `leadLine` refactor). Submission still gated: the AI-native-core
+>   question (forum topic 594, posted 2026-11-17 — checked again 2026-11-30,
+>   still unanswered) needs an answer before spending a review round; then
+>   `app_id`, listing images and one fresh-install Cloud Agent check remain
+>   (see anna/README.md *Before publish*).
 > 8. **France 2027** — the second-jurisdiction proof; spike notes in
 >    [france-2027.md](france-2027.md).
 >
