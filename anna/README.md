@@ -92,4 +92,9 @@ byte-identical — `test/snapshot.mjs` fails otherwise).
   offered the AI live check (agent sessions available to the app). Note: the
   dashboard `#civicord` **mention chip must be clicked to attach** — raw text
   does not register the mention and the assistant researches the web instead;
-  observed twice, worth knowing for demos.
+  observed twice, worth knowing for demos. Those two web-mode chats
+  auto-memorized wrong facts about Civicord ("a website with a free API",
+  one factually wrong claim) — the DataBard failure mode; five wrong-mode
+  memories were deleted and a correct-mode preference created
+  (2026-11-30). Re-verify the chat→open path once the app is listed: the
+  manifest addendum appears to inject only for listed apps.

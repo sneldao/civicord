@@ -104,6 +104,43 @@ The app is now **mention-first** (see anna/README.md):
   the live-check surface, while every citable sentence comes from the
   committed snapshot by design.
 
+## Review intel from the same builder account (Brume/Doorknock/DataBard)
+
+The portfolio has been through the review grinder — Brume's **six rounds**
+(rejections, each one lesson: four-platform executa builds; lost progress on
+closed windows; endless startup spinners; then rounds 4–6 all "a reviewer
+quoting a fact the model invented"), Doorknock's reviewer UX notes
+(About + multi-screen, TL;DR, deep links), and DataBard's round-3 reply
+(Nov 29) — not a rejection but a co-design prompt: move from *finding*
+issues to *resolving* them. What this means for Civicord:
+
+- **Civicord already satisfies the hard-won rules:** bundle-only (no
+  executa), checkpointed progress, time-boxed startup ending in Retry, no
+  model-written text in the record. The one exposure is the **AI live
+  check**: its model output is labeled and never saved, but unlike
+  DataBard's masked facts or Doorknock's figure gate, nothing audits its
+  claims against the fetched pages. Expect a reviewer to probe it;
+  a follow-up hardening candidate if feedback says so.
+- **The memory trap is real and was triggered:** two research chats
+  (raw `#civicord` text, mention never attached) had the agent memorize
+  "Civicord is a website with a free API" and even a factually wrong
+  "Watling went dark" claim — the exact DataBard failure mode that taught
+  the chat agent to bypass the app. **Cleaned 2026-11-30:** five wrong-mode
+  memories deleted, one correct-mode preference created ("open the
+  Civicord app window; do not answer from web research or call the
+  website API"). Check `/memory` after any future web-mode chat.
+- **The manifest addendum appears to inject only for listed apps**
+  (DataBard's finding) — so the chat→open path cannot be truly verified
+  until Civicord is listed; re-verify on approval.
+- Reviews can drag: Brume has been in review since 17 October; "3–5
+  business days" is the stated, not the observed, pace. Reply emails to
+  dev@anna.partners work (DataBard's round-3 reply).
+- Account-side facts worth knowing: the narration model is BYOK
+  (`byok:nebius/zai-org/GLM-5.3-Flash`); a free account holds 1,000 CU;
+  a qualified run needs a signed-in user, the declared primary function,
+  and a meaningful result — a bare `storage.set` does not count, a
+  successful `llm.complete` producing the result can.
+
 ### Submission record (2026-11-30 — submitted)
 
 **Submitted for review, v0.2.0 pinned, `pending_review`, app_id 1104.**
