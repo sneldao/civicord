@@ -45,6 +45,12 @@ Delivery phases, current priorities, and risks. Last updated 2026-11-30 UTC.
 >   portfolio-level with doorknock/databard/brume).
 > 8. **France 2027** — the second-jurisdiction proof; spike notes in
 >    [france-2027.md](france-2027.md).
+> 9. **Frontend polish backlog** (2026-11-30 product design review,
+>    [stakeholder-usability.md](stakeholder-usability.md) §7) — hex-precision
+>    rounding (homepage 315KB → ~60KB), browse/steward DOM weight (2.8MB HTML
+>    → build-time pagination), search signposting copy, "Follow" → Track
+>    naming, anatomy bars drawing on scroll. Bounded, measured, nothing
+>    product-critical blocked on it; slot below the funding/deadline items.
 >
 > **TapeOut note (2026-11-25):** X Layer TapeOut Accelerate is a conditional,
 > time-boxed backup — not item 9 in the priority stack. It may proceed only if
