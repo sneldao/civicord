@@ -94,7 +94,7 @@ const emptyCount = hexes.filter((h) => h.stats.sites === 0).length;
               role="button"
               aria-label={`${h.name}: ${h.stats.sites ? `${h.stats.live} of ${h.stats.sites} sites responding (${h.stats.livePct}%)` : 'no scraped site'}`}
             >
-              <title>{h.name}: {h.stats.sites ? `${h.stats.live}/${h.stats.sites} responding · ${h.stats.gone} unreachable` : 'no scraped site — 17 seats (e.g. Belfast North) had no candidate site in the April 2025 scrape'}</title>
+              {/* No per-hex <title>: aria-label already exposes the same text to AT, and the hover tip below is the visual tooltip — a <title> would double-announce. */}
               <polygon
                 class="hex-poly"
                 points={pointsStr(h.points)}

@@ -200,9 +200,11 @@ for (const f of features) {
 }
 const W = maxX - minX;
 const H = maxY - minY;
-// SVG transform: (x', y') = (x - minX, maxY - y)  → flips Y, origin top-left
+// SVG transform: (x', y') = (x - minX, maxY - y)  → flips Y, origin top-left.
+// Rounded to integer metres: the viewBox spans ~1M units for ~300px of display,
+// so sub-metre precision only bloats hexes.json and the inlined SVGs.
 function transformCoord([x, y]) {
-  return [x - minX, maxY - y];
+  return [Math.round(x - minX), Math.round(maxY - y)];
 }
 
 // --- guard: pipeline CSVs (fresh clones have none — data/ is gitignored) ---
@@ -360,14 +362,15 @@ for (const c of constituencies) {
 }
 
 // hexes.json: transformed polygons + centers + stats (for client interactivity)
+// Integer metres throughout — see transformCoord note on precision.
 const hexes = constituencies.map((c) => ({
   slug: c.slug,
   name: c.name,
   gssCode: c.gssCode,
   region: c.region,
   country: c.country,
-  points: c._tPolys[0][0], // outer ring only (hex is convex, no holes) — array of [x,y]
-  center: c._center,
+  points: c._tPolys[0][0].map(([x, y]) => [Math.round(x), Math.round(y)]), // outer ring only (hex is convex, no holes) — array of [x,y]
+  center: c._center.map(Math.round),
   stats: c.stats,
 }));
 
@@ -380,7 +383,7 @@ const outConstituencies = constituencies.map((c) => {
 // write
 mkdirSync(outDir, { recursive: true });
 writeFileSync(path.join(outDir, "constituencies.json"), JSON.stringify(outConstituencies, null, 2));
-writeFileSync(path.join(outDir, "hexes.json"), JSON.stringify({ viewBox: `0 0 ${W} ${H}`, width: W, height: H, minX, maxX, minY, maxY, hexes }, null, 2));
+writeFileSync(path.join(outDir, "hexes.json"), JSON.stringify({ viewBox: `0 0 ${Math.round(W)} ${Math.round(H)}`, width: Math.round(W), height: Math.round(H), minX: Math.round(minX), maxX: Math.round(maxX), minY: Math.round(minY), maxY: Math.round(maxY), hexes }, null, 2));
 writeFileSync(path.join(outDir, "constituency-index.json"), JSON.stringify(Object.fromEntries(slugToName), null, 2));
 
 const withSites = outConstituencies.filter((c) => c.stats.sites > 0).length;

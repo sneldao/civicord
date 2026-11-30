@@ -90,8 +90,10 @@ Lowest-effort entry must give immediate value. It already mostly does (`civicord
 
 Measured against the built site (5412 pages, ~60KB total JS, 76KB CSS, system fonts, zero raster images).
 
-- [ ] **Hex precision:** homepage is 315KB, ~270KB of it one line — the UK hex map inlines 650 polygons with 16-decimal floats. Round coordinates at build (1 decimal is plenty) → ~50–80KB, zero visible change. Same saving on `/uk`.
-- [ ] **Browse/steward weight:** both ship ~2.8MB HTML (all 2,375 rows in the DOM; 50/page pagination only hides rows). Render page 1 server-side, fetch the rest from the built JSON — or paginate at build time. Keeps URL-filter deep links.
+- [x] **Hex precision (done 2026-11-30):** `hexes.json` rounded to integer metres (sub-pixel at display scale) + `build-map.mjs` future-proofed; redundant per-hex `<title>` dropped from `HalftoneHexMap` (aria-label + hover tip already cover it — the title double-announced). Homepage 315→258KB.
+- [x] **Browse weight (done 2026-11-30):** page-1 SSR (50 rows + noscript note) + new prerendered `/ledger.json` endpoint (421KB, 2,375 positional rows, party-deduped) hydrated client-side into the unchanged filter/paginate/highlight code; client row template parity-checked against server markup. Browse 2.8MB→656KB (rest is the shared map + slimmed constituency banner list).
+- [ ] **Steward weight (deferred):** steward's DOM *is* its CSV-export source (`rowsOf` reads `tbody` datasets), so JSON-hydration would rewrite export semantics too. Do it together with an export-from-JSON change, not alone.
+- [ ] **Map SVG diet (remaining):** per-hex `data-*` attributes + dot circles are the next ~400KB across `/`, `/uk`, `/browse` — needs shared-component surgery (lookup-driven tooltips), deferred.
 - [ ] **Search signposting:** three find-paths (hero search, ledger filterbar, ⌘K palette) with no guidance on which to use. One line of placeholder copy each.
 - [ ] **Follow naming:** "Follow" implies notifications; the product offers return-visits. Rename to Track/Watchlist, or nudge toward `/steward` on follow.
 - [ ] **Anatomy bars:** audit-anatomy rows don't draw on scroll while the hero instrument counts up. ~10 lines reusing `evidence-motion.ts`.

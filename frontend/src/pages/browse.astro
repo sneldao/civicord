@@ -248,9 +248,12 @@ function slugify(name: string): string {
                 </tr>
               );
             })
-          )}
+          ).slice(0, 50)}
         </tbody>
       </table>
+      <noscript>
+        <p class="muted">Showing the first 50 of {websites.length.toLocaleString("en-GB")} websites — enable JavaScript to search and filter the full ledger.</p>
+      </noscript>
     </div>
 
     <div id="noresults" class="noresults" hidden>
@@ -279,15 +282,17 @@ function slugify(name: string): string {
       </p>
     </footer>
 
-    <script define:vars={{ statuses: cohortBoot.statuses, parties: cohortBoot.parties, changeSignals: [...VALID_CHANGES], significanceClasses: [...VALID_SIGS], randomIds, goneCount, liveCount, constituencySlugs: [...constituencySlugs], constituencyList: constituencies.map((c) => ({ slug: c.slug, name: c.name, stats: c.stats })) }}>
+    <script define:vars={{ statuses: cohortBoot.statuses, parties: cohortBoot.parties, changeSignals: [...VALID_CHANGES], significanceClasses: [...VALID_SIGS], randomIds, goneCount, liveCount, constituencySlugs: [...constituencySlugs], constituencyList: constituencies.map((c) => ({ slug: c.slug, name: c.name, live: c.stats.live, sites: c.stats.sites, livePct: c.stats.livePct })), statusLabels, sigLabels: significanceFilterLabels }}>
       window.__COHORT_STATUSES = statuses;
       window.__COHORT_PARTIES = parties;
       window.__COHORT_CHANGES = changeSignals;
       window.__COHORT_SIGS = significanceClasses;
       window.__COHORT_CONSTITUENCIES = constituencySlugs;
       window.__CONSTITUENCY_LIST = constituencyList;
+      window.__STATUS_LABELS = statusLabels;
+      window.__SIG_LABELS = sigLabels;
       const BROWSE_IDS = randomIds;
-      document.addEventListener("astro:page-load", () => {
+      document.addEventListener("astro:page-load", async () => {
         const PAGE_SIZE = 50;
 
         const fuzzyMatch = (hay, needle) => {
@@ -314,6 +319,39 @@ function slugify(name: string): string {
         const noresultsSuggest = document.getElementById("noresults-suggest");
         const clear = document.getElementById("clear");
         const legend = [...document.querySelectorAll(".legend-item")];
+        // Hydrate the full ledger from compact JSON: the server renders only
+        // the first 50 rows (first paint + no-JS), the rest arrives as data.
+        // Generated rows carry the same markup + dataset attributes as the
+        // server template above, so everything below works unchanged.
+        const STATUS_LABELS = window.__STATUS_LABELS ?? {};
+        const SIG_LABELS = window.__SIG_LABELS ?? {};
+        const slugify = (name) => {
+          let s = String(name ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          s = s.replace(/&/g, " and ");
+          return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/--+/g, "-");
+        };
+        const stripUrl = (u) => String(u ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "");
+        let LEDGER_PARTIES = [];
+        const rowHtml = (r) => {
+          const [id, name, ens, sig, partyIdx, election, url, posts, st, red, finalUrl, change] = r;
+          const partyNames = partyIdx.map((i) => LEDGER_PARTIES[i] ?? "");
+          const constSlugs = posts.map(slugify).join("|");
+          const hay = `${name} ${partyNames.join(" ")} ${posts.join(" ")} ${election} ${url}`.toLowerCase();
+          return `<tr class="row-st-${st}" data-status="${st}" data-change="${change}" data-sig="${sig}" data-redirected="${red ? "1" : "0"}" data-party="${escapeHtml(partyNames.map((p) => p.toLowerCase()).join("|"))}" data-constituency="${escapeHtml(constSlugs)}" data-haystack="${escapeHtml(hay)}"><td class="who"><a class="who-name" href="/candidates/${id}">${escapeHtml(name)}</a>${ens ? `<span class="onchain-chip" title="${escapeHtml(ens)} — audit fields on Sepolia testnet">Sepolia</span>` : ""}${sig ? `<span class="sig-chip sig-${sig}" title="Wayback vs April content significance">${escapeHtml(SIG_LABELS[sig] ?? sig)}</span>` : ""}</td><td class="muted" data-label="Party">${escapeHtml(partyNames.join(", "))}</td><td class="muted" data-label="Election">${escapeHtml(election)}</td><td class="url" data-label="Website"><a class="url" href="${escapeHtml(url)}" rel="noopener noreferrer" title="${escapeHtml(url)}">${escapeHtml(stripUrl(url))}</a>${posts[0] ? `<div style="font-size:0.72em;color:var(--muted);margin-top:0.15rem">${escapeHtml(posts[0])}</div>` : ""}</td><td data-label="Status"><span class="badge ${st}">${escapeHtml(STATUS_LABELS[st] ?? st)}</span>${red ? `<span class="redir" title="${escapeHtml(finalUrl)}"> ↳</span>` : ""}</td></tr>`;
+        };
+        try {
+          const res = await fetch("/ledger.json", { headers: { accept: "application/json" } });
+          if (res.ok) {
+            const data = await res.json();
+            LEDGER_PARTIES = Array.isArray(data.parties) ? data.parties : [];
+            const body = document.getElementById("ledger-body");
+            if (body && Array.isArray(data.rows)) {
+              body.innerHTML = data.rows.map(rowHtml).join("");
+            }
+          }
+        } catch {
+          // degraded: keep the 50 server-rendered rows; filters cover those.
+        }
         const rows = [...document.querySelectorAll("#ledger-body tr")];
         const pagination = document.getElementById("pagination");
         const copyBtn = document.getElementById("copy-link");
@@ -379,9 +417,8 @@ function slugify(name: string): string {
           const c = constituencyBySlug.get(activeConstituency);
           const name = c?.name ?? activeConstituency.replace(/-/g, " ");
           bannerName.textContent = name;
-          if (c?.stats) {
-            const s = c.stats;
-            bannerStats.textContent = s.sites ? `${s.live} of ${s.sites} responding (${s.livePct}%)` : "no scraped site";
+          if (c) {
+            bannerStats.textContent = c.sites ? `${c.live} of ${c.sites} responding (${c.livePct}%)` : "no scraped site";
           } else {
             bannerStats.textContent = "";
           }
