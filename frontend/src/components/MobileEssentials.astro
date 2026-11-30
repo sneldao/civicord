@@ -27,4 +27,36 @@
     const hash = a.getAttribute("href") ?? "";
     revealLinkedSection(hash);
   });
+
+  // ExitMeter — counts dead-end exit clicks on this device only (no third parties,
+  // no network). Exits are links tagged with data-exit. Tallies render into any
+  // [data-exit-counts] element (see the steward Following panel). An exit that
+  // stays at 0 across testers is decoration: remove it or move it.
+  const EXIT_KEY = "civicord-exit-counts";
+  function readExits(): Record<string, number> {
+    try { return JSON.parse(localStorage.getItem(EXIT_KEY) || "{}"); }
+    catch { return {}; }
+  }
+  function renderExits() {
+    const counts = readExits();
+    const names = Object.keys(counts);
+    document.querySelectorAll("[data-exit-counts]").forEach((el) => {
+      if (!names.length) { (el as HTMLElement).hidden = true; return; }
+      (el as HTMLElement).hidden = false;
+      el.textContent = `Exits used on this device: ${names.map((n) => `${n} (${counts[n]})`).join(", ")}.`;
+    });
+  }
+  document.addEventListener("click", (e) => {
+    const a = (e.target as HTMLElement)?.closest?.("[data-exit]") as HTMLElement | null;
+    if (!a) return;
+    const name = a.getAttribute("data-exit") || "exit";
+    try {
+      const counts = readExits();
+      counts[name] = (counts[name] ?? 0) + 1;
+      localStorage.setItem(EXIT_KEY, JSON.stringify(counts));
+    } catch { /* private mode: counting is best-effort */ }
+    renderExits();
+  });
+  document.addEventListener("astro:page-load", () => renderExits());
+  renderExits();
 </script>

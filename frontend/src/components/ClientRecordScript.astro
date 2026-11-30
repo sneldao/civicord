@@ -83,10 +83,12 @@
       p.append(document.createTextNode("Nothing followed in this browser yet. Use Follow on a candidate or a seat — start with "));
       const a1 = document.createElement("a");
       a1.href = "/browse";
+      a1.dataset.exit = "follow-empty-ledger";
       a1.textContent = "the ledger";
       p.append(a1, document.createTextNode(" or "));
       const a2 = document.createElement("a");
       a2.href = "/steward";
+      a2.dataset.exit = "follow-empty-digest";
       a2.textContent = "the roster digest";
       p.append(a2, document.createTextNode("."));
       panel.append(p);

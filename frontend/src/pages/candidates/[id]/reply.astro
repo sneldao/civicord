@@ -108,8 +108,15 @@ const parties = [...new Set(person.websites.flatMap((site) => site.parties))];
         <h2 id="reply-title">Reply if this is wrong</h2>
         <p>
           Corrections today go to the project tracker. The link opens a GitHub issue with this record filled in.
-          There is no login on Civicord, no review queue on this site, and no email is sent.
+          There is no login on Civicord and no email is sent. Prefer to stay on-site? Corrections filed from the
+          record page itself enter the <a href="/review">public review queue</a> instead — either way, nothing
+          edits the record until a maintainer acts.
         </p>
+        <ol class="facts">
+          <li>Your suggestion is queued in public — a tracker issue or a review-queue row.</li>
+          <li>A maintainer reviews it; accepted corrections ship in the next publish/audit cycle, and the decision is recorded.</li>
+          <li>The scrape and the audit stay citable either way — a reply never rewrites history.</li>
+        </ol>
         <p class="pair-actions">
           <a class="btn-primary" href={draft.href} rel="noopener noreferrer">File this reply on GitHub</a>
           <button

@@ -75,6 +75,9 @@ a:hover { text-decoration-color: var(--accent); color: var(--accent); }
 }
 .skip-link:focus { top: 0; color: #fff; outline: 2px solid var(--accent); outline-offset: -2px; }
 
+/* Global keyboard-focus fallback — components may refine, never remove */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 /* Masthead */
 .masthead { border-top: 3px solid var(--ink); padding-top: 1.2rem; }
 .wordmark {

@@ -203,7 +203,7 @@ function slugify(name: string): string {
     <div class="table-wrap" id="browse-results">
       <table aria-label="Candidate ledger">
         <thead>
-          <tr><th>Candidate</th><th>Party</th><th>Election</th><th>Website</th><th>Status</th></tr>
+          <tr><th scope="col">Candidate</th><th scope="col">Party</th><th scope="col">Election</th><th scope="col">Website</th><th scope="col">Status</th></tr>
         </thead>
         <tbody id="ledger-body">
           {candidates.flatMap((c) =>

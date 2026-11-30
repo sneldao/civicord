@@ -76,6 +76,7 @@ Lowest-effort entry must give immediate value. It already mostly does (`civicord
 - Time-to-first-value: public understands seat <30s; journalist gets citable link <60s; steward exports week's CSV <2min; candidate proposes fix <2min.
 - Citation integrity: zero broken record URLs; IDs stable forever.
 - Continuity: monthly audit + quarterly re-crawl run at near-zero cost (static + CSVs). One audit is curiosity; twelve across two cycles is the moat.
+- Exit use: every dead-end exit carries `data-exit` and is counted on-device (no third parties; Steward → “Records you follow” shows the tally). An exit that stays at 0 across testers is decoration — remove it or move it.
 
 ## 6. Suggested start order (lowest effort, highest leverage)
 

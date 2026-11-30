@@ -226,7 +226,7 @@ const personShareText =
 
     {verdict === "gone" && (
       <p class="muted next-actions">
-        Next: {primarySeatInfo?.constituency ? <><a href={`/constituencies/${primarySeatInfo.constituency.slug}`}>See others in {primarySeatInfo.constituency.name}</a> · </> : null}<a href="/browse?status=gone">Browse unreachable sites</a> · <a href="/methodology#verified">What “unreachable” means</a>
+        Next: {primarySeatInfo?.constituency ? <><a href={`/constituencies/${primarySeatInfo.constituency.slug}`} data-exit="gone-seat">See others in {primarySeatInfo.constituency.name}</a> · </> : null}<a href="/browse?status=gone" data-exit="gone-unreachable">Browse unreachable sites</a> · <a href="/methodology#verified" data-exit="gone-methodology">What “unreachable” means</a>
       </p>
     )}
 
@@ -421,8 +421,7 @@ const personShareText =
         <details class="specimens">
           <summary>Scrape excerpts — April 2025 · {person.pages.length} shown</summary>
           <table>
-            <thead>
-              <tr><th>Page</th><th>Chars</th><th>Opening excerpt</th></tr>
+            <thead>                <tr><th scope="col">Page</th><th scope="col">Chars</th><th scope="col">Opening excerpt</th></tr>
             </thead>
             <tbody>
               {person.pages.map((p) => (
