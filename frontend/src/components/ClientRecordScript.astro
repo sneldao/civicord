@@ -175,6 +175,27 @@
         });
     save(next);
     refresh();
+    if (!exists) nudgeFollow(btn);
+  }
+
+  // Follow payoff: one gentle nudge per session toward the digest where
+  // followed records pay off. The button already flips to "Following".
+  function nudgeFollow(btn: HTMLButtonElement) {
+    try {
+      if (sessionStorage.getItem("civicord-follow-nudged") === "1") return;
+      sessionStorage.setItem("civicord-follow-nudged", "1");
+    } catch {
+      // storage blocked: still show the nudge this once.
+    }
+    const note = document.createElement("span");
+    note.className = "muted";
+    note.setAttribute("role", "status");
+    const link = document.createElement("a");
+    link.href = "/steward#following";
+    link.textContent = "see it change on your digest";
+    note.append(document.createTextNode(" Tracking — "), link, document.createTextNode("."));
+    btn.insertAdjacentElement("afterend", note);
+    window.setTimeout(() => note.remove(), 8000);
   }
 
   function bind() {

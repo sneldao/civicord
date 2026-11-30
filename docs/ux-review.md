@@ -173,8 +173,11 @@ fine), FollowingPanel. No changes proposed except via the page items above.
 **Phase 2 — self-serve story (done 2026-11-30):** data-partner door, A11 intake
 spec, B5/B12 loop-proof, B8 triage link, B10 empty-seat pointer, B13 `/mcp`
 wording.
-**Phase 3 — delight + reach:** A5 follow naming/nudge, A9 record OG images,
-B7 contextual prev/next, B6 archive inline check,
-A10 review empty state, B3 fetch-failure notice.
+**Phase 3 — delight + reach (done 2026-11-30):** A5 follow nudge (one gentle
+per-session pointer to the digest), A9 record OG images (seat hex when the
+record has a seat), B7 contextual prev/next (seat + party links beside the
+ledger link), B6 archive check (already inline — no change), A10 review empty
+state (methodology + ledger exits), B3 browse fetch-failure notice in the
+count line.
 **Deferred (recorded, not forgotten):** steward JSON-hydration (needs
 export-from-JSON), map data-attr diet (~80KB), anatomy-bar draw-on-scroll.

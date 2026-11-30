@@ -347,10 +347,11 @@ function slugify(name: string): string {
             const body = document.getElementById("ledger-body");
             if (body && Array.isArray(data.rows)) {
               body.innerHTML = data.rows.map(rowHtml).join("");
+              hydrated = true;
             }
           }
         } catch {
-          // degraded: keep the 50 server-rendered rows; filters cover those.
+          // degraded: keep the 50 server-rendered rows; the count line says so.
         }
         const rows = [...document.querySelectorAll("#ledger-body tr")];
         const pagination = document.getElementById("pagination");
@@ -376,6 +377,7 @@ function slugify(name: string): string {
         let legendClasses = null;
         let currentPage = 1;
         let activeConstituency = null;
+        let hydrated = false;
 
         const constituencyBySlug = new Map((window.__CONSTITUENCY_LIST ?? []).map((c) => [c.slug, c]));
 
@@ -613,12 +615,14 @@ function slugify(name: string): string {
             }
           } else if (isDefault) {
             const pctLive = Math.round((filteredLive / total) * 100);
-            count.textContent = `${total.toLocaleString("en-GB")} entries · ${pctLive}% responding · page ${currentPage} of ${totalPages}`;
+            const scopeNote = hydrated ? "" : " · full ledger failed to load — showing first 50";
+            count.textContent = `${total.toLocaleString("en-GB")} entries · ${pctLive}% responding · page ${currentPage} of ${totalPages}${scopeNote}`;
           } else {
             const pctLive = Math.round((filteredLive / total) * 100);
             const label = activeConstituency ? constituencyBySlug.get(activeConstituency)?.name ?? activeConstituency : "";
             const prefix = activeConstituency ? `${label} · ` : "";
-            count.textContent = `${prefix}${total.toLocaleString("en-GB")} shown · ${pctLive}% responding · page ${currentPage} of ${totalPages}`;
+            const scopeNote = hydrated ? "" : " · full ledger failed to load";
+            count.textContent = `${prefix}${total.toLocaleString("en-GB")} shown · ${pctLive}% responding · page ${currentPage} of ${totalPages}${scopeNote}`;
           }
           noresults.hidden = total !== 0;
           renderPagination(total, currentPage, totalPages);

@@ -207,9 +207,11 @@ import "../styles/global.css";
           const corrections = rows.filter((r) => r.kind !== "claim");
           const pending = rows.filter((r) => !r.status || r.status === "queued").length;
           if (status) {
-            status.textContent = rows.length
-              ? `${rows.length} request${rows.length === 1 ? "" : "s"} — ${pending} awaiting review, ${claims.length} claim${claims.length === 1 ? "" : "s"}, ${corrections.length} correction${corrections.length === 1 ? "" : "s"}.`
-              : "The queue is empty.";
+            if (rows.length) {
+              status.textContent = `${rows.length} request${rows.length === 1 ? "" : "s"} — ${pending} awaiting review, ${claims.length} claim${claims.length === 1 ? "" : "s"}, ${corrections.length} correction${corrections.length === 1 ? "" : "s"}.`;
+            } else {
+              status.innerHTML = `The queue is empty. New here? <a href="/methodology">How review works</a> · <a href="/browse">find a record to correct</a>.`;
+            }
           }
           if (claims.length) {
             document.getElementById("review-claims")!.hidden = false;

@@ -160,7 +160,16 @@ const personShareText =
       property="og:description"
       content={`${person.name} stood for ${parties.join(", ") || "Parliament"}. Their recorded URLs were ${siteWord}. HTTP audit and source excerpts; Sepolia testnet record.`}
     />
-    <meta name="twitter:card" content="summary" />
+    {primarySeatInfo?.constituency ? (
+      <>
+        <meta property="og:image" content={`https://civicord.pages.dev/og/constituencies/${primarySeatInfo.constituency.slug}.svg`} />
+        <meta property="og:image:type" content="image/svg+xml" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content={`https://civicord.pages.dev/og/constituencies/${primarySeatInfo.constituency.slug}.svg`} />
+      </>
+    ) : (
+      <meta name="twitter:card" content="summary" />
+    )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{person.name} — Civicord</title>
     <ClientRouter />
@@ -478,7 +487,11 @@ const personShareText =
 
     <nav class="prevnext" aria-label="More candidates">
       {prevId ? <a href={`/candidates/${prevId}`}>← Previous candidate</a> : <span />}
-      <a href="/browse">Browse ledger</a>
+      <span class="prevnext-mid">
+        <a href="/browse">Browse ledger</a>
+        {primarySeatInfo?.constituency && <span> · <a href={`/browse?constituency=${primarySeatInfo.constituency.slug}`}>More from {primarySeatInfo.name}</a></span>}
+        {parties.length > 0 && <span> · <a href={`/browse?party=${encodeURIComponent(parties[0].toLowerCase())}`}>More {parties[0]}</a></span>}
+      </span>
       {nextId ? <a href={`/candidates/${nextId}`}>Next candidate →</a> : <span />}
     </nav>
     </main>
