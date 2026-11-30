@@ -156,7 +156,7 @@ const samplePersonId = String(c.candidates?.[0]?.id ?? "5693");
       </ul>
     </header>
 
-    <section class="seat-dossier" aria-labelledby="seat-dossier-title" data-motion-evidence>
+    <section class={`seat-dossier verdict verdict-${verdict}`} aria-labelledby="seat-dossier-title" data-motion-evidence>
       <div class="seat-dossier-copy">
         <p class="evidence-kicker">Seat dossier</p>
         <h2 id="seat-dossier-title">{verdictCopy[verdict][0]}</h2>
