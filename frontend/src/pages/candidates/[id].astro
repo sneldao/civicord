@@ -218,11 +218,17 @@ const personShareText =
       <label for="citation-text">Copy this citation manually</label>
       <textarea id="citation-text" readonly rows="7">{candidateCitation(person)}</textarea>
     </div>
-    <p class="muted record-limit">Snapshot audit, not a current availability check. HTTP success and surname matches do not prove campaign content survived. On-chain fields are on Sepolia testnet; full content is not stored on-chain.</p>
+    <p class="muted record-limit">Snapshot audit, not a live check. <a href="/methodology#verified">What this proves — and what it doesn't</a>.</p>
 
     <p class={`verdict v-${verdict}`} role="status">
       <b>{verdictCopy[0]}</b> — {verdictCopy[1]}
     </p>
+
+    {verdict === "gone" && (
+      <p class="muted next-actions">
+        Next: {primarySeatInfo?.constituency ? <><a href={`/constituencies/${primarySeatInfo.constituency.slug}`}>See others in {primarySeatInfo.constituency.name}</a> · </> : null}<a href="/browse?status=gone">Browse unreachable sites</a> · <a href="/methodology#verified">What “unreachable” means</a>
+      </p>
+    )}
 
     <RecordAutopsy person={person} />
 
@@ -435,8 +441,8 @@ const personShareText =
     </section>
 
     {person.onchain && (
-      <section id="verification" class="ens-record" aria-label="Public record" tabindex="-1">
-        <h2>Public record <span class="onchain-chip">Sepolia testnet</span></h2>
+      <details id="verification" class="ens-record" aria-label="Public record" tabindex="-1">
+        <summary>Public record <span class="onchain-chip">Sepolia testnet</span> — verify on-chain</summary>
         <p>
           Public ENS label:{" "}
           <button type="button" class="ens-copy" data-copy={ens} title="Copy the ENS name">
@@ -468,7 +474,7 @@ const personShareText =
           <li><a href={ensUrl} rel="noopener noreferrer">View the record ↗</a></li>
           <li><a href={resolverUrl} rel="noopener noreferrer">Open the register ↗</a></li>
         </ul>
-      </section>
+      </details>
     )}
 
     <nav class="prevnext" aria-label="More candidates">
@@ -482,8 +488,7 @@ const personShareText =
 
     <footer>
       <p>
-        Civicord record · ENS fields on Sepolia testnet · no account or wallet needed to read ·
-        <a href="/methodology">Methodology</a> · <a href="/steward">Roster digest</a> · <a href="/themes">Themes</a> ·
+        <a href="/">Home</a> · <a href="/browse">Ledger</a> · <a href="/steward">Roster digest</a> · <a href="/methodology">Methodology</a> ·
         <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
       </p>
     </footer>

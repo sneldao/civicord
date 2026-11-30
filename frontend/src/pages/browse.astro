@@ -229,7 +229,7 @@ function slugify(name: string): string {
                     {c.onchain && <span class="onchain-chip" title={`${c.onchain.ens} — audit fields on Sepolia testnet`}>Sepolia</span>}
                     {contentSig && (
                       <span class={`sig-chip sig-${contentSig}`} title="Wayback vs April content significance">
-                        {contentSig}
+                        {significanceFilterLabels[contentSig] ?? contentSig}
                       </span>
                     )}
                   </td>
