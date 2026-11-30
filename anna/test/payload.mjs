@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { routePayload, sanitizeRouteExtras } from "../bundle/route.js";
-import { extractUrls, buildCheckPrompt, runLiveCheck } from "../bundle/livecheck.js";
+import { extractUrls, buildCheckPrompt, gateLiveCheck, runLiveCheck } from "../bundle/livecheck.js";
 import { fakeAnna } from "./fake-anna.js";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -98,4 +98,27 @@ test("a host without agent sessions refuses the check cleanly", async () => {
   const anna = fakeAnna();
   delete anna.agent;
   await assert.rejects(() => runLiveCheck(anna, clacton, "2026-09-07", {}), /agent session/);
+});
+
+test("the grounding gate withholds anything not tied to a recorded URL", () => {
+  const urls = extractUrls(clacton);
+  const text = [
+    urls[0].url + " — 200, the team page is still up.",
+    "https://not-recorded.example — a brand new claim about another site entirely.",
+    "Fun fact: the candidate dropped out of the race.",
+    "  " + urls[1].url + " — 403 Forbidden, the host refuses.",
+  ].join("\n");
+  const kept = gateLiveCheck(text, urls);
+  assert.equal(kept.length, 2, "only the two URL-grounded lines survive");
+  assert.match(kept[0], new RegExp("^" + urls[0].url.replace(/[/\\]/g, "\\$&")));
+  assert.match(kept[1], new RegExp("^" + urls[1].url.replace(/[/\\]/g, "\\$&")));
+  assert.ok(!kept.join(" ").includes("not-recorded.example"));
+  assert.ok(!kept.join(" ").includes("dropped out"));
+});
+
+test("an all-invented live check renders nothing", () => {
+  const urls = extractUrls(clacton);
+  assert.deepEqual(gateLiveCheck("The MP resigned today.\nEverything is fine.", urls), []);
+  assert.deepEqual(gateLiveCheck("", urls), []);
+  assert.deepEqual(gateLiveCheck(null, urls), []);
 });

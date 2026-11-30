@@ -4,7 +4,7 @@
 
 import { loadIndex, loadSeat } from "./data.js";
 import { shortlist, buildRoutePrompt, parseRoute, routePayload, sanitizeRouteExtras } from "./route.js";
-import { extractUrls, runLiveCheck } from "./livecheck.js";
+import { extractUrls, gateLiveCheck, runLiveCheck } from "./livecheck.js";
 import { renderAnswer, answerAsText, HEADER } from "./render.js";
 import {
   readActiveTask,
@@ -177,8 +177,14 @@ async function liveCheckNow() {
     const text = await runLiveCheck(anna, currentSeatDoc, index.auditDate, {
       onToken: () => {},
     });
-    for (const line of text.split("\n").filter(Boolean)) out.append(el("p", "", line));
-    status.textContent = "";
+    // Grounding gate: only URL-grounded lines render (see livecheck.js).
+    const lines = gateLiveCheck(text, extractUrls(currentSeatDoc));
+    if (!lines.length) {
+      status.textContent = "The live check returned nothing that matches the recorded URLs — the record above is unchanged.";
+    } else {
+      for (const line of lines) out.append(el("p", "", line));
+      status.textContent = "";
+    }
   } catch (e) {
     status.textContent = `The live check could not run — ${e?.message ?? "unknown error"}. The record above is unchanged.`;
   } finally {

@@ -117,10 +117,13 @@ issues to *resolving* them. What this means for Civicord:
 - **Civicord already satisfies the hard-won rules:** bundle-only (no
   executa), checkpointed progress, time-boxed startup ending in Retry, no
   model-written text in the record. The one exposure is the **AI live
-  check**: its model output is labeled and never saved, but unlike
-  DataBard's masked facts or Doorknock's figure gate, nothing audits its
-  claims against the fetched pages. Expect a reviewer to probe it;
-  a follow-up hardening candidate if feedback says so.
+  check**: its model output is labeled and never saved — and, since
+  v0.2.1, it carries a **grounding gate**: only lines that begin with one
+  of the recorded campaign URLs render; anything else the agent says is
+  withheld (Brume's rounds-4-6 lesson, applied the same evening as
+  submission). Still weaker than Doorknock's excerpt gate — presence of
+  the URL is proven, not the figures after it — which is why the block is
+  labeled "not the record" and saves nothing.
 - **The memory trap is real and was triggered:** two research chats
   (raw `#civicord` text, mention never attached) had the agent memorize
   "Civicord is a website with a free API" and even a factually wrong
@@ -143,7 +146,8 @@ issues to *resolving* them. What this means for Civicord:
 
 ### Submission record (2026-11-30 — submitted)
 
-**Submitted for review, v0.2.0 pinned, `pending_review`, app_id 1104.**
+**Submitted for review, v0.2.1 pinned (re-pinned from v0.2.0 minutes after
+submission — the live-check grounding gate), `pending_review`, app_id 1104.**
 
 1. Topic 594 — answer never came; the round was spent on the strength of
    the mention-first build instead.

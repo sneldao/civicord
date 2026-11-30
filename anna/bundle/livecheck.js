@@ -30,13 +30,31 @@ export function buildCheckPrompt(seatDoc, urls, auditDate) {
   return `You are checking, right now, the UK campaign websites listed below. A point-in-time audit recorded each site on ${auditDate}; your job is to report what each URL serves today so a human can compare.
 
 Rules:
-- Fetch each URL once. For each, report on one line: what it returns now (HTTP status, redirect target, or the error you got) and, in one short sentence, what the page currently is.
+- Fetch each URL once. For each, report on one line that STARTS with the exact URL you fetched, then what it returns now (HTTP status, redirect target, or the error you got), then in one short sentence what the page currently is.
 - Report only what you observe. Never speculate about intent, motives, or why anything changed. Never call a change deliberate, deleted, or hidden.
 - If a fetch fails or is blocked, say exactly how it failed and stop for that URL.
 - No date claims you cannot verify from the fetches. Plain text only, at most ${MAX_URLS} lines.
 
 URLS
 ${listed}`;
+}
+
+/**
+ * The grounding gate (Brume rounds 4–6 lesson: never render a "fact the
+ * model invented"). Only lines that BEGIN with one of the recorded URLs
+ * render — a line about anything else, no matter how plausible, is
+ * withheld. Weaker than Doorknock's excerpt-gate (we cannot see the fetched
+ * pages), but it keeps invented claims off the screen.
+ */
+export function gateLiveCheck(text, urls) {
+  const allowed = (urls ?? []).map((u) => String(u.url ?? u));
+  const keep = [];
+  for (const line of String(text ?? "").split("\n")) {
+    const t = line.trim();
+    if (!t) continue;
+    if (allowed.some((u) => t === u || t.startsWith(u))) keep.push(t);
+  }
+  return keep;
 }
 
 /**

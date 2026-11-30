@@ -41,7 +41,10 @@ Delivery phases, current priorities, and risks. Last updated 2026-11-30 UTC.
 >   still unanswered) needs an answer before spending a review round; then
 >   `app_id`, listing images and one fresh-install Cloud Agent check remain
 >   (see anna/README.md *Before publish*). **→ SUBMITTED 2026-11-30 without
->   waiting further:** app_id 1104, category `data`, v0.2.0 cut and pinned,
+>   waiting further:** app_id 1104, category `data`, v0.2.1 cut and pinned
+>   (re-pinned from v0.2.0 minutes after submission: the live check gained
+>   a grounding gate — only lines that begin with a recorded URL render —
+>   the Brume rounds-4-6 lesson applied pre-review),
 >   `pending_review` — listing (logo + 4 screenshots + honest mention-first
 >   copy) live, and the fresh-install Cloud Agent check passed on the real
 >   host (Clacton ask → routed → record rendered with limits; live-check

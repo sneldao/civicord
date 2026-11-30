@@ -1,6 +1,6 @@
 {
   "name": "Civicord",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "tagline": "What the check could see.",
   "description": "Ask, in chat or in the app, one question about a UK election constituency or a candidate's campaign website — and get the answer from a committed point-in-time ledger of what an automated check recorded: which sites still responded, where they redirect, and which published sentences came down.\n\nMention the app and the record renders directly — the assistant opens the window with the seat named, no free-text guesswork. Inside, a deterministic shortlist routes free-text questions, with the model only ever picking a seat and candidates from a closed list. Every citable sentence — the recorded speech, each per-candidate outcome story, and the limits that always travel with an answer (liveness was checked once; a change signal is a record of what the check could see, never a finding about anyone's conduct) — comes from the same committed snapshots the public site renders. Nothing the record shows is model-written.\n\nAn optional, clearly-labeled AI live check can fetch the recorded campaign sites right now and report what they serve today — model output, shown in its own marked block and never saved; the committed record above it stays the citable answer. Answers save to your own Anna storage and reopen rendered fresh from the snapshot.",
   "category": "data",

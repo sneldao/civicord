@@ -80,7 +80,12 @@ byte-identical — `test/snapshot.mjs` fails otherwise).
 
 ## Submission status (2026-11-30)
 
-**Submitted for review — v0.2.0 pinned (`pending_review`), app_id 1104.**
+**Submitted for review — v0.2.1 pinned (`pending_review`), app_id 1104.**
+v0.2.0 was re-pinned minutes after submission: the AI live check gained a
+**grounding gate** (only lines that begin with a recorded campaign URL
+render; anything else the agent says is withheld; an ungrounded check
+renders nothing) — the Brume rounds-4-6 lesson applied before a reviewer
+could quote an invented line.
 
 - `app_id` 1104 recorded in `app.json` + `.anna/app.json` (first push minted it).
 - Listing live: logo (record-card mark, CDN), 4 screenshots (raw GitHub URLs of
