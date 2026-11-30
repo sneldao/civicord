@@ -196,6 +196,12 @@ const tipViews = tips.map((tip) => ({ ...tip, follow: followFor(tip.personId) })
           <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>.
         </p>
       </section>
+
+      <section class="record-evidence" id="recent-decisions" aria-labelledby="decided-title" hidden>
+        <h2 id="decided-title">Recently decided</h2>
+        <p class="muted">The review loop turning — latest decisions from the <a href="/review#review-decisions">public log</a>.</p>
+        <ul class="facts" id="recent-decisions-list"></ul>
+      </section>
     </main>
 
     <footer>
@@ -210,5 +216,38 @@ const tipViews = tips.map((tip) => ({ ...tip, follow: followFor(tip.personId) })
     <MobileEssentials />
     <ScrollReveal />
     <WebMCP />
+    <script>
+      document.addEventListener("astro:page-load", async () => {
+        const box = document.getElementById("recent-decisions");
+        const list = document.getElementById("recent-decisions-list");
+        if (!box || !list) return;
+        try {
+          const res = await fetch("/api/corrections/decisions", { headers: { accept: "application/json" } });
+          if (!res.ok) return;
+          const data = await res.json();
+          const rows = (Array.isArray(data.decisions) ? data.decisions : []).slice(0, 3);
+          if (!rows.length) return;
+          for (const d of rows) {
+            const li = document.createElement("li");
+            const verdict = d.decision === "accepted" ? "Accepted" : "Rejected";
+            const what = d.kind === "claim" ? "claim" : "correction";
+            let who: HTMLElement;
+            if (d.personId) {
+              const a = document.createElement("a");
+              a.href = `/candidates/${d.personId}`;
+              who = a;
+            } else {
+              who = document.createElement("span");
+            }
+            who.textContent = d.personName || d.personId || d.id || "a record";
+            li.append(`${verdict} ${what} — `, who, document.createTextNode(` · ${d.decidedAt || ""}${d.note ? ` — ${d.note}` : ""}`));
+            list.append(li);
+          }
+          box.hidden = false;
+        } catch {
+          // decisions log is supplementary; the page reads fine without it.
+        }
+      });
+    </script>
   </body>
 </html>

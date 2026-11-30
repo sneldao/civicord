@@ -152,6 +152,7 @@ const onchain = candidates.filter((c) => c.onchain);
           The submission is stored in the review queue with status “queued”.
           It does not change the audit, the scrape, the sentence comparison, the citation, or the Sepolia record.
           A maintainer may later append an accepted correction as a new fact. Submitting the form is not that acceptance, and the queue is not a second copy of the audit.
+          See the <a href="/review">live queue</a> and its <a href="/review#review-decisions">decisions log</a>.
         </li>
       </ul>
 
@@ -161,6 +162,23 @@ const onchain = candidates.filter((c) => c.onchain);
         (AGPL-3.0) at <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>.
         Raw scrape → CSVs → audit → site → on-chain records: every step is
         scripted and re-runnable.
+      </p>
+
+      <h2 id="reuse">8. Reuse this for another democracy</h2>
+      <p>
+        Any democracy needs three things: a <b>public roster</b> with stable IDs
+        (here: Democracy Club person IDs), a <b>crawl</b> of candidate websites
+        (here: Campaign Lab's April 2025 scrape), and an <b>audit pass</b> that
+        re-requests every URL and records what happened.
+      </p>
+      <p>
+        Bring those three and you get everything on this site: the filterable
+        ledger, seat dossiers with a campaign lens, outcome cohorts, per-record
+        citations, the JSON API, and the public review queue. The pipeline —
+        ingest, audit, text comparison, site build — is scripted in the repo
+        (<code>frontend/scripts</code>, <code>src/civicord</code>), and this
+        methodology is the spec it implements. Propose a region via
+        <a href="https://github.com/sneldao/civicord/issues">GitHub issues</a>.
       </p>
     </article>
     </main>

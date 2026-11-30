@@ -61,7 +61,7 @@ no-JS/degraded story is weaker than the JS story.
 - [ ] **A10. Review empty state is a dead end.** "The queue is empty." with no next
   action (decisions log hides when empty too). Add: methodology link + "file a
   test correction from any record" pointer so the state teaches the loop.
-- [ ] **A11. No data-partner intake spec.** "Your democracy" cards say "bring a
+- [x] **A11. No data-partner intake spec (done 2026-11-30** — methodology §8 `Reuse this for another democracy` + data-partner homepage door; region cards link `#reuse`). "Your democracy" cards say "bring a
   roster + a crawl" but methodology never states the exact intake (roster IDs +
   URLs + audit pass = a Civicord). One subsection turns admirers into pipelines.
 
@@ -96,8 +96,9 @@ export-from-JSON change (see §7). No other notes.
 ### `/journalists` — excellent tip-line; one gap
 Leads + counts match the ledger (same derivations), worked examples (Furness,
 redirect cluster), "stand behind your citation" section. Gap:
-- [ ] B5. No "recently accepted corrections" proof. Surfacing 3 latest decisions
-  (public data, `/api/corrections/decisions`) would show the loop turning.
+- [x] B5. No "recently accepted corrections" proof (done 2026-11-30 —
+  `Recently decided` strip hydrates the 3 latest public decisions client-side,
+  hides on empty/fail).
 
 ### `/themes` — honest, needs scope attrs + a door
 Caveats `<details>`, worked-example link, method link to `claimdiff.py`. Needs
@@ -122,15 +123,15 @@ vs on-site queue choice stands (see A4).
 Lede, token gating, decisions log, post-acceptance note all correct. No SLA or
 owner is named — correct not to invent one, but "a maintainer" should resolve
 to a link (repo people / contact) so filers know who "a maintainer" is.
-- [ ] B8. Name the triage path (link, not a person): who reviews, where to ask.
+- [x] B8. Name the triage path (done 2026-11-30 — review lede points questions
+  at the GitHub repo).
 
 ### `/constituencies/[slug]` — the model record-adjacent page
 Dossier + story beats (2 + collapsed rest) + hex thumb + campaign lens +
 pledge losses + curl exits + entries + follow/copy/filter actions + AgentView.
 - [ ] B9. No PeekSheet — correct (no map on the page), no fix.
-- [ ] B10. Empty seats ("no scraped site") end at methodology/ledger links —
-  adequate; consider a "propose this seat's roster" pointer when intake spec
-  (A11) exists.
+- [x] B10. Empty seats (done 2026-11-30 — intake spec now exists, so empty
+  seats point at `/methodology#reuse`).
 
 ### `/cohorts/[status]` — thin but honest; needs footer + scope
 Blurb per cohort, destinations table (redirected), ledger deeplink. Needs A1
@@ -140,8 +141,8 @@ Blurb per cohort, destinations table (redirected), ledger deeplink. Needs A1
 Source → audit → ENS → permanence → limits → verified/not → reproduce. Superb
 calibration ("Sepolia is rehearsal data"). Needs A1 (footer). Gaps:
 - [ ] B11. No intake spec for new regions (see A11).
-- [ ] B12. Correction-queue paragraph is accurate; link the live queue + a
-  recent decision so readers see it working, not just described.
+- [x] B12. Correction-queue paragraph (done 2026-11-30 — links the live queue
+  and decisions log).
 
 ### `/404` — good bones, thin footer
 No-dead-end actions (UK, ledger, home + ⌘K hint). Needs A1 footer only.
@@ -152,7 +153,8 @@ No-dead-end actions (UK, ledger, home + ⌘K hint). Needs A1 footer only.
 sitemap, AgentView (seat + candidate), WebMCP (progressive, self-hosted
 polyfill, read-only). No `/mcp` route exists and nothing links to one —
 docs mention it; either build the page or drop the mention.
-- [ ] B13. Decide `/mcp`: page or remove the reference.
+- [x] B13. Decide `/mcp` (done 2026-11-30 — no site route was ever linked; the
+  docs phrases meant the gateway's `/mcp`, now worded that way).
 
 ## C. Component notes (all 17 reviewed)
 
@@ -168,10 +170,11 @@ fine), FollowingPanel. No changes proposed except via the page items above.
 ## D. Phased plan
 
 **Phase 1 — consistency (done 2026-11-30):** A1 footers, A6 scopes, A7 time language, A2 search microcopy, A3 doors + B1 also-links removal.
-**Phase 2 — self-serve story:** A3 doors (esp. data-partner), A11 intake spec,
-B5/B12 loop-proof, B8 triage link, B13 /mcp decision.
+**Phase 2 — self-serve story (done 2026-11-30):** data-partner door, A11 intake
+spec, B5/B12 loop-proof, B8 triage link, B10 empty-seat pointer, B13 `/mcp`
+wording.
 **Phase 3 — delight + reach:** A5 follow naming/nudge, A9 record OG images,
-B7 contextual prev/next, B6 archive inline check, B10 empty-seat pointer,
+B7 contextual prev/next, B6 archive inline check,
 A10 review empty state, B3 fetch-failure notice.
 **Deferred (recorded, not forgotten):** steward JSON-hydration (needs
 export-from-JSON), map data-attr diet (~80KB), anatomy-bar draw-on-scroll.

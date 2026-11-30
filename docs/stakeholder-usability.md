@@ -61,7 +61,7 @@ Lowest-effort entry must give immediate value. It already mostly does (`civicord
 
 ### 3.8 AI agents — every query (keep, don't build for yet)
 - **Job:** natural language over change data.
-- **Surface (live):** MCP (Streamable HTTP) + WebMCP tools + Graph subgraph + Bazantic gateway (`?constituency=` pay-per-seat unit, 100/200 mcents; humans browse free). Keep reachable (Agent view, `/mcp`) without homepage-primary. Docs need 3 copy-paste queries: "which sites went dark since April 2025? which now redirect to unrelated businesses?"
+- **Surface (live):** MCP (Streamable HTTP) + WebMCP tools + Graph subgraph + Bazantic gateway (`?constituency=` pay-per-seat unit, 100/200 mcents; humans browse free). Keep reachable (Agent view, the gateway's `/mcp`) without homepage-primary. Docs need 3 copy-paste queries: "which sites went dark since April 2025? which now redirect to unrelated businesses?"
 
 ## 4. Cross-cutting usability backlog
 

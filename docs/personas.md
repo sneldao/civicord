@@ -100,7 +100,7 @@ parties would get convenience, not privilege.
 **Cadence:** every query, eventually. **Status: keep, don't build for yet.**
 
 The MCP/WebMCP tools, Bazantic x402 gateway and Graph subgraph are live.
-Demand is real but unproven; they stay reachable (Agent view, `/mcp`)
+Demand is real but unproven; they stay reachable (Agent view, the gateway's `/mcp`)
 without being homepage-primary.
 
 ## Homepage contract

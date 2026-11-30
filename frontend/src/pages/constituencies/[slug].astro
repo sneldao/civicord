@@ -347,7 +347,7 @@ const samplePersonId = String(c.candidates?.[0]?.id ?? "5693");
     <section class="entries">
       <h2>Candidates in this seat</h2>
       {c.stats.sites === 0 ? (
-        <p class="muted">No candidate website from this seat is included in this scrape. See <a href="/methodology">Methodology</a> and the <a href="/browse">full ledger</a>.</p>
+        <p class="muted">No candidate website from this seat is included in this scrape. See <a href="/methodology">Methodology</a> and the <a href="/browse">full ledger</a>. Holding this seat's roster? <a href="/methodology#reuse">Read the intake spec</a>.</p>
       ) : (
         c.candidates.map((cand: any) => (
           <article class={`entry st-${cand.statusClass}`}>
