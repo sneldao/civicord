@@ -42,6 +42,28 @@ controlling the namespace; we sell the outcome, not the mechanism. Next step:
 design the flow against the brief's tool, with Campaign Lab as distribution
 to candidates.
 
+**Update (2026-11-30): the acceptance flow is live** — see
+[claim-flow.md](claim-flow.md). The candidate record shows its own review
+status (queued / accepted / rejected, plain text), decisions are a public
+log with a per-record filter, and `/review` states the maintainer next
+steps including the ENSv2 delegate grant path.
+
+## 2b. Campaigners and agents (new, 2026-11-30)
+
+**Cadence:** during a campaign. **Status: building — the campaign lens on
+every seat page.**
+
+Campaign Lab's core community: organizers and agents running digital
+campaigns in a seat. Their question: "what is the digital picture in this
+constituency?" The **campaign lens** section on every
+`/constituencies/[slug]` page answers it without any framing translation:
+party-by-party response classes, a worst-first "gone dark or suspect"
+watchlist, the biggest published-claim losses (scored sentence diffs,
+`deleted_count` — the same number the record page shows), and a one-line
+data exit (`curl` the seat JSON, filtered ledger, per-candidate JSON).
+Copy is party-neutral on purpose: any campaign points it at any party,
+including their own — the platform stays a public good, the use is theirs.
+
 ## 3. Journalists
 
 **Cadence:** sporadic, news-driven. **Status: orienting — `/journalists`.**

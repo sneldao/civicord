@@ -2497,6 +2497,67 @@ h3.change-kicker {
   .evidence-fact { box-shadow: none; }
 }
 
+/* Campaign lens — the campaigners'/agents' door on a seat (2026-11-30). */
+.campaign-lens {
+  margin: 1.15rem 0 1.35rem;
+  padding: 1rem 1.05rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 5px 5px 0 var(--rule);
+}
+.campaign-lens h2 { margin: 0; }
+.campaign-lens .lens-lede { margin: 0.4rem 0 0.9rem; }
+.lens-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.25rem 0 1rem;
+  font-size: 0.92rem;
+}
+.lens-table th, .lens-table td {
+  border-top: 1px solid var(--rule);
+  padding: 0.4rem 0.55rem;
+  text-align: left;
+}
+.lens-table thead th {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lens-table td, .lens-table tbody th { font-variant-numeric: tabular-nums; }
+.lens-good { color: var(--live); font-weight: 700; }
+.lens-bad { color: var(--gone); font-weight: 700; }
+.lens-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.9rem 1.4rem;
+  margin: 0 0 0.9rem;
+}
+.lens-col h3 { margin: 0 0 0.35rem; font-size: 0.95rem; }
+.lens-watch { list-style: none; margin: 0; padding: 0; }
+.lens-watch li {
+  border-top: 1px solid var(--rule);
+  padding: 0.4rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.45rem;
+  align-items: baseline;
+}
+.lens-watch .badge { margin-left: auto; }
+.lens-count { color: var(--gone); font-size: 0.85rem; }
+.lens-data {
+  border-top: 1px solid var(--rule);
+  padding-top: 0.8rem;
+}
+.lens-data h3 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+.lens-curl { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin: 0.35rem 0; }
+.lens-curl code { font-size: 0.85rem; }
+@media (max-width: 640px) {
+  .lens-table { display: block; overflow-x: auto; }
+}
+
 /* Constituency dossier — immediate comprehension first, chronology second. */
 .seat-dossier {
   display: grid;

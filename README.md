@@ -16,6 +16,17 @@ web-monitoring and the Library of Congress's Elections Web Archive — see
 
 ## Status
 
+**2026-11-30 UTC · Campaign lens: every seat page now answers the campaigner's
+question.** "What is the digital picture in this constituency?" — a new
+section on all 650 `/constituencies/[slug]` pages: response classes broken
+down **by party**, a worst-first watchlist of sites that are gone, erroring
+or suspect (surname absent), the seat's biggest published-claim losses
+(scored sentence diffs, same numbers the candidate records show), and a
+one-line data exit (`curl` the seat JSON — free, no key). Copy stays
+party-neutral: any campaign points it at any party, including their own.
+Built for the Campaign Lab hack night; persona notes in
+[docs/personas.md](docs/personas.md) §2b.
+
 **2026-11-30 UTC · Take-the-pen finish: the acceptance flow is closed.** A claim
 or correction no longer dead-ends at "queued for review": the candidate record
 page now fetches that record's queue rows and decisions live and renders them

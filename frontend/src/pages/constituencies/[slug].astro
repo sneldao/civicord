@@ -33,14 +33,16 @@ export async function getStaticPaths() {
     params: { slug: c.slug },
     props: {
       c,
+      claims,
       timeline: seatTimeline({ name: c.name, slug: c.slug }, people, claims, content),
       seatFollow: seatFollowRecord(c.slug, c.name, people, claims, content),
     },
   }));
 }
 
-const { c, timeline, seatFollow } = Astro.props as {
+const { c, claims, timeline, seatFollow } = Astro.props as {
   c: any;
+  claims: Record<string, ClaimDiffRow>;
   timeline: ReturnType<typeof seatTimeline>;
   seatFollow: ReturnType<typeof seatFollowRecord>;
 };
@@ -55,6 +57,46 @@ const shareLine = c.stats.sites ? `${c.stats.live} of ${c.stats.sites} sites res
 const liveWithoutRedirect = (c.candidates ?? []).filter((cand: any) => cand.statusClass === "live" && !cand.redirected).length;
 const otherOutcomes = Math.max(0, c.stats.sites - liveWithoutRedirect - c.stats.gone - c.stats.redirected);
 const statusWidth = (n: number) => (c.stats.sites ? (n / c.stats.sites) * 100 : 0);
+
+// Campaign lens (2026-11-30): the campaigners'/agents' door on a seat — the
+// party-by-party digital picture, a worst-first watchlist of sites that are
+// gone or suspect, and the biggest deleted-pledge losses. Deliberately
+// party-neutral in copy: any campaign can point it at any party, including
+// their own.
+type PartyRow = { party: string; total: number; responding: number; gone: number; redirected: number; other: number };
+const partyRows: PartyRow[] = [];
+for (const cand of (c.candidates ?? []) as any[]) {
+  const party = cand.party || "Unknown";
+  let row = partyRows.find((r) => r.party === party);
+  if (!row) {
+    row = { party, total: 0, responding: 0, gone: 0, redirected: 0, other: 0 };
+    partyRows.push(row);
+  }
+  row.total++;
+  if (cand.statusClass === "dns_error" || cand.statusClass === "connection_error") row.gone++;
+  else if (cand.redirected) row.redirected++;
+  else if (cand.statusClass === "live") row.responding++;
+  else row.other++;
+}
+partyRows.sort((a, b) => b.total - a.total || a.party.localeCompare(b.party));
+
+const watchRank: Record<string, number> = { dns_error: 0, connection_error: 0, http_error: 1, timeout: 1, other: 2 };
+const watchlist = ((c.candidates ?? []) as any[])
+  .filter((cand) => cand.statusClass !== "live" || cand.redirected || cand.nameFound === false)
+  .map((cand) => ({
+    cand,
+    rank: watchRank[cand.statusClass] ?? 2,
+  }))
+  .sort((a, b) => a.rank - b.rank || a.cand.party.localeCompare(b.cand.party))
+  .map(({ cand }) => cand);
+
+const deletedCount = (diff: ClaimDiffRow | undefined) =>
+  diff ? (diff.deleted_count ?? (Array.isArray(diff.deleted) ? diff.deleted.length : 0)) : 0;
+const pledgeLosses = ((c.candidates ?? []) as any[])
+  .map((cand) => ({ cand, count: deletedCount(claims[cand.id]) }))
+  .filter(({ count }) => count > 0)
+  .sort((a, b) => b.count - a.count)
+  .slice(0, 5);
 
 function thumbFills(livePct: number) {
   if (livePct >= 66) return "var(--live)";
@@ -217,6 +259,90 @@ const samplePersonId = String(c.candidates?.[0]?.id ?? "5693");
         <span class="thumb-label">Halftone: more / larger paper dots = lower response rate.</span>
       </div>
     )}
+
+    <section class="campaign-lens" aria-labelledby="campaign-lens-title">
+      <h2 id="campaign-lens-title">Campaign lens</h2>
+      <p class="muted lens-lede">
+        The digital picture by party — who is still responding, who went dark,
+        who redirects elsewhere, and whose published claims came down. Built for
+        campaigners and agents in any party: point it at the parties you are
+        up against, or at your own record to keep it citable.
+      </p>
+
+      {c.stats.sites > 0 && partyRows.length > 1 && (
+        <table class="lens-table">
+          <caption class="visually-hidden">HTTP response classes by party in {c.name}, April 2025 scrape to the September 2026 audit.</caption>
+          <thead>
+            <tr><th scope="col">Party</th><th scope="col">Candidates</th><th scope="col">Responding</th><th scope="col">Gone</th><th scope="col">Redirected</th><th scope="col">Other</th></tr>
+          </thead>
+          <tbody>
+            {partyRows.map((r) => (
+              <tr>
+                <th scope="row">{r.party}</th>
+                <td>{r.total}</td>
+                <td class="lens-good">{r.responding}</td>
+                <td class={r.gone ? "lens-bad" : undefined}>{r.gone}</td>
+                <td>{r.redirected}</td>
+                <td>{r.other}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      {c.stats.sites > 0 && (
+        <div class="lens-cols">
+          <div class="lens-col">
+            <h3>Gone dark or suspect</h3>
+            {watchlist.length ? (
+              <ul class="lens-watch">
+                {watchlist.map((cand) => (
+                  <li class={`st-${cand.statusClass}`}>
+                    <a href={`/candidates/${cand.id}`}>{cand.name}</a>
+                    <span class="muted"> · {cand.party}</span>
+                    <span class={`badge ${cand.statusClass}`}>{statusLabels[cand.statusClass] ?? cand.statusClass}</span>
+                    {cand.redirected && <span class="redir" title={cand.finalUrl ?? ""}> ↳</span>}
+                    {cand.nameFound === false && <span class="fact-warn">surname absent</span>}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="muted">Every scraped site in this seat responded cleanly at the audit. A response is not proof the campaign content survived — open the record to see what changed.</p>
+            )}
+          </div>
+          <div class="lens-col">
+            <h3>Published claims that came down</h3>
+            {pledgeLosses.length ? (
+              <ul class="lens-watch">
+                {pledgeLosses.map(({ cand, count }) => (
+                  <li>
+                    <a href={`/candidates/${cand.id}#claims`}>{cand.name}</a>
+                    <span class="muted"> · {cand.party}</span>
+                    <span class="lens-count">{count} sentence{count === 1 ? "" : "s"} no longer found</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="muted">No scored content loss in this seat yet — see <a href="/methodology">Methodology</a> for what the text comparison covers.</p>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div class="lens-data">
+        <h3>Get this seat's data</h3>
+        <p class="muted">
+          Free, no key, no account — the same records the pages read:
+        </p>
+        <p class="lens-curl">
+          <code>curl {RECORD_ORIGIN}/api/constituencies/{c.slug}</code>
+          <button type="button" class="btn-ghost btn-sm" data-copy-text={`curl ${RECORD_ORIGIN}/api/constituencies/${c.slug}`} data-copy-done="Copied.">Copy</button>
+        </p>
+        <p class="muted">
+          Seat JSON · <a href={`/browse?constituency=${c.slug}`}>filtered ledger</a> · per-candidate JSON at <code>/api/candidates/&lt;id&gt;</code> · CSVs and the diff data behind every page are in the repo under <code>frontend/src/data</code>.
+        </p>
+      </div>
+    </section>
 
     <section class="entries">
       <h2>Candidates in this seat</h2>
