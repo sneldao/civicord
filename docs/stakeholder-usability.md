@@ -86,4 +86,15 @@ Lowest-effort entry must give immediate value. It already mostly does (`civicord
 4. [x] Trust link on record footers — added `/methodology` to `/candidates/[id]` + reply footers (same wording as MCP `NOT_PROOF_COPY`/`ONCHAIN_COPY` in `record-copy.ts`).
 5. [x] Persona recipes in README/docs (not new code) — see `docs/persona-recipes.md` (public 30s, journalist 60s, steward 2min, candidate 2min, researcher bulk, campaigner). Fix: `ClaimRecord` decisions link now points to `/review#review-decisions` (was `#decisions`, no such anchor).
 
+## 7. Product design review (2026-11-30)
+
+Measured against the built site (5412 pages, ~60KB total JS, 76KB CSS, system fonts, zero raster images).
+
+- [ ] **Hex precision:** homepage is 315KB, ~270KB of it one line — the UK hex map inlines 650 polygons with 16-decimal floats. Round coordinates at build (1 decimal is plenty) → ~50–80KB, zero visible change. Same saving on `/uk`.
+- [ ] **Browse/steward weight:** both ship ~2.8MB HTML (all 2,375 rows in the DOM; 50/page pagination only hides rows). Render page 1 server-side, fetch the rest from the built JSON — or paginate at build time. Keeps URL-filter deep links.
+- [ ] **Search signposting:** three find-paths (hero search, ledger filterbar, ⌘K palette) with no guidance on which to use. One line of placeholder copy each.
+- [ ] **Follow naming:** "Follow" implies notifications; the product offers return-visits. Rename to Track/Watchlist, or nudge toward `/steward` on follow.
+- [ ] **Anatomy bars:** audit-anatomy rows don't draw on scroll while the hero instrument counts up. ~10 lines reusing `evidence-motion.ts`.
+- **Non-issues confirmed:** `follow-index.json` (813KB) only fetches when the browser holds follows; viewport prefetch on; `prefers-reduced-motion` honored in 8 places; headings single-`h1`; no lazy-load debt (no `<img>`).
+
 Related: `docs/personas.md`, `docs/plan.md`, `docs/claim-flow.md`, `docs/change-feed.md`, `docs/cadence.md`, `docs/outreach.md`.
