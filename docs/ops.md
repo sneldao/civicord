@@ -4,7 +4,11 @@ Infrastructure and deployment notes for Civicord. This doc is **internal** —
 it's safe to commit (no secrets), but unlike `architecture.md` /
 `onchain-plan.md` it documents *how we run* the project rather than what it is.
 
-Last updated: 2026-11-26 UTC — canonical frontend redeployed (`b20692a7`)
+Last updated: 2026-11-30 UTC — campaign lens + claim acceptance flow deployed
+(`8c1e26c8`, manual `wrangler pages deploy dist` after `8d09c17`/`276a56f`;
+verified live: `campaign-lens` on seat pages, `?personId=` filter on
+`/api/corrections/decisions` returns 200 with an empty log — prod KV fresh);
+prior 2026-11-26 — canonical frontend redeployed (`b20692a7`)
 with the evidence-led UX redesign (audit anatomy, research context, seat
 dossiers, candidate autopsies and compressed TapeOut verification); prior
 2026-11-26 — `979b8859` shipped the first TapeOut mirror panel; prior
