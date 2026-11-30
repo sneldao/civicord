@@ -65,11 +65,11 @@ Lowest-effort entry must give immediate value. It already mostly does (`civicord
 
 ## 4. Cross-cutting usability backlog
 
-- [ ] **Persona recipes:** 30-sec journalist, 2-min steward, 2-min candidate, researcher bulk — each 3 steps ending in a link/CSV/citation.
+- [x] **Persona recipes (done 2026-11-30):** see `docs/persona-recipes.md` + all six homepage doors — each 3 steps ending in a link/CSV/citation.
 - [ ] **Trust page:** source (Campaign Lab April 2025) → ingest → audit → Wayback extension; what `gone`/`redirected`/`live` mean; vantage caveat (`inconclusive_blocked`, residential re-check); limits. Reuse wording in MCP answers + footer.
-- [ ] **Empty/error states:** no-result ledger explains filters; dead domain explains Wayback coverage (dead domains often richer — treat as primary source).
+- [x] **Empty/error states (done 2026-11-30):** no-result ledger has filter-clearing actions; gone verdicts link onward; Follow/review/404 empties all point somewhere; noscript notes on JSON-hydrated ledger.
 - [ ] **Mobile + print + a11y:** ledger already collapses to cards <640px; keep 4.5:1 text / 3:1 graphics, pattern+hue double-encoding, `prefers-reduced-motion`, print stylesheet (record must survive printing).
-- [ ] **Share targets:** OG stipple deeds (`/og/constituencies/{slug}.svg`) on every seat + per-record OG tags — each record individually shareable.
+- [x] **Share targets (done 2026-11-30):** OG stipple deeds on every seat + per-record OG image (seat hex when the record has a seat).
 
 ## 5. How we measure "easier"
 
@@ -94,8 +94,8 @@ Measured against the built site (5412 pages, ~60KB total JS, 76KB CSS, system fo
 - [x] **Browse weight (done 2026-11-30):** page-1 SSR (50 rows + noscript note) + new prerendered `/ledger.json` endpoint (421KB, 2,375 positional rows, party-deduped) hydrated client-side into the unchanged filter/paginate/highlight code; client row template parity-checked against server markup. Browse 2.8MB→656KB (rest is the shared map + slimmed constituency banner list).
 - [ ] **Steward weight (deferred):** steward's DOM *is* its CSV-export source (`rowsOf` reads `tbody` datasets), so JSON-hydration would rewrite export semantics too. Do it together with an export-from-JSON change, not alone.
 - [ ] **Map SVG diet (remaining):** per-hex `data-*` attributes + dot circles are the next ~400KB across `/`, `/uk`, `/browse` — needs shared-component surgery (lookup-driven tooltips), deferred.
-- [ ] **Search signposting:** three find-paths (hero search, ledger filterbar, ⌘K palette) with no guidance on which to use. One line of placeholder copy each.
-- [ ] **Follow naming:** "Follow" implies notifications; the product offers return-visits. Rename to Track/Watchlist, or nudge toward `/steward` on follow.
+- [x] **Search signposting (done 2026-11-30):** hint lines under both hero searches (exact names open the seat, rest filters the ledger); ledger placeholder typo fixed.
+- [x] **Follow naming (done 2026-11-30):** one gentle per-session nudge to the digest on follow; full rename to Track/Watchlist deferred as not worth the churn.
 - [ ] **Anatomy bars:** audit-anatomy rows don't draw on scroll while the hero instrument counts up. ~10 lines reusing `evidence-motion.ts`.
 - **Non-issues confirmed:** `follow-index.json` (813KB) only fetches when the browser holds follows; viewport prefetch on; `prefers-reduced-motion` honored in 8 places; headings single-`h1`; no lazy-load debt (no `<img>`).
 

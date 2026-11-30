@@ -184,6 +184,7 @@ Deployed via Cloudflare Pages (https://civicord.pages.dev); see
 | [docs/personas.md](docs/personas.md) | **North star**: who actually uses this, their cadence and jobs; roadmap re-derived from it |
 | [docs/stakeholder-usability.md](docs/stakeholder-usability.md) | Stakeholder usability: one idea per door, per-persona barriers/fixes, homepage contract audit |
 | [docs/persona-recipes.md](docs/persona-recipes.md) | Copy-paste recipes: public 30s, journalist 60s, steward 2min, candidate 2min, researcher bulk |
+| [docs/ux-review.md](docs/ux-review.md) | Holistic UX review: all 19 routes + 17 components, phased plan tracker (Phases 1–3 done 2026-11-30) |
 | [docs/cadence.md](docs/cadence.md) | Refresh loop: monthly audit, quarterly re-crawl, election overrides |
 | [docs/claim-flow.md](docs/claim-flow.md) | Take-the-pen design: candidate claim flow, abuse model, MVP scope |
 | [docs/plan.md](docs/plan.md) | Delivery plan, current sprint, risks & blockers |
