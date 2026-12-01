@@ -126,6 +126,17 @@ host before the next:
   to be exercised once quota is available; the mechanics up to the host's
   quota gate are proven.
 
+- **Quota economics (verified 2026-12-01)**: the free plan carries 1000 Anna
+  Energy/month (0 remaining on this account) and `web.fetch` consumes it.
+  BYOK keys cover LLM calls only — the platform's BYOK ("Apps & plugins use
+  my API Key by default") is on with a verified Nebius provider
+  (`api.tokenfactory.nebius.com/v1`, TokenFactory key, org credit $108.90),
+  and with it the route flow runs live at zero Energy (Gravesham ask → model
+  picks → record rendered). Pins stay Energy-gated: only an Anna upgrade or
+  Add-on Quota purchase (or a quota reset) exercises them. Reviewers install
+  on their own accounts, so review of the watchlist is not blocked by this
+  account's Energy.
+
 - Listing live: logo (record-card mark, CDN), 4 screenshots (raw GitHub URLs
   of the regenerated captures), homepage/support URLs, honest mention-first
   description (category: `data` — `reference` is not a supported category).

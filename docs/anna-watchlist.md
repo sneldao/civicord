@@ -151,14 +151,23 @@ a cron), no analysis of any kind. The record is the product.
    access returns APP_NOT_GRANTED (consent card), and every call is
    quota-bound to the account (APP_QUOTA_EXCEEDED when exhausted). Both
    states render their own status lines as of v0.3.2.
-3. **End-to-end pin on production — blocked on account quota**: the
-   papa account's Anna service quota is exhausted (free tier), so the
-   pin refuses correctly with the quota status and stores nothing. The
-   happy-path snapshot, the consent-card approval and the check-diff
-   flow remain to be exercised once quota is available (upgrade or
-   quota reset). Mechanics up to the host's quota gate are proven:
-   install → dock → boot (3 chips, once) → watchlist door → pin form →
-   wire call → honest refusal.
+3. **End-to-end pin on production — blocked on plan Energy, not on any
+   key**: the papa account is on the free plan (1000 Anna Energy/month,
+   **0 remaining**, no reset date shown). `web.fetch` consumes plan
+   Energy and BYOK keys cannot serve it — verified 2026-12-01: a fresh
+   Nebius TokenFactory key (org credit $108.90, billing active) was
+   minted, and the platform's BYOK ("Apps & plugins use my API Key by
+   default", Nebius provider `api.tokenfactory.nebius.com/v1`,
+   Verified) covers **LLM calls only**. With BYOK active the route
+   flow works live with zero Energy (Gravesham ask → model picks →
+   record rendered), but the pin still refuses with APP_QUOTA_EXCEEDED
+   — correctly, storing nothing. The happy-path snapshot, the
+   consent-card approval and the check-diff flow remain exercisable
+   only after an Anna subscription upgrade or Add-on Quota purchase
+   (paid), or a quota reset. Mechanics up to the host's quota gate are
+   proven: install → dock → boot (3 chips, once) → watchlist door →
+   pin form → wire call → honest refusal. Reviewers install on their
+   own accounts, so review of the flow is not blocked by this.
 4. `storage/quota_status` ceiling for the pin budget — still unprobed
    (needs a successful pin first).
 5. Share card — dropped: `files.upload_init` (R2 presigned PUT) is
