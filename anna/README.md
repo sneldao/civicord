@@ -67,7 +67,7 @@ scripts/build-snapshot.mjs        node --experimental-strip-types (Node ≥ 22.6
    focus, auditDate, at}`; Home reopens it rendered fresh from the snapshot.
    Saved answers contain snapshot strings only — live-check output never
    reaches storage.
-6. **Watchlist (v0.3.0)** — pin any PUBLIC page: one `web.fetch` → a
+6. **Watchlist (v0.3.2)** — pin any PUBLIC page: one `web.fetch` → a
    deterministic text extract → a dated, hash-pinned baseline snapshot in
    the user's own storage. Check on press: one fetch → a deterministic
    sentence diff (kept / no-longer-found / added counts + bounded
@@ -76,6 +76,10 @@ scripts/build-snapshot.mjs        node --experimental-strip-types (Node ≥ 22.6
    construction: 32 KB stored text per check, 5 checks per pin, 100 pins;
    one fetch per action; the schema has no field that could express
    intent.
+   Wire contract (SDK v0.13.0): `web.fetch({urls: [...]})` — the host gates
+   it behind a per-app web consent card (APP_NOT_GRANTED on first call) and
+   the account's service quota; both surface as their own status lines,
+   never as a generic "site down" failure.
 
 ## Tests
 
@@ -90,28 +94,48 @@ under `../frontend/src/lib/`, or the data under `../frontend/src/data/`:
 `npm run snapshot` (writes `bundle/data/`; a re-run on unchanged inputs is
 byte-identical — `test/snapshot.mjs` fails otherwise).
 
-## Submission status (2026-11-30)
+## Submission status (2026-12-01)
 
-**Submitted for review — v0.2.1 pinned (`pending_review`), app_id 1104.**
-v0.2.0 was re-pinned minutes after submission: the AI live check gained a
-**grounding gate** (only lines that begin with a recorded campaign URL
-render; anything else the agent says is withheld; an ungrounded check
-renders nothing) — the Brume rounds-4-6 lesson applied before a reviewer
-could quote an invented line.
+**Under review — v0.3.2 pinned (`pending_review`), app_id 1104, version_id 3097.**
+The candidate moved through four re-pins, each verified live on the production
+host before the next:
 
-- `app_id` 1104 recorded in `app.json` + `.anna/app.json` (first push minted it).
-- Listing live: logo (record-card mark, CDN), 4 screenshots (raw GitHub URLs of
-  the regenerated captures), homepage/support URLs, honest mention-first
+- **v0.2.0/0.2.1** — mention-first rebuild with the AI live-check grounding
+  gate (only lines that begin with a recorded campaign URL render).
+- **v0.3.0** — the personal civic watchlist (pins, checks, citations,
+  availability-gated door) + copy-citation; the share card was dropped after
+  DataBard proved `files.upload_init` (R2 presigned PUT) is CORS-blocked
+  from the dashboard origin — a platform gap, not an app choice.
+- **v0.3.1** — fixed a corrupted merge in `bundle/app.js`: the watchlist
+  block had been pasted inside `wire()` with a stray `boot();`, making
+  `boot()` recurse through `wire()` on every cycle — example chips
+  duplicated endlessly and the watchlist screen could never stay open.
+  Found by live verification (0.3.0 rendered dozens of duplicate chips);
+  the smoke harness never boots `app.js`, so a source-integrity check now
+  guards the class (boot() exactly once, wire() does not re-enter boot(),
+  each watchlist function declared exactly once).
+- **v0.3.2** — the pin flow now speaks the real SDK v0.13.0 wire contract
+  (`web.fetch({urls: [...]})`, verified against the SDK source) and maps
+  the host's refusal states to their own status lines: the per-app web
+  consent card (APP_NOT_GRANTED) and account quota exhaustion
+  (APP_QUOTA_EXCEEDED). Live-verified on production (2026-12-01): install
+  resolves 0.3.2, dock opens it, 3 chips render once, the watchlist door
+  shows, and a pin attempt surfaces the true account state — this account's
+  Anna service quota is exhausted, so nothing was stored (correct refusal,
+  distinct message). The consent-card and happy-path snapshot flows remain
+  to be exercised once quota is available; the mechanics up to the host's
+  quota gate are proven.
+
+- Listing live: logo (record-card mark, CDN), 4 screenshots (raw GitHub URLs
+  of the regenerated captures), homepage/support URLs, honest mention-first
   description (category: `data` — `reference` is not a supported category).
 - Fresh-install Cloud Agent check done on the real host (2026-11-30): window
-  boots from the dock, one in-app ask routed Clacton, the record rendered with
-  all limits + per-candidate stories + the full-record link, and the host
-  offered the AI live check (agent sessions available to the app). Note: the
-  dashboard `#civicord` **mention chip must be clicked to attach** — raw text
-  does not register the mention and the assistant researches the web instead;
-  observed twice, worth knowing for demos. Those two web-mode chats
-  auto-memorized wrong facts about Civicord ("a website with a free API",
-  one factually wrong claim) — the DataBard failure mode; five wrong-mode
-  memories were deleted and a correct-mode preference created
-  (2026-11-30). Re-verify the chat→open path once the app is listed: the
-  manifest addendum appears to inject only for listed apps.
+  boots from the dock, one in-app ask routed Clacton, the record rendered
+  with all limits + per-candidate stories + the full-record link, and the
+  host offered the AI live check (agent sessions available to the app).
+  Note: the dashboard `#civicord` mention chip must be clicked to attach —
+  raw text does not register the mention; observed twice, worth knowing for
+  demos. Wrong-mode auto-memories from web-mode chats were deleted and a
+  correct-mode preference created (memory id 15653). Re-verify the
+  chat→open path once the app is listed: the manifest addendum appears to
+  inject only for listed apps.

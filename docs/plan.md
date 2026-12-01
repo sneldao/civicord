@@ -53,11 +53,21 @@ Delivery phases, current priorities, and risks. Last updated 2026-11-30 UTC.
 >   portfolio-level with doorknock/databard/brume). Next: watch for the
 >   review outcome — feedback arrives by email; rejection is recoverable
 >   (edit + resubmit).
->    - **Next (v0.3.0, post-review): the personal civic watchlist** — the
->      abstraction leap to "useful no matter where you are": pin any public
->      page (host `web.fetch`, byte-true snapshots in user storage),
->      deterministic sentence diffs, citation share cards via the
->      platform's `share.*` loop, the UK ledger as bundled day-one content.
+>    - **✅ SHIPPED INSIDE THE REVIEW WINDOW (2026-12-01): the personal
+>      civic watchlist, v0.3.2 pinned** — the abstraction leap to "useful
+>      no matter where you are": pin any public page (host `web.fetch` on
+>      the verified SDK v0.13.0 wire contract `{urls: [...]}`, dated
+>      snapshots in user storage), deterministic sentence diffs, citation
+>      copy-to-clipboard (the share card is platform-blocked: presigned
+>      upload CORS), the UK ledger as bundled day-one content. Along the
+>      way: v0.3.1 fixed a corrupted merge (a stray `boot();` inside
+>      `wire()` made startup recurse and duplicate the UI — caught by
+>      live verification, now guarded by a source-integrity smoke check),
+>      and v0.3.2 gave the host's consent-card and quota refusals their
+>      own honest status lines. Live-verified on production to the
+>      account's quota gate (free tier exhausted); end-to-end pin storage
+>      waits on quota. 45 tests + 16 smoke green, `validate --strict`
+>      passes. Next: the review outcome — feedback by email.
 >      Spec: [anna-watchlist.md](anna-watchlist.md).
 > 8. **France 2027** — the second-jurisdiction proof; spike notes in
 >    [france-2027.md](france-2027.md).

@@ -36,14 +36,15 @@ export function fakeAnna({ search, llm, agent, fetchPage } = {}) {
         calls.search.push(args);
         return search ? search(args) : { results: [] };
       },
-      // fake of the host-managed fetch (web/fetch): returns
-      // { content: { text } } — the shape watchlist.js normalizes first.
+      // fake of the host-managed fetch (web/fetch, SDK v0.13.0): called with
+      // { urls: [...] } and returns { results: [{ url, text }] }.
       fetch: async (args) => {
         calls.fetch = calls.fetch || [];
         calls.fetch.push(args);
+        const url = args?.urls?.[0];
         const page = fetchPage ? fetchPage(args) : null;
         if (page == null) return { ok: false, error: { code: "not_found" } };
-        return { ok: true, result: { content: { text: page } } };
+        return { ok: true, result: { results: [{ url, text: page }] } };
       },
     },
     llm: {

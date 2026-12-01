@@ -134,6 +134,32 @@ test("a failed fetch stores nothing and reports a fetch error", async () => {
   assert.equal((await listPins(anna)).length, 0);
 });
 
+test("an ungranted web access reports the grant state, not a fetch failure", async () => {
+  const anna = fakeAnna();
+  anna.web.fetch = async () => {
+    const e = new Error("app not granted web access");
+    e.code = "APP_NOT_GRANTED";
+    throw e;
+  };
+  const r = await pinUrl(anna, { url: "https://x.example/policy" });
+  assert.equal(r.ok, false);
+  assert.equal(r.error, "grant");
+  assert.equal((await listPins(anna)).length, 0);
+});
+
+test("an exhausted host quota reports the quota state, not a fetch failure", async () => {
+  const anna = fakeAnna();
+  anna.web.fetch = async () => {
+    const e = new Error("Quota exhausted, unable to continue using Anna service.");
+    e.code = "APP_QUOTA_EXCEEDED";
+    throw e;
+  };
+  const r = await pinUrl(anna, { url: "https://x.example/policy" });
+  assert.equal(r.ok, false);
+  assert.equal(r.error, "quota");
+  assert.equal((await listPins(anna)).length, 0);
+});
+
 test("fetchPage normalizes the host shapes and refuses empty text", async () => {
   const mk = (result) => fakeAnna({ fetchPage: () => result });
   assert.equal(await fetchPage(mk("<p>hello</p>"), "https://x.example"), "<p>hello</p>");

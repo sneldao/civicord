@@ -83,4 +83,21 @@ ok("storage rw + both form factors + no external origins",
   ok("checkpoint stored", JSON.stringify(anna.store.get("civicord/active-task")).includes("test question"));
 }
 
+// ── 5. bundle source integrity ──────────────────────────────────────────
+// A corrupted merge once left a second `boot();` inside wire(), making
+// boot() recurse and duplicate UI on every cycle. The smoke harness does
+// not boot app.js, so guard the corruption class at the source level.
+{
+  const src = readFileSync(join(here, "..", "bundle", "app.js"), "utf8");
+  const topLevelBoots = src.split("\n").filter((l) => l === "boot();").length;
+  const wireStart = src.indexOf("function wire() {");
+  const wireEnd = src.indexOf("function renderShortlistOptions");
+  const wireBody = src.slice(wireStart, wireEnd === -1 ? undefined : wireEnd);
+  ok("boot() runs exactly once at top level", topLevelBoots === 1 && src.trimEnd().endsWith("boot();"));
+  ok("wire() does not re-enter boot()", !/^boot\(\);/m.test(wireBody));
+  for (const fn of ["renderWatchlist", "pinNow", "checkNow"]) {
+    ok(`${fn} declared exactly once`, src.split(`async function ${fn}(`).length === 2);
+  }
+}
+
 console.log(`\nsmoke: ${passed} checks passed`);

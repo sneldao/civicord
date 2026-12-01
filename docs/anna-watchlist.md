@@ -1,15 +1,15 @@
-# The record instrument — v0.3.0 spec: the personal civic watchlist
+# The record instrument — v0.3.x spec: the personal civic watchlist
 
 **Pin any public page. Keep what it said. See what changed. Cite it with
 its limits.**
 
-Status: **increment 1 built 2026-11-30** (pins core + watchlist view +
-`{"url": "…"}` payload vocabulary + 12 new tests, 43/43 green,
-`validate --strict` passes — see anna/README.md Flow §6). Remaining
-before the 0.3.0 cut (still gated on the v0.2.1 review resolving): the
-citation share card (needs the `share.*` flow verified against the
-current harness), the `web.fetch` response-shape confirmation in the
-local harness, and fresh captures. This
+Status: **v0.3.2 under review (2026-12-01), increment shipped** — pins core,
+watchlist view, the {"url": "…"} payload vocabulary, the production
+web.fetch wire contract ({urls: [...]}), honest refusal states (consent
+card, quota), 45 tests + 16 smoke checks green (see anna/README.md Flow §6
+and the Verification record below). The share card was dropped — a platform
+gap (CORS-blocked presigned PUT), not an app choice; copy citation stands
+in. This
 is the abstraction leap: from "we tracked UK candidates for you" to "track
 what you need tracked" — the same honest machinery, aimed at any public
 web presence anywhere in the world. The UK ledger stays in the bundle as
@@ -138,15 +138,32 @@ No change-signal "interpretation," no actor attribution, no scraping
 beyond one page per action, no alerts/scheduling (a check is a press, not
 a cron), no analysis of any kind. The record is the product.
 
-## Open verification items (before build)
+## Verification record (2026-12-01)
 
-1. `web.fetch` exact request/response shape — confirm in the local
-   harness (`anna-app dev`; local-dev.md documents `web/fetch` as
-   supported, SSRF-guarded).
-2. Per-user storage quota ceiling (`storage/quota_status`) for the pin
-   budget.
-3. `share.*` flow against the current CLI/schema version (DataBard's
-   bundle is the reference).
+1. **`web.fetch` wire contract — CONFIRMED against the production SDK
+   source (v0.13.0)**: `anna.web.fetch({urls: [...], format?, max_chars?,
+   timeout_ms?})` — plural `urls`. The local harness shape guess
+   (`{url}`) was wrong and produced a silent fetch failure; fixed in
+   v0.3.2 and live-verified on production.
+2. **Host gating — CONFIRMED live**: `web.*` needs no manifest
+   declaration (schema: "available to any installed App without
+   declaration"), but the first call before the user grants per-app web
+   access returns APP_NOT_GRANTED (consent card), and every call is
+   quota-bound to the account (APP_QUOTA_EXCEEDED when exhausted). Both
+   states render their own status lines as of v0.3.2.
+3. **End-to-end pin on production — blocked on account quota**: the
+   papa account's Anna service quota is exhausted (free tier), so the
+   pin refuses correctly with the quota status and stores nothing. The
+   happy-path snapshot, the consent-card approval and the check-diff
+   flow remain to be exercised once quota is available (upgrade or
+   quota reset). Mechanics up to the host's quota gate are proven:
+   install → dock → boot (3 chips, once) → watchlist door → pin form →
+   wire call → honest refusal.
+4. `storage/quota_status` ceiling for the pin budget — still unprobed
+   (needs a successful pin first).
+5. Share card — dropped: `files.upload_init` (R2 presigned PUT) is
+   CORS-blocked from the dashboard origin (DataBard's finding); copy
+   citation stands in.
 
 ## Sequencing
 

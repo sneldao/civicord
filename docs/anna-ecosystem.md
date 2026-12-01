@@ -144,19 +144,31 @@ issues to *resolving* them. What this means for Civicord:
   and a meaningful result — a bare `storage.set` does not count, a
   successful `llm.complete` producing the result can.
 
-### Roadmap: v0.3.0 — the record instrument
+### Roadmap: v0.3.x — the record instrument (shipped in review)
 
-After the review resolves: the personal civic watchlist — pin any public
-page, byte-true snapshots via the host's `web.fetch`, deterministic
-sentence diffs, citation share cards on the platform's `share.*` growth
-loop, the UK ledger as bundled day-one content. The universal layer that
-makes the app useful to any politically engaged user anywhere. Spec:
+The personal civic watchlist shipped inside the review window: pin any
+public page, dated snapshots via the host's `web.fetch` (SDK v0.13.0 wire
+contract, verified live), deterministic sentence diffs, copy-citation
+(the platform's `share.*`/upload path is CORS-blocked from the dashboard
+origin — a platform gap, recorded in anna/README.md), the UK ledger as
+bundled day-one content. The universal layer that makes the app useful to
+any politically engaged user anywhere. Spec + verification record:
 [anna-watchlist.md](anna-watchlist.md).
 
-### Submission record (2026-11-30 — submitted)
+### Submission record (2026-12-01 — under review, v0.3.2 pinned)
 
-**Submitted for review, v0.2.1 pinned (re-pinned from v0.2.0 minutes after
-submission — the live-check grounding gate), `pending_review`, app_id 1104.**
+**Under review, v0.3.2 pinned (`pending_review`), app_id 1104.** The
+candidate was re-pinned four times, each step verified live on the
+production host before the next: v0.2.1 (live-check grounding gate) →
+v0.3.0 (watchlist) → v0.3.1 (fixed a corrupted merge in bundle/app.js
+where a stray `boot();` inside `wire()` made startup recurse and duplicate
+the UI — caught by live verification, now guarded by a source-integrity
+smoke check) → v0.3.2 (the real `web.fetch({urls: [...]})` wire contract
+plus distinct status lines for the host's consent-card and quota refusal
+states). End-to-end pin storage on production remains gated on the
+account's exhausted service quota (free tier) — the refusal is honest and
+distinct; mechanics up to the quota gate are proven. Original v0.2.1
+submission notes below.
 
 1. Topic 594 — answer never came; the round was spent on the strength of
    the mention-first build instead.

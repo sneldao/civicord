@@ -19,19 +19,31 @@ import {
 const defaultExtract = extractMainText;
 
 /**
- * Fetch a public page through the host. Accepts the documented
- * {content: {text}} shape and the flat variants seen across host
- * versions; refuses anything that yields no text.
+ * Fetch a public page through the host. The wire contract (SDK source,
+ * web namespace v0.13.0) is `web.fetch({ urls: [...], format?, max_chars? })`;
+ * the first call before the user grants per-app web access fails with
+ * APP_NOT_GRANTED and the host shows a consent card. The response is
+ * normalized across the plausible result shapes; anything that yields
+ * no text is refused.
  */
 export async function fetchPage(anna, url) {
   if (!anna?.web?.fetch) throw new Error("the host does not offer web.fetch");
   let res;
   try {
-    res = unwrap(await anna.web.fetch({ url }));
+    res = unwrap(await anna.web.fetch({ urls: [url] }));
   } catch (e) {
+    const code = e?.code ?? e?.data?.code ?? "";
+    if (String(code).includes("NOT_GRANTED") || /not.?granted/i.test(e?.message ?? ""))
+      throw new Error("grant");
+    if (String(code).includes("QUOTA") || /quota/i.test(e?.message ?? ""))
+      throw new Error("quota");
     throw new Error(e?.code ? `fetch failed (${e.code})` : "fetch failed");
   }
+  const entry = Array.isArray(res?.results)
+    ? (res.results.find((r) => r?.url === url) ?? res.results.find((r) => r?.text || r?.content) ?? res.results[0])
+    : null;
   const text =
+    entry?.content?.text ?? entry?.text ?? entry?.content ?? entry?.body ?? entry?.html ??
     res?.content?.text ?? res?.content ?? res?.text ?? res?.body ?? res?.html ?? null;
   if (typeof text !== "string" || !text.trim()) throw new Error("the fetch returned no readable text");
   return text;
@@ -47,7 +59,9 @@ export async function pinUrl(anna, { url, title, extract }, at = Date.now()) {
   try {
     const raw = await fetchPage(anna, v.url);
     pageText = (extract ?? defaultExtract)(raw);
-  } catch {
+  } catch (e) {
+    if (e?.message === "grant") return { ok: false, error: "grant" };
+    if (e?.message === "quota") return { ok: false, error: "quota" };
     return { ok: false, error: "fetch" };
   }
   if (!pageText.trim()) return { ok: false, error: "no-text" };

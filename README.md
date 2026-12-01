@@ -27,6 +27,20 @@ party-neutral: any campaign points it at any party, including their own.
 Built for the Campaign Lab hack night; persona notes in
 [docs/personas.md](docs/personas.md) §2b.
 
+**2026-12-01 UTC · Anna review candidate re-pinned to v0.3.2 — watchlist shipped inside the review window.**
+The personal civic watchlist (pin any public page, dated snapshots,
+deterministic diffs, citation copy) is live in the review candidate, with
+two fixes found by live verification on the production host: v0.3.1
+repaired a corrupted merge in `bundle/app.js` (a stray `boot();` inside
+`wire()` made startup recurse and duplicate the UI — now guarded by a
+source-integrity smoke check), and v0.3.2 speaks the real SDK v0.13.0
+`web.fetch({urls: [...]})` wire contract, with the host's consent-card and
+quota refusals surfaced as their own honest status lines. Verified live:
+install → dock → clean boot → watchlist door → pin wire call → honest
+refusal (this account's service quota is exhausted on the free tier, so
+nothing was stored — correct behaviour). 45 tests + 16 smoke green.
+Verification record: [docs/anna-watchlist.md](docs/anna-watchlist.md).
+
 **2026-11-30 UTC · Anna app submitted for review (v0.2.0, `pending_review`).**
 Listing live (app_id 1104, category `data`, logo + screenshots + honest
 copy), the fresh-install Cloud Agent check passed on the real host — one
