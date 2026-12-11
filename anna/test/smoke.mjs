@@ -98,6 +98,20 @@ ok("storage rw + both form factors + no external origins",
   for (const fn of ["renderWatchlist", "pinNow", "checkNow"]) {
     ok(`${fn} declared exactly once`, src.split(`async function ${fn}(`).length === 2);
   }
+  ok("renderNoMatch declared exactly once", src.split("function renderNoMatch(").length === 2);
+}
+
+// ── 6. the review repro end to end (production wire shape) ───────────────
+{
+  const { pinUrl } = await import("../bundle/watchlist.js");
+  const { listPins } = await import("../bundle/pins.js");
+  const anna = fakeAnna({
+    fetchPage: () => ({ content: "Exeter — Civicord. Three of three sites responding.", title: "Exeter — Civicord" }),
+  });
+  const r = await pinUrl(anna, { url: "https://civicord.pages.dev/constituencies/exeter/" });
+  ok("the Exeter record pins through {pages}", r.ok === true && anna.calls.fetch.length === 1);
+  const pages = await listPins(anna);
+  ok("the pin is retrievable from storage", pages.length === 1 && pages[0].url.endsWith("/exeter/"));
 }
 
 console.log(`\nsmoke: ${passed} checks passed`);

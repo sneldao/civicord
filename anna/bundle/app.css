@@ -66,6 +66,9 @@ main { display: block; max-width: 680px; margin: 0 auto; padding: 0 16px 32px; }
   background: var(--paper-deep);
 }
 .banner p { margin: 0 0 8px; font-size: 13px; }
+.no-match { border-left: 3px solid var(--accent); }
+.no-match .kicker { margin-bottom: 6px; }
+.no-match .row-actions { margin-top: 4px; }
 
 textarea {
   width: 100%;

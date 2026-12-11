@@ -39,8 +39,14 @@
         </div>
 
         <div id="shortlist-box" class="banner" hidden>
-          <p class="kicker">Which seat did you mean?</p>
+          <p class="kicker" id="shortlist-label">Which seat did you mean?</p>
           <div id="shortlist-list"></div>
+        </div>
+
+        <div id="no-match-box" class="banner no-match" hidden>
+          <p class="kicker" id="no-match-title">No record matches that question</p>
+          <p id="no-match-explain"></p>
+          <div class="row-actions" id="no-match-actions"></div>
         </div>
       </section>
 
@@ -75,7 +81,12 @@
           <input id="pin-url-input" type="url" placeholder="https://www.gov.uk/some-policy-page" />
           <button id="btn-pin" class="primary" type="button">Pin</button>
         </div>
+        <p class="hint" id="pin-supported">
+          HTML and plain-text public pages. Private addresses, files (PDFs, images) and pages that
+          refuse automated fetches are explained — with a way to recover — and nothing is stored.
+        </p>
         <p id="pin-status" class="hint" role="status" aria-live="polite"></p>
+        <div id="pin-recovery" class="row-actions"></div>
         <div id="pin-list"></div>
         <div class="row-actions">
           <button id="btn-watchlist-back" type="button" class="textlink">← Back to the ledger ask</button>

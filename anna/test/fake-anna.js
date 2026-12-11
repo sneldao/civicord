@@ -36,15 +36,34 @@ export function fakeAnna({ search, llm, agent, fetchPage } = {}) {
         calls.search.push(args);
         return search ? search(args) : { results: [] };
       },
-      // fake of the host-managed fetch (web/fetch, SDK v0.13.0): called with
-      // { urls: [...] } and returns { results: [{ url, text }] }.
-      fetch: async (args) => {
+      // Production web.fetch wire shape (docs/design/app-web-search.md §2),
+      // mirrored from anna-app-runtime-local web_local.py:
+      //   {urls, max_chars?} → {pages:[{url, ok, final_url, title, content,
+      //   truncated, error}], quota_consumed}
+      // v0.3.2's fake used {result:{results:[{url,text}]}} — an invented
+      // shape that agreed with the app's bug. Do not change this back.
+      fetch: async (args, opts) => {
         calls.fetch = calls.fetch || [];
+        calls.fetchOpts = calls.fetchOpts || [];
         calls.fetch.push(args);
+        calls.fetchOpts.push(opts);
         const url = args?.urls?.[0];
-        const page = fetchPage ? fetchPage(args) : null;
+        const page = fetchPage ? await fetchPage(args) : null;
         if (page == null) return { ok: false, error: { code: "not_found" } };
-        return { ok: true, result: { results: [{ url, text: page }] } };
+        if (page && typeof page === "object" && page.error) {
+          return {
+            pages: [
+              { url, ok: false, final_url: url, title: null, content: null, truncated: false, error: page.error },
+            ],
+            quota_consumed: 0,
+          };
+        }
+        const content = page && typeof page === "object" ? page.content : page;
+        const title = (page && typeof page === "object" && page.title) || null;
+        return {
+          pages: [{ url, ok: true, final_url: url, title, content, truncated: false, error: null }],
+          quota_consumed: 0,
+        };
       },
     },
     llm: {

@@ -70,6 +70,68 @@ export function diffSentences(prevText, nextText) {
   };
 }
 
+// ── URL identity ────────────────────────────────────────────────────────
+
+/** Comparable form of a URL: lower-case host, no trailing slash, query kept.
+ *  The site 308-redirects `/constituencies/exeter` to `/constituencies/exeter/`,
+ *  so pins and fetched pages must compare equal across that hop. */
+export function normalizeUrlKey(raw) {
+  try {
+    const u = new URL(String(raw ?? "").trim());
+    const path = u.pathname.replace(/\/+$/, "") || "/";
+    return `${u.protocol}//${u.host.toLowerCase()}${path}${u.search}`;
+  } catch {
+    return String(raw ?? "").trim();
+  }
+}
+
+export function sameUrl(a, b) {
+  return normalizeUrlKey(a) === normalizeUrlKey(b);
+}
+
+const RECORD_HOSTS = new Set(["civicord.pages.dev", "www.civicord.pages.dev"]);
+
+/** The seat slug when `raw` is one of Civicord's own public record URLs
+ *  (`https://civicord.pages.dev/constituencies/<slug>[/]`), else null.
+ *  Those records are bundled, so they can be pinned without a live fetch. */
+export function recordSlugFromUrl(raw) {
+  let u;
+  try {
+    u = new URL(String(raw ?? "").trim());
+  } catch {
+    return null;
+  }
+  if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+  if (!RECORD_HOSTS.has(u.hostname.toLowerCase())) return null;
+  const m = /^\/constituencies\/([a-z0-9-]+)\/?$/i.exec(u.pathname);
+  return m ? m[1].toLowerCase() : null;
+}
+
+/** Deterministic plain-text snapshot of a bundled seat record. Used only for
+ *  Civicord's own URLs when the live fetch is unavailable — every line comes
+ *  from the committed snapshot, never from a model. */
+export function buildRecordSnapshot(seatDoc, index) {
+  const seat = seatDoc?.seat ?? {};
+  const lines = [`Civicord public record — ${seat.name ?? "record"}${seat.region ? `, ${seat.region}` : ""}`];
+  const recorded = index?.auditLabel ?? index?.auditDate;
+  if (recorded) lines.push(`Recorded ${recorded}.`);
+  if (seatDoc?.speech) lines.push("", seatDoc.speech);
+  const per = seatDoc?.perCandidate ?? [];
+  if (per.length) {
+    lines.push("", "Candidate outcomes:");
+    for (const c of per) lines.push(`- ${c.name} (${c.party}) — ${c.story}`);
+  }
+  if (seatDoc?.leadLine) lines.push("", "What happened to the words:", seatDoc.leadLine);
+  if (seatDoc?.record) lines.push("", `Full record: ${seatDoc.record}`);
+  if (seatDoc?.source) lines.push(`Source: ${seatDoc.source}`);
+  const limits = seatDoc?.limits ?? [];
+  if (limits.length) {
+    lines.push("", "Limits — always:");
+    for (const l of limits) lines.push(`- ${l}`);
+  }
+  return lines.join("\n").trim();
+}
+
 // ── URL validation (public pages only) ──────────────────────────────────
 
 /** http(s) public URL, no credentials — the same rules the site's
@@ -119,8 +181,10 @@ export function newPinId(url, at) {
 }
 
 /** Build the pin record from a fetch result — the first check is the
- *  baseline: everything is "kept", nothing removed or added. */
-export function buildPin(url, title, pageText, at) {
+ *  baseline: everything is "kept", nothing removed or added. `via` records
+ *  where the baseline came from: "fetch" (live) or "bundle" (the app's own
+ *  committed record, used when the live page cannot be read). */
+export function buildPin(url, title, pageText, at, via = "fetch", fallback = null) {
   const text = String(pageText ?? "").slice(0, PIN_TEXT_CAP);
   const sents = sentences(text);
   const check = {
@@ -136,7 +200,10 @@ export function buildPin(url, title, pageText, at) {
     added: [],
     text,
   };
-  return { v: 1, id: newPinId(url, at), url, title: String(title ?? "").slice(0, 200), firstAt: at, checks: [check] };
+  const pin = { v: 1, id: newPinId(url, at), url, title: String(title ?? "").slice(0, 200), firstAt: at, checks: [check] };
+  if (via !== "fetch") pin.via = via;
+  if (fallback) pin.fallback = { code: String(fallback), at };
+  return pin;
 }
 
 /** Append a check (diff vs the last stored text), bounded to PIN_HISTORY. */
@@ -166,6 +233,13 @@ export function appendCheck(pin, pageText, at) {
 export function pinStatusLine(pin) {
   const last = pin.checks[pin.checks.length - 1];
   const d = new Date(last.at).toISOString().slice(0, 10);
+  if (pin.via === "bundle") {
+    const why = pin.fallback?.code ? ` — the live fetch was refused (${pin.fallback.code})` : "";
+    return `${pin.url} — snapshot of the app's committed record${why}; baseline dated ${d}, ${last.sentenceCount ?? last.keptCount} sentences.`;
+  }
+  if (pin.checks.length === 1) {
+    return `${pin.url} — baseline dated ${d}: ${last.sentenceCount ?? last.keptCount} sentences recorded. Check again to see what changed.`;
+  }
   if (last.status === "unchanged") {
     return `${pin.url} — no change found at the ${d} check (${last.sentenceCount ?? last.keptCount} sentences).`;
   }

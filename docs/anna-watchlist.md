@@ -3,10 +3,11 @@
 **Pin any public page. Keep what it said. See what changed. Cite it with
 its limits.**
 
-Status: **v0.3.2 under review (2026-12-01), increment shipped** — pins core,
+Status: **v0.3.3 cut for review round 2 (2026-12-11)** — pins core,
 watchlist view, the {"url": "…"} payload vocabulary, the production
-web.fetch wire contract ({urls: [...]}), honest refusal states (consent
-card, quota), 45 tests + 16 smoke checks green (see anna/README.md Flow §6
+`web.fetch` wire contract (`{urls}` → `{pages:[…]}`), per-error recovery,
+bundled-record fallback for Civicord's own URLs, the explicit no-match
+state, 64 tests + 19 smoke checks green (see anna/README.md Flow §6–7
 and the Verification record below). The share card was dropped — a platform
 gap (CORS-blocked presigned PUT), not an app choice; copy citation stands
 in. This
@@ -138,13 +139,56 @@ No change-signal "interpretation," no actor attribution, no scraping
 beyond one page per action, no alerts/scheduling (a check is a press, not
 a cron), no analysis of any kind. The record is the product.
 
-## Verification record (2026-12-01)
+## Verification record
 
-1. **`web.fetch` wire contract — CONFIRMED against the production SDK
-   source (v0.13.0)**: `anna.web.fetch({urls: [...], format?, max_chars?,
+### v0.3.3 — review round 1 (2026-12-11)
+
+1. **Both review findings reproduced, root-caused, fixed, and re-verified.**
+   - **Watchlist fetch.** Production `web.fetch` returns
+     `{pages:[{url, ok, final_url, title, content, truncated, error}],
+     quota_consumed}` (SDK app-runtime 0.29.0; mirrored by
+     `anna-app-runtime-local` `web_local.py`, "exact production wire
+     shape"). v0.3.2 read `res.results` and then top-level text fields, so
+     **every** success resolved to null and threw "no readable text" —
+     which `pinUrl` collapsed to `error:"fetch"` and the UI printed as
+     "The page could not be fetched". That is why both the Exeter record
+     and example.com failed. The harness fetch of the Exeter URL returns
+     `ok:true, title:"Exeter — Civicord"` and 31 sentences; nothing was
+     wrong with the page or the network. Verified in the harness with the
+     real shape: pin → 31-sentence baseline card; check-diff → "no change
+     found"; `example.com` → `TRANSPORT_ERROR:URLError` (this machine's
+     DNS), rendered as "network or DNS" plus Try again / Open the page.
+   - **Ask no-match.** `shortlist("What did the audit record for QA
+     nonexistent constituency 9438?")` = 0, and the fallback rendered
+     `index.seats.slice(0,12)` — reproducing the reviewer's St Ives /
+     Camborne and Redruth list. The explicit no-match panel now renders
+     zero seats (verified in the harness).
+   - **Why the tests missed it:** `test/fake-anna.js` encoded the app's
+     wrong guess. The fake now mirrors the production shape (do not change
+     it back), and the reviewer's two URLs plus the exact query are tests
+     (`test/pins.mjs`, `test/nomatch.mjs`, smoke §6).
+2. **Per-page refusals are now distinguishable**: `HTTP_401/403/404/429/5xx`,
+   `SSRF_BLOCKED`, `TIMEOUT`, `UNSUPPORTED_CONTENT_TYPE:…`, `TOO_LARGE`,
+   `TOO_MANY_REDIRECTS`, `TRANSPORT_ERROR:…`, `PARSE_FAILED` each map to
+   their own sentence; refusals always offer retry + open and say nothing
+   was stored.
+3. **Own records pin without the network**: `civicord.pages.dev/constituencies/<slug>`
+   (http/https, any case, trailing slash) falls back to the bundled
+   committed snapshot when the live fetch is refused, stored with
+   `via:"bundle"` and surfaced in the status line as "snapshot of the app's
+   committed record — the live fetch was refused (CODE)". Non-Civicord URLs
+   get no such fallback.
+
+### v0.3.2 — first pass (2026-12-01)
+
+1. **`web.fetch` request contract — CONFIRMED against the production SDK
+   source**: `anna.web.fetch({urls: [...], format?, max_chars?,
    timeout_ms?})` — plural `urls`. The local harness shape guess
    (`{url}`) was wrong and produced a silent fetch failure; fixed in
-   v0.3.2 and live-verified on production.
+   v0.3.2.
+   **Response shape was assumed, not verified** — see v0.3.3 item 0: the
+   success path was never exercised on this account, and the assumed
+   `{results}` shape hid a total failure from 45 tests.
 2. **Host gating — CONFIRMED live**: `web.*` needs no manifest
    declaration (schema: "available to any installed App without
    declaration"), but the first call before the user grants per-app web

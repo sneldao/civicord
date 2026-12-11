@@ -67,7 +67,7 @@ scripts/build-snapshot.mjs        node --experimental-strip-types (Node ≥ 22.6
    focus, auditDate, at}`; Home reopens it rendered fresh from the snapshot.
    Saved answers contain snapshot strings only — live-check output never
    reaches storage.
-6. **Watchlist (v0.3.2)** — pin any PUBLIC page: one `web.fetch` → a
+6. **Watchlist (v0.3.3)** — pin any PUBLIC page: one `web.fetch` → a
    deterministic text extract → a dated, hash-pinned baseline snapshot in
    the user's own storage. Check on press: one fetch → a deterministic
    sentence diff (kept / no-longer-found / added counts + bounded
@@ -76,10 +76,24 @@ scripts/build-snapshot.mjs        node --experimental-strip-types (Node ≥ 22.6
    construction: 32 KB stored text per check, 5 checks per pin, 100 pins;
    one fetch per action; the schema has no field that could express
    intent.
-   Wire contract (SDK v0.13.0): `web.fetch({urls: [...]})` — the host gates
-   it behind a per-app web consent card (APP_NOT_GRANTED on first call) and
-   the account's service quota; both surface as their own status lines,
-   never as a generic "site down" failure.
+   Wire contract (app-runtime 0.29.0, `docs/design/app-web-search.md` §2):
+   `web.fetch({urls, max_chars?})` →
+   `{pages:[{url, ok, final_url, title, content, truncated, error}],
+   quota_consumed}`. `content` is already plain text. v0.3.2 read the
+   search shape (`results`) and so treated every success as empty — the
+   v0.3.3 adapter normalizes `pages` (and still tolerates `results`), maps
+   each per-page error (`HTTP_4xx`, `SSRF_BLOCKED`, `TIMEOUT`,
+   `UNSUPPORTED_CONTENT_TYPE`, `TOO_LARGE`, `TOO_MANY_REDIRECTS`,
+   `TRANSPORT_ERROR`) to its own message with retry + open recovery, and
+   falls back to the bundled committed snapshot for Civicord's own record
+   URLs when the live page cannot be read. The host still gates the call
+   behind a per-app web consent card (`APP_ERR_NOT_GRANTED`) and the
+   account's service quota (`APP_ERR_QUOTA_EXCEEDED`); both surface as
+   their own status lines, never as a generic "site down" failure.
+7. **Ask no-match (v0.3.3)** — when the deterministic shortlist is empty,
+   or the model declines, the app states that no record matches, says what
+   the ledger covers (650 UK constituencies), and offers browse /
+   ask-again / pin recovery. It never renders unrelated seats as matches.
 
 ## Tests
 
@@ -94,11 +108,29 @@ under `../frontend/src/lib/`, or the data under `../frontend/src/data/`:
 `npm run snapshot` (writes `bundle/data/`; a re-run on unchanged inputs is
 byte-identical — `test/snapshot.mjs` fails otherwise).
 
-## Submission status (2026-12-01)
+## Submission status (2026-12-11)
 
-**Under review — v0.3.2 pinned (`pending_review`), app_id 1104, version_id 3097.**
-The candidate moved through four re-pins, each verified live on the production
-host before the next:
+**v0.3.3 cut for review round 2 — both requested changes fixed, app_id 1104.**
+Round 1 (v0.3.2, tested 2026-12-06) asked for two changes: own public records
+pinnable in Watchlist, and an explicit no-match state in Ask. Both were real
+defects; neither was a platform limit.
+
+- **v0.3.3** — (1) the `web.fetch` adapter now reads the production response
+  shape (`{pages:[…]}`, not the invented `{results:[…]}`), so the Exeter
+  record and example.com both pin; per-page errors render specific copy with
+  retry/open recovery; Civicord's own `/constituencies/<slug>` URLs pin from
+  the bundled committed snapshot when the live page is refused, labelled as
+  such. (2) an empty shortlist renders an explicit no-match panel (query,
+  ledger scope, browse/ask-again/pin recovery) with zero seat buttons; the
+  model-declines path labels its shortlist "options, not matches". Tests now
+  mirror the production wire shape and include the reviewer's exact repro
+  (`test/pins.mjs`, `test/nomatch.mjs`): 64 tests + 19 smoke. Verified in the
+  local harness against the production shape: Exeter pinned (31 sentences),
+  check-diff ran, a DNS failure showed its own reason + recovery, and the
+  synthetic query rendered zero seats.
+
+The candidate moved through four re-pins to reach this round, each verified
+live on the production host before the next:
 
 - **v0.2.0/0.2.1** — mention-first rebuild with the AI live-check grounding
   gate (only lines that begin with a recorded campaign URL render).
@@ -125,6 +157,12 @@ host before the next:
   distinct message). The consent-card and happy-path snapshot flows remain
   to be exercised once quota is available; the mechanics up to the host's
   quota gate are proven.
+  **Correction (v0.3.3):** the *request* shape was right, but the *response*
+  shape was assumed (`{results:[{text}]}`) instead of read from the SDK —
+  production returns `{pages:[{content,…}]}`. Because this account's quota
+  refused the call before any success came back, only the refusal path was
+  ever exercised; the success path is now verified in the harness and
+  covered by a test that mirrors production.
 
 - **Quota economics (verified 2026-12-01)**: the free plan carries 1000 Anna
   Energy/month (0 remaining on this account) and `web.fetch` consumes it.

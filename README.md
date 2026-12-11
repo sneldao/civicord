@@ -16,6 +16,26 @@ web-monitoring and the Library of Congress's Elections Web Archive — see
 
 ## Status
 
+**2026-12-11 UTC · Anna review round 1 answered — v0.3.3 fixes both blocking
+checks.** The reviewer's two findings were real and both are ours. (1) Watchlist
+pinned nothing because the fetch adapter read the host response under the wrong
+key: production `web.fetch` returns `{pages:[{url, ok, final_url, title,
+content, truncated, error}], quota_consumed}`; the app looked for `{results}`,
+so every successful fetch looked empty and surfaced as "The page could not be
+fetched". The local test fake encoded the same wrong guess, which is why 45
+tests stayed green. v0.3.3 normalizes the real shape (tolerating older ones),
+maps each per-page error to its own honest message with retry/open recovery,
+pins Civicord's own record URLs from the bundled committed snapshot when the
+live page cannot be read, and adds the reviewer's repro as tests. (2) Ask's
+no-match path rendered the first 12 seats in index order under "Which seat did
+you mean?" — the reviewer's synthetic query matched zero seats and then got
+St Ives, Camborne and Redruth. v0.3.3 adds an explicit no-match state that
+names the query, says what the ledger covers, offers browse / ask-again / pin
+recovery, and lists no seat as a match. Verified in the local harness against
+the production wire shape: Exeter pinned live (31 sentences), check-diff ran,
+Example Domain failed with a specific DNS reason plus recovery, and the
+reviewer's exact query rendered zero seats. 64 tests + 19 smoke green.
+
 **2026-11-30 UTC · Campaign lens: every seat page now answers the campaigner's
 question.** "What is the digital picture in this constituency?" — a new
 section on all 650 `/constituencies/[slug]` pages: response classes broken

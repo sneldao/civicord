@@ -3,9 +3,17 @@
 // shortlist; every sentence on screen comes from the committed snapshot.
 
 import { loadIndex, loadSeat } from "./data.js";
-import { shortlist, buildRoutePrompt, parseRoute, routePayload, sanitizeRouteExtras } from "./route.js";
+import {
+  shortlist,
+  buildRoutePrompt,
+  parseRoute,
+  routePayload,
+  sanitizeRouteExtras,
+  noMatchInfo,
+  LEDGER_BROWSE_URL,
+} from "./route.js";
 import { extractUrls, gateLiveCheck, runLiveCheck } from "./livecheck.js";
-import { PIN_LIMITS, listPins, pinStatusLine } from "./pins.js";
+import { PIN_LIMITS, buildRecordSnapshot, listPins, pinStatusLine, validatePinUrl } from "./pins.js";
 import { pinUrl, checkPin } from "./watchlist.js";
 import { renderAnswer, answerAsText, HEADER } from "./render.js";
 import {
@@ -42,6 +50,10 @@ const els = {
   examples: $("example-questions"),
   shortlistBox: $("shortlist-box"),
   shortlistList: $("shortlist-list"),
+  noMatchBox: $("no-match-box"),
+  noMatchTitle: $("no-match-title"),
+  noMatchExplain: $("no-match-explain"),
+  noMatchActions: $("no-match-actions"),
   feed: $("run-feed"),
   doc: $("answer-doc"),
   btnCopy: $("btn-copy"),
@@ -127,6 +139,7 @@ async function boot() {
 // degrades to the tappable shortlist, never to a second model call.
 function wireEntryPayload() {
   const apply = (p) => {
+    clearAskPanels();
     const r = routePayload(p, index);
     if (!r) return;
     if (r.kind === "prefill") {
@@ -146,14 +159,19 @@ function wireEntryPayload() {
       return;
     }
     if (r.kind === "shortlist") {
-      els.shortlistBox.hidden = false;
-      renderShortlistOptions(r.seats);
+      els.noMatchBox.hidden = true;
+      renderShortlistOptions(r.seats, "Which seat did you mean?");
       showScreen("ask");
       return;
     }
-    // no-match: name the constituency — offer the same fallback the ask flow uses
-    renderShortlistOptions(index.seats.filter((s) => s.candidates?.length).slice(0, 12));
-    showScreen("ask");
+    // no-match: an explicit state, never a list of unrelated seats
+    const asked =
+      (typeof p?.seat === "string" && p.seat) ||
+      (typeof p?.slug === "string" && p.slug) ||
+      (typeof p?.question === "string" && p.question) ||
+      "";
+    clearAskPanels();
+    renderNoMatch(noMatchInfo(asked, index, "payload"));
   };
   try {
     if (anna.entryPayload) apply(anna.entryPayload);
@@ -258,7 +276,9 @@ function wire() {
   });
 }
 
-function renderShortlistOptions(seats) {
+function renderShortlistOptions(seats, label) {
+  const heading = document.getElementById("shortlist-label");
+  if (heading) heading.textContent = label ?? "Which seat did you mean?";
   els.shortlistList.replaceChildren();
   for (const s of seats) {
     const b = document.createElement("button");
@@ -272,6 +292,36 @@ function renderShortlistOptions(seats) {
     els.shortlistList.append(b);
   }
   els.shortlistBox.hidden = false;
+}
+
+// The explicit no-match state: say so, name what the ledger covers, and
+// offer recovery. No seat is ever listed here — the reviewer's "QA
+// nonexistent constituency 9438" must not turn into a seat picker.
+function renderNoMatch(info) {
+  els.noMatchTitle.textContent = info.title;
+  els.noMatchExplain.textContent = info.explain;
+  const acts = els.noMatchActions;
+  acts.replaceChildren();
+
+  const browse = el("a", "ghost-btn", "Browse the ledger ↗");
+  browse.href = LEDGER_BROWSE_URL;
+  browse.target = "_blank";
+  browse.rel = "noopener noreferrer";
+  const again = el("button", "ghost-btn", "Ask differently");
+  again.type = "button";
+  again.onclick = () => { els.question.value = ""; els.question.focus(); };
+  const pin = el("button", "textlink", "Pin a public page instead");
+  pin.type = "button";
+  pin.onclick = () => { renderWatchlist(); showScreen("watchlist"); };
+  acts.append(browse, again, pin);
+
+  els.noMatchBox.hidden = false;
+  showScreen("ask");
+}
+
+function clearAskPanels() {
+  els.shortlistBox.hidden = true;
+  els.noMatchBox.hidden = true;
 }
 
 // ── run ─────────────────────────────────────────────────────────────────
@@ -288,7 +338,7 @@ async function ask() {
   const runId = `q-${Date.now()}`;
   activeRunId = runId;
   els.feed.replaceChildren();
-  els.shortlistBox.hidden = true;
+  clearAskPanels();
   showScreen("run");
   await writeCheckpoint(anna, { v: 1, id: runId, question }).catch(() => {});
 
@@ -296,9 +346,8 @@ async function ask() {
   feed("shortlist", short.length ? `${short.length} seat${short.length === 1 ? "" : "s"} match the ledger` : "no seat matches");
 
   if (short.length === 0) {
-    feed("route", "name a constituency — the model is not asked when nothing matches");
-    renderShortlistOptions(index.seats.filter((s) => s.candidates?.length).slice(0, 12));
-    showScreen("ask");
+    feed("route", "no record matches — the model is not asked and no unrelated seat is shown");
+    renderNoMatch(noMatchInfo(question, index, "question"));
     return;
   }
 
@@ -315,14 +364,14 @@ async function ask() {
   } catch (e) {
     if (activeRunId !== runId) return;
     feed("route", "the reply was not a valid route — pick a seat instead");
-    renderShortlistOptions(short);
+    renderShortlistOptions(short, "Shortlisted records — pick one");
     showScreen("ask");
     return;
   }
 
   if (!route.slug) {
-    feed("route", "no seat chosen — pick one");
-    renderShortlistOptions(short);
+    feed("route", "the model found no record that answers the question — these are options, not matches");
+    renderShortlistOptions(short, "Closest records — options, not matches");
     showScreen("ask");
     return;
   }
@@ -416,6 +465,59 @@ async function refreshLast() {
 
 // ── watchlist ───────────────────────────────────────────────────────────
 
+// What each refusal means, in the person's terms. Paired with a recovery
+// action (retry + open the page) so a refusal is never a dead end.
+const PIN_FAIL_COPY = {
+  url: "That does not look like a public http(s) page.",
+  private: "Private and local addresses cannot be pinned — public pages only.",
+  duplicate: "That page is already on the watchlist.",
+  grant: "Web access needs your approval first — approve the consent card beside the app, then pin again.",
+  quota: "This account's Anna service quota is exhausted — an account limit, not a problem with the page.",
+  no_text: "The page loaded but returned no readable text.",
+  unsupported:
+    "The watchlist stores HTML and plain-text pages only — this looks like a PDF, image or other file.",
+  blocked: "The address resolves to a private or local network, so it cannot be fetched.",
+  timeout: "The site did not answer in time.",
+  too_large: "The page is too large to snapshot.",
+  redirects: "The page redirected too many times.",
+  transport: "The page could not be reached (network or DNS).",
+  shape: "The host returned an unexpected fetch response, so the page text could not be read.",
+  host: "This host does not offer web fetching, so pages cannot be pinned here.",
+  fetch: "The page could not be fetched — the site may be down or blocking.",
+};
+
+function pinFailCopy(code) {
+  if (PIN_FAIL_COPY[code]) return PIN_FAIL_COPY[code];
+  const m = /^http_(\d{3})$/.exec(String(code ?? ""));
+  if (m) return `The site refused the fetch (HTTP ${m[1]}).`;
+  return PIN_FAIL_COPY.fetch;
+}
+
+/** The bundled committed record for one of Civicord's own seat URLs. */
+async function recordTextFor(slug) {
+  const seatDoc = await loadSeat(slug);
+  return buildRecordSnapshot(seatDoc, index);
+}
+
+function showPinRecovery(url, code) {
+  const box = document.getElementById("pin-recovery");
+  if (!box) return;
+  box.replaceChildren();
+  if (code !== "duplicate" && code !== "url" && code !== "private") {
+    const retry = el("button", "ghost-btn", "Try again");
+    retry.type = "button";
+    retry.onclick = () => pinNow();
+    box.append(retry);
+  }
+  if (validatePinUrl(url).ok) {
+    const open = el("a", "ghost-btn", "Open the page ↗");
+    open.href = url;
+    open.target = "_blank";
+    open.rel = "noopener noreferrer";
+    box.append(open);
+  }
+}
+
 async function renderWatchlist() {
   const list = document.getElementById("pin-list");
   const limitsList = document.getElementById("pin-limits-list");
@@ -476,27 +578,28 @@ async function renderWatchlist() {
 async function pinNow() {
   const input = document.getElementById("pin-url-input");
   const status = document.getElementById("pin-status");
+  const recovery = document.getElementById("pin-recovery");
   if (!input || !status) return;
   const url = input.value.trim();
   if (!url) return;
   status.textContent = "Fetching the page once — storing a dated snapshot…";
+  recovery?.replaceChildren();
   try {
-    const r = await pinUrl(anna, { url });
+    const r = await pinUrl(anna, { url, recordText: recordTextFor });
     if (!r.ok) {
-      const copy = {
-        url: "That does not look like a public http(s) page.",
-        private: "Private and local addresses cannot be pinned — public pages only.",
-        duplicate: "That page is already on the watchlist.",
-        fetch: "The page could not be fetched — the site may be down or blocking. Nothing was stored.",
-        grant: "Web access needs your approval first — a consent card opened beside the app. Approve it, then pin again.",
-        quota: "This account's Anna service quota is exhausted — an account limit, not a problem with the page. Nothing was stored.",
-        "no-text": "The page returned no readable text.",
-      };
-      status.textContent = copy[r.error] ?? "The pin was refused.";
+      status.textContent = `${pinFailCopy(r.error)} Nothing was stored.`;
+      showPinRecovery(url, r.error);
       return;
     }
-    status.textContent = `Pinned. ${r.pin.checks[0].sentenceCount} sentences recorded, dated today — the record of what it said now exists.`;
+    if (r.fallback) {
+      status.textContent =
+        `Pinned the app's committed record for this page (recorded ${index?.auditLabel ?? index?.auditDate ?? "in the ledger"}). ` +
+        `The live page could not be fetched — ${pinFailCopy(r.fallback)} The stored snapshot is the committed record, not a live fetch.`;
+    } else {
+      status.textContent = `Pinned. ${r.pin.checks[0].sentenceCount} sentences recorded, dated today — the record of what it said now exists.`;
+    }
     input.value = "";
+    recovery?.replaceChildren();
     renderWatchlist();
   } catch (e) {
     status.textContent = `The pin could not be created — ${e?.message ?? "unknown error"}. Nothing was stored.`;
@@ -507,13 +610,15 @@ async function checkNow(pin, btn, card) {
   const status = document.getElementById("pin-status");
   if (btn?.disabled) return;
   if (btn) btn.disabled = true;
+  document.getElementById("pin-recovery")?.replaceChildren();
   if (status) status.textContent = "One fetch, then a deterministic diff…";
   try {
     const updated = await checkPin(anna, pin);
     if (status) status.textContent = pinStatusLine(updated);
     renderWatchlist();
   } catch (e) {
-    if (status) status.textContent = `The check could not run — ${e?.message ?? "unknown error"}. The stored record is unchanged.`;
+    const code = e?.code ?? "fetch";
+    if (status) status.textContent = `The check could not run — ${pinFailCopy(code)} The stored record is unchanged.`;
   } finally {
     if (btn) btn.disabled = false;
   }

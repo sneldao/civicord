@@ -54,6 +54,28 @@ export function shortlist(question, index, limit = 12) {
 
 export const FOCUS = ["status", "words", "overview"];
 
+/** Where the no-match state sends people to recover. */
+export const LEDGER_BROWSE_URL = "https://civicord.pages.dev/browse";
+
+/**
+ * The explicit no-match state. Both the ask flow (empty shortlist, or the
+ * model declining) and an entry payload that names an unknown seat render
+ * this — never a list of unrelated seats presented as matches.
+ *
+ * Pure and deterministic: the reviewer's synthetic query must produce zero
+ * seat names here (tests/nomatch.mjs).
+ */
+export function noMatchInfo(query, index, reason = "question") {
+  const q = String(query ?? "").trim();
+  const count = index?.seats?.length ?? 0;
+  const scope = `${count} UK constituencies from the 2024 general election and their candidates' campaign sites`;
+  const explain =
+    reason === "payload"
+      ? `The committed ledger has no seat named “${q}”. It covers ${scope}. Nothing was guessed, and no unrelated seat is offered as a match.`
+      : `The committed ledger covers ${scope}. Nothing in it matches “${q}”, so no record is shown — and no unrelated seat is offered as a match.`;
+  return { kind: "no-match", query: q, seatCount: count, title: "No record matches that question", explain };
+}
+
 /**
  * The question and the shortlist are data, not instructions. The model may
  * only name a slug that is literally in the list and indexes into that
