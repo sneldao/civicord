@@ -257,13 +257,13 @@ function slugify(name: string): string {
     </div>
 
     <div id="noresults" class="noresults" hidden>
-      <p><b>No matches</b><span id="noresults-query"></span> — try a different spelling or filter.</p>
+      <p><b>No matches</b><span id="noresults-query"></span> — the ledger covers {candidates.length.toLocaleString("en-GB")} candidates across {constituencies.length.toLocaleString("en-GB")} constituencies. Try a different spelling or filter.</p>
       <p id="noresults-suggest" class="muted" hidden></p>
       <div class="noresults-actions">
         <button type="button" id="clear" class="btn-primary btn-sm">Clear filters</button>
         <a href="/browse?status=gone" class="btn-ghost btn-sm">Browse unreachable ({goneCount.toLocaleString("en-GB")})</a>
         <a href="/browse?status=live" class="btn-ghost btn-sm">Browse responding ({liveCount.toLocaleString("en-GB")})</a>
-        <a href="/browse" class="btn-ghost btn-sm">Show all 2,375</a>
+        <a href="/browse" class="btn-ghost btn-sm">Show all {candidates.length.toLocaleString("en-GB")}</a>
       </div>
     </div>
 
