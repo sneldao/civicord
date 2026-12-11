@@ -15,6 +15,9 @@ const kv = new Map();
 let entryPayload = null;
 let startup = { fail: false, delayMs: 0 };
 let script = [];
+// web.fetch mode for listing captures: "ok" returns readable text,
+// "refused" returns a per-page HTTP_403 (still the production {pages} shape).
+let fetchMode = { mode: "ok" };
 
 const MIME = {
   ".html": "text/html", ".js": "text/javascript", ".css": "text/css",
@@ -43,13 +46,29 @@ const server = createServer(async (req, res) => {
     const next = script.length ? script.shift() : { text: "{}" };
     return json({ ok: true, result: { role: "assistant", content: { type: "text", text: next.text }, model: "fake-model", stopReason: next.stopReason ?? "endTurn" } });
   }
+  if (url.pathname === "/__fetch") {
+    const args = await body();
+    const u = args?.urls?.[0] ?? "https://example.com/";
+    if (fetchMode.mode === "refused") {
+      return json({ ok: true, result: { pages: [{ url: u, ok: false, final_url: u, title: null, content: null, truncated: false, error: "HTTP_403" }], quota_consumed: 0 } });
+    }
+    if (fetchMode.mode === "quota") {
+      return json({ ok: false, error: { code: "APP_ERR_QUOTA_EXCEEDED", message: "Quota exhausted, unable to continue using Anna service." } });
+    }
+    const title = u.includes("exeter") ? "Exeter — Civicord" : "Example Domain";
+    const content = u.includes("exeter")
+      ? "Exeter — Civicord. Three of three sites responding. One redirected."
+      : "Example Domain. This domain is for use in illustrative examples.";
+    return json({ ok: true, result: { pages: [{ url: u, ok: true, final_url: u, title, content, truncated: false, error: null }], quota_consumed: 1 } });
+  }
+  if (url.pathname === "/__fetch-mode" && req.method === "POST") { fetchMode = { ...fetchMode, ...(await body()) }; return json({ ok: true }); }
   if (url.pathname === "/__script") { script = (await body()).responses || []; return json({ ok: true }); }
   if (url.pathname === "/__startup" && req.method === "POST") { startup = { ...startup, ...(await body()) }; return json({ ok: true }); }
   if (url.pathname === "/__startup") return json(startup);
   if (url.pathname === "/__entry" && req.method === "POST") { entryPayload = (await body()).payload ?? null; return json({ ok: true }); }
   if (url.pathname === "/__entry") return json({ payload: entryPayload });
   if (url.pathname === "/__dump") return json({ kv: Object.fromEntries(kv) });
-  if (url.pathname === "/__reset") { kv.clear(); script = []; startup = { fail: false, delayMs: 0 }; entryPayload = null; return json({ ok: true }); }
+  if (url.pathname === "/__reset") { kv.clear(); script = []; startup = { fail: false, delayMs: 0 }; entryPayload = null; fetchMode = { mode: "ok" }; return json({ ok: true }); }
 
   let path = url.pathname === "/" ? "/index.html" : url.pathname;
   let file;

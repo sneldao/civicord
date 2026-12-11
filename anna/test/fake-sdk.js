@@ -20,6 +20,11 @@ export const AnnaAppRuntime = {
       llm: {
         complete: (req) => rpc("/__llm", req),
       },
+      web: {
+        // Production web.fetch shape: {urls, max_chars?} →
+        // {pages:[{url, ok, final_url, title, content, truncated, error}], quota_consumed}
+        fetch: (req) => rpc("/__fetch", req),
+      },
       entryPayload: (await (await fetch("/__entry")).json()).payload ?? null,
       on(event, cb) {
         (listeners[event] ||= []).push(cb);

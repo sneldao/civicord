@@ -1,6 +1,11 @@
 // Listing-candidate captures — fake host + agent-browser, synthetic data only.
 // These PNGs are layout captures, not model-quality evidence.
 // Usage: node test/capture-listing.mjs
+//
+// Covers the review's fixed flows, not just home/input/result:
+// home, input, result (+mobile), watchlist pinned, watchlist refused,
+// no-match (+mobile). The fake host serves web.fetch in the production
+// {pages} shape (see fake-host-server.mjs /__fetch).
 
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
@@ -27,6 +32,13 @@ async function waitScreen(id) {
   }
   assert.equal(await screen(), id);
 }
+async function waitJs(js, want = true) {
+  for (let i = 0; i < 40; i += 1) {
+    if ((await fev(js)) === want) return;
+    await sleep(250);
+  }
+  assert.equal(await fev(js), want);
+}
 async function shot(name, expected, width, height) {
   await waitScreen(expected);
   await cli("set", "viewport", String(width), String(height));
@@ -35,6 +47,7 @@ async function shot(name, expected, width, height) {
 }
 
 const ROUTE = JSON.stringify({ slug: "gravesham", candidates: [], focus: "status" });
+const NO_MATCH_Q = "What did the audit record for QA nonexistent constituency 9438?";
 
 const server = spawn(process.execPath, [join(here, "fake-host-server.mjs")], { env: { ...process.env, PORT } });
 let browserStarted = false;
@@ -45,6 +58,7 @@ try {
     server.stdout.on("data", (d) => { if (String(d).includes("fake host on")) { clearTimeout(t); resolve(); } });
   });
   await mkdir(output, { recursive: true });
+  await post("/__reset", {});
   await post("/__script", { responses: [{ text: ROUTE }] });
 
   browserStarted = true;
@@ -58,7 +72,37 @@ try {
   await shot("result-mobile.png", "screen-answer", 320, 800);
   const dump = await post("/__dump");
   assert.ok(dump.kv["answers/last"], "answer saved to host storage");
-  console.log("4 listing candidates captured for civicord.");
+
+  // ── Watchlist pinned (the review's Exeter repro, live fetch ok) ──
+  await post("/__fetch-mode", { mode: "ok" });
+  await fev('d=>{d.getElementById("btn-again").click();return true}');
+  await waitScreen("screen-ask");
+  await fev('d=>{d.getElementById("btn-show-watchlist").click();return true}');
+  await waitScreen("screen-watchlist");
+  await fev('d=>{d.getElementById("pin-url-input").value="https://civicord.pages.dev/constituencies/exeter/";return true}');
+  await fev('d=>{d.getElementById("btn-pin").click();return true}');
+  await waitJs('d=>d.querySelectorAll(".pin-card").length>0');
+  await shot("watchlist-pinned.png", "screen-watchlist", 900, 900);
+
+  // ── Watchlist refused (non-record URL + HTTP_403, still {pages}) ──
+  await post("/__fetch-mode", { mode: "refused" });
+  await fev('d=>{d.getElementById("pin-url-input").value="https://example.com/refused-page";return true}');
+  await fev('d=>{d.getElementById("btn-pin").click();return true}');
+  await waitJs('d=>d.getElementById("pin-status").textContent.includes("refused")||d.getElementById("pin-status").textContent.includes("could not")');
+  await shot("watchlist-refused.png", "screen-watchlist", 900, 900);
+
+  // ── No-match (the review's synthetic query, zero seats) ──
+  await fev('d=>{d.getElementById("btn-watchlist-back").click();return true}');
+  await waitScreen("screen-ask");
+  await fev(`d=>{d.getElementById("question-input").value=${JSON.stringify(NO_MATCH_Q)};return true}`);
+  await fev('d=>{d.getElementById("btn-ask").click();return true}');
+  await waitJs('d=>!d.getElementById("no-match-box").hidden');
+  await shot("no-match.png", "screen-ask", 900, 800);
+  await shot("no-match-mobile.png", "screen-ask", 320, 800);
+  const seatBtns = await fev('d=>d.querySelectorAll("#no-match-box .seat-btn").length');
+  assert.equal(seatBtns, 0, "no-match must offer zero seat buttons");
+
+  console.log("8 listing candidates captured for civicord.");
 } finally {
   if (browserStarted) { try { await cli("close"); } catch {} }
   server.kill();

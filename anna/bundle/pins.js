@@ -43,28 +43,82 @@ export function extractMainText(html) {
   return s.replace(/\s+/g, " ").trim();
 }
 
+// Abbreviations that end with a full stop but do not end a sentence.
+// Titles and Latin abbreviations are always followed by more sentence;
+// a dotted acronym is only ambiguous (U.S. It …), so it merges only when
+// the following word is lower-case. Over-splitting a title inflates the
+// "removed" count, which is the worst error this product can make.
+const TITLE = /^(?:Dr|Mr|Mrs|Ms|Prof|St|Sr|Jr|Rev|Hon|No|vs|approx|Fig|Ref|Inc|Ltd|Co|Corp|Dept|Univ)\.$/i;
+const LATIN = /^(?:e\.g|i\.e)$/i;
+const SINGLE_INITIAL = /^[A-Z]\.$/;
+const SPACED_INITIALS = /^[A-Z]\.(?:\s+[A-Z]\.)+$/;
+const DOTTED_ACRONYM = /^(?:[A-Z]\.){2,}$/;
+
+function endsAbbrev(part, next = "") {
+  if (TITLE.test(part) || LATIN.test(part)) return true;
+  if (SINGLE_INITIAL.test(part) || SPACED_INITIALS.test(part)) return true;
+  if (DOTTED_ACRONYM.test(part)) return /^[a-z]/.test(next);
+  return false;
+}
+
 /** Deterministic sentence split — same discipline as the ledger's diffs. */
 export function sentences(text) {
-  return String(text ?? "")
+  const parts = String(text ?? "")
     .split(/(?<=[.!?])\s+(?=["'“(\[]?[A-Z0-9])/u)
     .map((s) => s.trim())
-    .filter((s) => s.length > 0 && s.length <= 500);
+    .filter(Boolean);
+  const merged = [];
+  for (const p of parts) {
+    if (merged.length && endsAbbrev(merged[merged.length - 1], p)) {
+      merged[merged.length - 1] += ` ${p}`;
+    } else {
+      merged.push(p);
+    }
+  }
+  return merged.filter((s) => s.length > 0 && s.length <= 500);
+}
+
+function countBy(items) {
+  const m = new Map();
+  for (const s of items) m.set(s, (m.get(s) ?? 0) + 1);
+  return m;
 }
 
 /** kept/removed/added between two snapshot texts — counts plus bounded
- *  samples; anything about *why* is deliberately absent. */
+ *  samples; anything about *why* is deliberately absent.
+ *
+ *  Multiset semantics: a sentence repeated twice that now appears once is
+ *  one removal, and a page that only reorders sentences reports no change.
+ *  Set semantics would silently under-count both. */
 export function diffSentences(prevText, nextText) {
   const prev = sentences(prevText);
   const next = sentences(nextText);
-  const prevSet = new Set(prev);
-  const nextSet = new Set(next);
-  const kept = next.filter((s) => prevSet.has(s)).length;
-  const removed = prev.filter((s) => !nextSet.has(s));
-  const added = next.filter((s) => !prevSet.has(s));
+  const prevCount = countBy(prev);
+  const nextCount = countBy(next);
+  let kept = 0;
+  let removedCount = 0;
+  let addedCount = 0;
+  const removed = [];
+  const added = [];
+  for (const [s, n] of prevCount) {
+    const m = nextCount.get(s) ?? 0;
+    kept += Math.min(n, m);
+    if (n > m) {
+      removedCount += n - m;
+      removed.push(s);
+    }
+  }
+  for (const [s, n] of nextCount) {
+    const m = prevCount.get(s) ?? 0;
+    if (n > m) {
+      addedCount += n - m;
+      added.push(s);
+    }
+  }
   return {
     kept,
-    removedCount: removed.length,
-    addedCount: added.length,
+    removedCount,
+    addedCount,
     removed: removed.slice(0, 5),
     added: added.slice(0, 5),
   };
@@ -90,6 +144,13 @@ export function sameUrl(a, b) {
 }
 
 const RECORD_HOSTS = new Set(["civicord.pages.dev", "www.civicord.pages.dev"]);
+
+/** True when `host` is a host the app serves its own records from. Exported
+ *  so the snapshot test can prove every bundled record URL is recognised —
+ *  a future domain migration fails the build instead of the pin. */
+export function isRecordHost(host) {
+  return RECORD_HOSTS.has(String(host ?? "").toLowerCase());
+}
 
 /** The seat slug when `raw` is one of Civicord's own public record URLs
  *  (`https://civicord.pages.dev/constituencies/<slug>[/]`), else null.
@@ -173,7 +234,31 @@ export async function listPins(anna) {
 }
 
 export async function savePins(anna, pins) {
-  await storageSet(anna, PINS_KEY, pins.slice(0, PIN_MAX));
+  // No silent truncation: the PIN_MAX bound is enforced at pin time with
+  // an explicit `full` refusal (see watchlist.js). Truncating here would
+  // silently delete the oldest record — the data-loss bug class this
+  // module exists to avoid. Callers that bypass pinUrl must handle the
+  // bound themselves; a violation fails loudly in tests via contract.mjs.
+  if (pins.length > PIN_MAX) {
+    throw new Error(`pin bound exceeded (${pins.length} > ${PIN_MAX}) — refuse with 'full' instead of truncating`);
+  }
+  await storageSet(anna, PINS_KEY, pins);
+}
+
+/** Remove one pin by id. Returns how many were removed (0 or 1) so the UI
+ *  can say whether anything changed. */
+export async function removePin(anna, id) {
+  const pins = await listPins(anna);
+  const next = pins.filter((p) => p.id !== id);
+  if (next.length !== pins.length) await savePins(anna, next);
+  return { removed: pins.length - next.length };
+}
+
+/** Remove every pin (the explicit "start over" path). Returns the count. */
+export async function clearPins(anna) {
+  const pins = await listPins(anna);
+  await savePins(anna, []);
+  return { removed: pins.length };
 }
 
 export function newPinId(url, at) {
@@ -202,7 +287,12 @@ export function buildPin(url, title, pageText, at, via = "fetch", fallback = nul
   };
   const pin = { v: 1, id: newPinId(url, at), url, title: String(title ?? "").slice(0, 200), firstAt: at, checks: [check] };
   if (via !== "fetch") pin.via = via;
-  if (fallback) pin.fallback = { code: String(fallback), at };
+  if (fallback) {
+    pin.fallback =
+      typeof fallback === "string"
+        ? { code: fallback, at }
+        : { code: String(fallback.code ?? "fetch"), raw: fallback.raw ?? null, at };
+  }
   return pin;
 }
 
@@ -225,25 +315,62 @@ export function appendCheck(pin, pageText, at) {
     text,
   };
   pin.checks.push(check);
-  if (pin.checks.length > PIN_HISTORY) pin.checks = pin.checks.slice(pin.checks.length - PIN_HISTORY);
+  trimHistory(pin, check);
   return pin;
+}
+
+/** Re-baseline a pin against a live fetch. Used once when a pin built from
+ *  the bundled record (a different text shape) first reaches the live page:
+ *  diffing the two would invent changes that never happened. */
+export function appendBaseline(pin, pageText, at) {
+  const text = String(pageText ?? "").slice(0, PIN_TEXT_CAP);
+  const sents = sentences(text);
+  const check = {
+    at,
+    hash: hashText(text),
+    status: "baseline",
+    chars: text.length,
+    sentenceCount: sents.length,
+    keptCount: sents.length,
+    removedCount: 0,
+    addedCount: 0,
+    removed: [],
+    added: [],
+    text,
+    rebaselined: true,
+  };
+  pin.checks.push(check);
+  trimHistory(pin, check);
+  return pin;
+}
+
+function trimHistory(pin, check) {
+  if (pin.checks.length > PIN_HISTORY) {
+    pin.checks = pin.checks.slice(pin.checks.length - PIN_HISTORY);
+    check.dropped = true;
+  }
 }
 
 /** The one-line status a pin renders — counts only, never motive. */
 export function pinStatusLine(pin) {
   const last = pin.checks[pin.checks.length - 1];
   const d = new Date(last.at).toISOString().slice(0, 10);
+  const n = last.sentenceCount ?? last.keptCount;
+  const drop = last.dropped ? ` The oldest check was dropped — ${PIN_HISTORY} are kept.` : "";
   if (pin.via === "bundle") {
-    const why = pin.fallback?.code ? ` — the live fetch was refused (${pin.fallback.code})` : "";
-    return `${pin.url} — snapshot of the app's committed record${why}; baseline dated ${d}, ${last.sentenceCount ?? last.keptCount} sentences.`;
+    const why = pin.fallback ? ` — the live fetch was refused (${pin.fallback.raw ?? pin.fallback.code})` : "";
+    return `${pin.url} — snapshot of the app's committed record${why}; baseline dated ${d}, ${n} sentences.`;
+  }
+  if (last.status === "baseline") {
+    return `${pin.url} — live baseline dated ${d}: ${n} sentences recorded. Future checks compare against it.${drop}`;
   }
   if (pin.checks.length === 1) {
-    return `${pin.url} — baseline dated ${d}: ${last.sentenceCount ?? last.keptCount} sentences recorded. Check again to see what changed.`;
+    return `${pin.url} — baseline dated ${d}: ${n} sentences recorded. Check again to see what changed.${drop}`;
   }
   if (last.status === "unchanged") {
-    return `${pin.url} — no change found at the ${d} check (${last.sentenceCount ?? last.keptCount} sentences).`;
+    return `${pin.url} — no change found at the ${d} check (${n} sentences).${drop}`;
   }
-  return `${pin.url} — at the ${d} check: ${last.keptCount} sentence${last.keptCount === 1 ? "" : "s"} still present, ${last.removedCount} no longer found, ${last.addedCount} new.`;
+  return `${pin.url} — at the ${d} check: ${last.keptCount} sentence${last.keptCount === 1 ? "" : "s"} still present, ${last.removedCount} no longer found, ${last.addedCount} new.${drop}`;
 }
 
 /** The limits that always travel with a pin and any citation of it. */

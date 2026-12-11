@@ -201,3 +201,13 @@ ul.plain li { margin-bottom: 5px; }
 .pin-card { border-top: 1px solid var(--rule); padding: 10px 0 4px; }
 .pin-line { margin: 0; word-break: break-all; }
 .pin-card .row-actions { margin-top: 6px; }
+.textlink.danger { color: var(--gone); }
+#pin-list-actions { justify-content: flex-end; }
+#pin-list-actions .hint { margin-right: auto; }
+#no-match-title:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Reduced motion: the caret and feed rows are decoration, not information. */
+@media (prefers-reduced-motion: reduce) {
+  .caret { animation: none; }
+  .feed-row { animation: none; }
+}

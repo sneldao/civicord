@@ -304,7 +304,8 @@ test("the app's own record still pins when the live fetch is refused", async () 
   );
   assert.equal(r.ok, true);
   assert.equal(r.pin.via, "bundle");
-  assert.equal(r.fallback, "http_403");
+  assert.equal(r.fallback.code, "http_403");
+  assert.equal(r.fallback.raw, "HTTP_403");
   assert.equal(r.pin.checks.length, 1);
   assert.match(r.pin.checks[0].text, /Civicord public record — Exeter/);
   assert.match(pinStatusLine(r.pin), /committed record/);

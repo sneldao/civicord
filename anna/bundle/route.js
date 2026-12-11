@@ -57,23 +57,52 @@ export const FOCUS = ["status", "words", "overview"];
 /** Where the no-match state sends people to recover. */
 export const LEDGER_BROWSE_URL = "https://civicord.pages.dev/browse";
 
+/** The ask flow's decision, pure and testable:
+ *  - no seat matches        → explicit no-match (the model is never asked)
+ *  - exactly one seat        → render it directly (the model is never asked)
+ *  - several seats           → the model selects from this closed list
+ *  A single obvious answer must not depend on the model being available. */
+export function planAsk(question, index) {
+  const short = shortlist(question, index);
+  if (!short.length) return { kind: "no-match", short };
+  if (short.length === 1) return { kind: "direct", short, seat: short[0] };
+  return { kind: "model", short };
+}
+
+const MAX_QUERY_DISPLAY = 140;
+
+function clip(text, n = MAX_QUERY_DISPLAY) {
+  const s = String(text ?? "");
+  return s.length > n ? `${s.slice(0, n - 1)}…` : s;
+}
+
 /**
  * The explicit no-match state. Both the ask flow (empty shortlist, or the
  * model declining) and an entry payload that names an unknown seat render
  * this — never a list of unrelated seats presented as matches.
  *
  * Pure and deterministic: the reviewer's synthetic query must produce zero
- * seat names here (tests/nomatch.mjs).
+ * seat names here (tests/nomatch.mjs). The displayed query is capped so a
+ * pasted essay cannot blow out the panel; the full string is returned for
+ * tests and logs.
  */
 export function noMatchInfo(query, index, reason = "question") {
   const q = String(query ?? "").trim();
+  const shown = clip(q);
   const count = index?.seats?.length ?? 0;
   const scope = `${count} UK constituencies from the 2024 general election and their candidates' campaign sites`;
   const explain =
     reason === "payload"
-      ? `The committed ledger has no seat named “${q}”. It covers ${scope}. Nothing was guessed, and no unrelated seat is offered as a match.`
-      : `The committed ledger covers ${scope}. Nothing in it matches “${q}”, so no record is shown — and no unrelated seat is offered as a match.`;
-  return { kind: "no-match", query: q, seatCount: count, title: "No record matches that question", explain };
+      ? `The committed ledger has no seat named “${shown}”. It covers ${scope}. Nothing was guessed, and no unrelated seat is offered as a match.`
+      : `The committed ledger covers ${scope}. Nothing in it matches “${shown}”, so no record is shown — and no unrelated seat is offered as a match.`;
+  return {
+    kind: "no-match",
+    query: q.slice(0, 500),
+    displayedQuery: shown,
+    seatCount: count,
+    title: "No record matches that question",
+    explain,
+  };
 }
 
 /**
@@ -150,13 +179,14 @@ export function routePayload(payload, index) {
   if (typeof payload.slug === "string" && payload.slug.trim()) {
     const slug = payload.slug.trim();
     const seat = seats.find((s) => s.slug === slug);
-    return seat ? { kind: "direct", slug, seat } : { kind: "no-match" };
+    return seat ? { kind: "direct", slug, seat } : { kind: "no-match", asked: slug };
   }
   if (typeof payload.seat === "string" && payload.seat.trim()) {
-    const short = shortlist(payload.seat, index);
+    const asked = payload.seat.trim();
+    const short = shortlist(asked, index);
     if (short.length === 1) return { kind: "direct", slug: short[0].slug, seat: short[0] };
     if (short.length > 1) return { kind: "shortlist", seats: short };
-    return { kind: "no-match" };
+    return { kind: "no-match", asked };
   }
   if (typeof payload.question === "string" && payload.question.trim()) {
     return { kind: "prefill", question: payload.question };

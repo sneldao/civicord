@@ -40,10 +40,11 @@
 
         <div id="shortlist-box" class="banner" hidden>
           <p class="kicker" id="shortlist-label">Which seat did you mean?</p>
+          <p id="shortlist-note" class="hint" hidden></p>
           <div id="shortlist-list"></div>
         </div>
 
-        <div id="no-match-box" class="banner no-match" hidden>
+        <div id="no-match-box" class="banner no-match" role="status" aria-live="polite" hidden>
           <p class="kicker" id="no-match-title">No record matches that question</p>
           <p id="no-match-explain"></p>
           <div class="row-actions" id="no-match-actions"></div>
@@ -87,6 +88,7 @@
         </p>
         <p id="pin-status" class="hint" role="status" aria-live="polite"></p>
         <div id="pin-recovery" class="row-actions"></div>
+        <div id="pin-list-actions" class="row-actions"></div>
         <div id="pin-list"></div>
         <div class="row-actions">
           <button id="btn-watchlist-back" type="button" class="textlink">← Back to the ledger ask</button>

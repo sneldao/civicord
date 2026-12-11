@@ -11,17 +11,27 @@
 // `content` is already extracted plain text. v0.3.2 read `results` (the
 // search shape) and every successful fetch looked empty — fixed in v0.3.3,
 // and the test fake now mirrors this shape, not the app's guess.
+//
+// Writes are serialized in this window so a double-click cannot interleave
+// read-modify-write on the pin array. Two windows still race (the host
+// offers no compare-and-swap here); the UI says what is stored after every
+// write, so the loser is visible rather than silent.
 
 import { unwrap } from "./session.js";
+import { hostErrorCode, pageErrorCode } from "./errors.js";
 import {
   PIN_LIMITS,
+  PIN_MAX,
   PIN_TEXT_CAP,
+  appendBaseline,
   appendCheck,
   buildPin,
   buildRecordSnapshot,
+  clearPins,
   extractMainText,
   listPins,
   recordSlugFromUrl,
+  removePin,
   sameUrl,
   savePins,
   validatePinUrl,
@@ -30,29 +40,14 @@ import {
 const defaultExtract = extractMainText;
 const FETCH_TIMEOUT_MS = 45_000;
 
-/** Page-level error strings from the host → stable app codes. */
-function codeFromPageError(raw) {
-  const s = String(raw ?? "").trim().toUpperCase();
-  if (!s) return "fetch";
-  if (/^HTTP_\d{3}$/.test(s)) return s.toLowerCase();
-  if (s.startsWith("UNSUPPORTED_CONTENT_TYPE")) return "unsupported";
-  if (s === "SSRF_BLOCKED") return "blocked";
-  if (s === "TIMEOUT") return "timeout";
-  if (s === "PARSE_FAILED") return "no_text";
-  if (s === "TOO_LARGE") return "too_large";
-  if (s === "TOO_MANY_REDIRECTS") return "redirects";
-  if (s.startsWith("TRANSPORT_ERROR")) return "transport";
-  return "fetch";
-}
+// ── serialized pin writes ───────────────────────────────────────────────
 
-/** Host-level RPC error → app code. The SDK rejects with
- *  `APP_ERR_NOT_GRANTED` / `APP_ERR_QUOTA_EXCEEDED` and friends. */
-function codeFromHostError(e) {
-  const code = String(e?.code ?? e?.data?.code ?? "");
-  if (/NOT_GRANTED/i.test(code) || /not.?granted/i.test(e?.message ?? "")) return "grant";
-  if (/QUOTA/i.test(code) || /quota/i.test(e?.message ?? "")) return "quota";
-  if (/timeout|timed out/i.test(code) || /timed out/i.test(e?.message ?? "")) return "timeout";
-  return "fetch";
+let writeQueue = Promise.resolve();
+
+function enqueue(fn) {
+  const run = writeQueue.then(fn, fn);
+  writeQueue = run.catch(() => {});
+  return run;
 }
 
 /**
@@ -60,8 +55,14 @@ function codeFromHostError(e) {
  * the production `{pages}`, the older/other `{results}`, and a nested
  * `{data:{pages}}`. Anything per-page that failed becomes a coded refusal
  * instead of "no readable text".
+ *
+ * A wholly unrecognised response returns `keys` (top-level names only) so
+ * the UI can name what arrived without logging page content.
  */
 export function normalizeFetch(res, url) {
+  const keys = Object.keys(res ?? {})
+    .filter((k) => typeof k === "string")
+    .slice(0, 12);
   const pages = Array.isArray(res?.pages)
     ? res.pages
     : Array.isArray(res?.results)
@@ -69,28 +70,28 @@ export function normalizeFetch(res, url) {
       : Array.isArray(res?.data?.pages)
         ? res.data.pages
         : null;
-  if (!pages) return { ok: false, code: "shape" };
+  if (!pages) return { ok: false, code: "shape", keys };
   const entry =
     pages.find((p) => sameUrl(p?.url, url) || sameUrl(p?.final_url, url)) ?? pages[0];
-  if (!entry || typeof entry !== "object") return { ok: false, code: "shape" };
-  if (entry.ok === false || entry.error) return { ok: false, code: codeFromPageError(entry.error) };
+  if (!entry || typeof entry !== "object") return { ok: false, code: "shape", keys };
+  if (entry.ok === false || entry.error) {
+    return {
+      ok: false,
+      code: pageErrorCode(entry.error),
+      raw: entry.error == null ? null : String(entry.error),
+    };
+  }
 
-  const contentText =
-    typeof entry.content === "string"
-      ? entry.content
-      : typeof entry.content?.text === "string"
-        ? entry.content.text
-        : null;
-  const plain = [contentText, entry.text, entry.markdown, entry.body].find(
-    (v) => typeof v === "string",
+  const plainText = [entry.content, entry.text, entry.markdown, entry.body].find(
+    (v) => typeof v === "string" && v.trim(),
   );
-  const html = typeof entry.html === "string" ? entry.html : null;
-  const text = plain ?? html;
+  const html = typeof entry.html === "string" && entry.html.trim() ? entry.html : null;
+  const text = plainText ?? html;
   if (typeof text !== "string" || !text.trim()) return { ok: false, code: "no_text" };
   return {
     ok: true,
     text,
-    plain: plain !== undefined,
+    plain: typeof plainText === "string",
     title: typeof entry.title === "string" ? entry.title : null,
     finalUrl: entry.final_url ?? entry.url ?? url,
   };
@@ -100,7 +101,8 @@ export function normalizeFetch(res, url) {
  * Fetch a public page through the host. One URL per call, `max_chars` set
  * to the pin cap so nothing is silently truncated below what we store, and
  * a per-call timeout so a slow site cannot hang the button for a minute.
- * Failures throw an Error whose `.code` is one of the app codes above.
+ * Failures throw an Error whose `.code` is an app code and whose `.raw` is
+ * the host's own code when it gave one.
  */
 export async function fetchPage(anna, url) {
   if (!anna?.web?.fetch) {
@@ -115,14 +117,16 @@ export async function fetchPage(anna, url) {
     );
   } catch (e) {
     const err = new Error("fetch failed");
-    err.code = codeFromHostError(e);
-    err.detail = e?.code ?? null;
+    err.code = hostErrorCode(e);
+    err.raw = e?.code ?? null;
     throw err;
   }
   const norm = normalizeFetch(res, url);
   if (!norm.ok) {
     const err = new Error("fetch failed");
     err.code = norm.code;
+    err.raw = norm.raw ?? null;
+    err.keys = norm.keys ?? null;
     throw err;
   }
   return norm;
@@ -134,11 +138,16 @@ export async function fetchPage(anna, url) {
  *  the live page cannot be read (bot rules, quota, offline): the pin is
  *  stored from the committed record and says so — never a fake live fetch.
  *  `recordText(slug) → Promise<string|null>` supplies that snapshot. */
-export async function pinUrl(anna, { url, title, extract, recordText }, at = Date.now()) {
+export function pinUrl(anna, args, at = Date.now()) {
+  return enqueue(() => pinUrlInner(anna, args, at));
+}
+
+async function pinUrlInner(anna, { url, title, extract, recordText }, at) {
   const v = validatePinUrl(url);
   if (!v.ok) return { ok: false, error: v.error };
   const pins = await listPins(anna);
   if (pins.some((p) => sameUrl(p.url, v.url))) return { ok: false, error: "duplicate" };
+  if (pins.length >= PIN_MAX) return { ok: false, error: "full" };
 
   let pageText = null;
   let pageTitle = null;
@@ -160,18 +169,26 @@ export async function pinUrl(anna, { url, title, extract, recordText }, at = Dat
     }
   } catch (e) {
     const bundled = await bundledRecord();
-    if (!bundled) return { ok: false, error: e?.code ?? "fetch" };
+    if (!bundled) {
+      return { ok: false, error: e?.code ?? "fetch", raw: e?.raw ?? null, keys: e?.keys ?? null };
+    }
     pageText = String(bundled);
     via = "bundle";
-    fallback = e?.code ?? "fetch";
+    fallback = { code: e?.code ?? "fetch", raw: e?.raw ?? null };
   }
   const pin = buildPin(v.url, title ?? pageTitle ?? v.url, pageText, at, via, fallback);
   await savePins(anna, [pin, ...pins]);
   return fallback ? { ok: true, pin, fallback } : { ok: true, pin };
 }
 
-/** Check a pin: one fetch → deterministic diff vs the last stored text. */
-export async function checkPin(anna, pin, at = Date.now(), extract) {
+/** Check a pin: one fetch → deterministic diff vs the last stored text.
+ *  A pin built from the bundled record is re-baselined on its first live
+ *  success instead of diffing two different text shapes. */
+export function checkPin(anna, pin, at = Date.now(), extract) {
+  return enqueue(() => checkPinInner(anna, pin, at, extract));
+}
+
+async function checkPinInner(anna, pin, at, extract) {
   const page = await fetchPage(anna, pin.url);
   const pageText = page.plain ? page.text : (extract ?? defaultExtract)(page.text);
   if (!pageText.trim()) {
@@ -179,13 +196,29 @@ export async function checkPin(anna, pin, at = Date.now(), extract) {
     e.code = "no_text";
     throw e;
   }
-  appendCheck(pin, pageText, at);
+  if (pin.via === "bundle") {
+    appendBaseline(pin, pageText, at);
+    delete pin.via;
+    delete pin.fallback;
+  } else {
+    appendCheck(pin, pageText, at);
+  }
   const pins = await listPins(anna);
   const idx = pins.findIndex((p) => p.id === pin.id);
   if (idx === -1) pins.unshift(pin);
   else pins[idx] = pin;
   await savePins(anna, pins);
   return pin;
+}
+
+/** Remove one pin (serialized with pin/check writes). */
+export function forgetPin(anna, id) {
+  return enqueue(() => removePin(anna, id));
+}
+
+/** Remove every pin (serialized with pin/check writes). */
+export function clearWatchlist(anna) {
+  return enqueue(() => clearPins(anna));
 }
 
 export { PIN_LIMITS, buildRecordSnapshot };
