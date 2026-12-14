@@ -16,6 +16,21 @@ web-monitoring and the Library of Congress's Elections Web Archive — see
 
 ## Status
 
+**2026-12-14 UTC · NLnet Restack application drafted paste-ready; outreach
+pack refreshed send-ready.** Against the live form (deadline 3 Jan 2027):
+€23,400 over four work packages (vantage hardening, claim-flow
+productionising, May-2027 live election exercise, France second-jurisdiction
+proof), every field within the form's character limits, agent surfaces
+deliberately absent from the pitch, and the European-dimension answer
+corrected — a UK applicant satisfies it outright (UK is Horizon
+Europe-eligible); France is strategy, not eligibility. AI disclosure drafted
+(applicant must attach the real session log). Outreach: all four drafts
+refreshed with current dataset facts, a Campaign Lab follow-up added (NLnet
+support letter + claim-your-record distribution), and a send-sequence
+checklist — sending remains the operator step. Drafts:
+[docs/nlnet-application.md](docs/nlnet-application.md),
+[docs/outreach.md](docs/outreach.md).
+
 **2026-12-14 UTC · Roster digest (/steward) now hydrates from JSON — 2.95MB
 → 194KB HTML.** The digest is the steward persona's weekly worklist, but it
 server-rendered every flagged row (~2,200 rows with per-row `data-*`) into

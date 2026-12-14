@@ -3,6 +3,13 @@
 Status: draft, written 2026-11-16. Deadline **3 Jan 2027, 12:00 CET**
 (calls recur every odd month — missing this one costs a re-application,
 not the opportunity). Submit at <https://nlnet.nl/propose/>.
+**2026-12-14: paste-ready application drafted against the live form —
+[nlnet-application.md](nlnet-application.md)** (all field limits verified;
+€23,400 ask over four work packages). Two facts changed since this draft:
+the UK **is** Horizon Europe-eligible, so a UK applicant satisfies the
+European-dimension criterion outright (France is strategy, not
+eligibility); and the applicant-type decision (individual vs through
+Campaign Lab) now gates on the outreach follow-up letter.
 
 Call: <https://nlnet.nl/restack/> · Guide for Applicants, eligibility and
 FAQ linked from there. **Read all three before submitting** — this file is
@@ -92,11 +99,23 @@ commercial rates.)
 
 ## Submission checklist
 
-- [ ] Answer the form's project questions from this draft
-- [ ] Confirm licence statements (AGPL-3.0 code, CC-BY data)
-- [ ] Write the European-dimension paragraph (UK + France jurisdiction)
-- [ ] Scrub any framing that reads as "AI project"; agent surfaces = data
-      consumers at most
-- [ ] Comply with the GenAI policy disclosure for how this draft was made
-- [ ] Budget table: person-days per WP + infrastructure line
+- [x] Answer the form's project questions from this draft — paste-ready in
+      [nlnet-application.md](nlnet-application.md) (2026-12-14), every field
+      within the form's character limits
+- [x] Confirm licence statements (AGPL-3.0 code, CC-BY data) — stated in
+      the application summary and comparison
+- [x] Write the European-dimension answer — UK applicant, UK is Horizon
+      Europe-eligible (100% ≥ 60% criterion); France WP is strategic
+      second-jurisdiction proof, not an eligibility crutch
+- [x] Scrub any framing that reads as "AI project"; agent surfaces = data
+      consumers at most — the application body makes no agent/AI pitch;
+      deterministic audits/diffs only
+- [x] Comply with the GenAI policy disclosure for how this draft was made —
+      disclosure field drafted (model, purpose); applicant must paste the
+      actual session log before submitting (flagged in the draft)
+- [x] Budget table: person-days per WP + infrastructure line — 70 days ×
+      €300 + €2,400 expenses = €23,400
+- [ ] Applicant decisions: individual vs through Campaign Lab (outreach
+      follow-up gates this); confirm rate + other-funding answers; rewrite
+      in own words; request email token early
 - [ ] Submit before **3 Jan 2027, 12:00 CET**; next call 3 Mar if missed
