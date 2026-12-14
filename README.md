@@ -289,6 +289,8 @@ Deployed via Cloudflare Pages (https://civicord.pages.dev); see
 | [docs/ux-review.md](docs/ux-review.md) | Holistic UX review: all 19 routes + 17 components, phased plan tracker (Phases 1–3 done 2026-11-30) |
 | [docs/cadence.md](docs/cadence.md) | Refresh loop: monthly audit, quarterly re-crawl, election overrides |
 | [docs/claim-flow.md](docs/claim-flow.md) | Take-the-pen design: candidate claim flow, abuse model, MVP scope |
+| [docs/claim-distribution.md](docs/claim-distribution.md) | Partner pack for distributing "claim your record" — forwardable copy + distributor guardrails |
+| [docs/campaign-lab-demo.md](docs/campaign-lab-demo.md) | Campaign Lab demo runbook — 15-min timed script from exhibit to leverage surfaces, with anticipated Q&A |
 | [docs/plan.md](docs/plan.md) | Delivery plan, current sprint, risks & blockers |
 | [docs/ops.md](docs/ops.md) | Internal runbook: Cloudflare accounts, deploys, data snapshots, gotchas |
 | [docs/architecture.md](docs/architecture.md) | System design, data model, data sources, pipeline, map layer |

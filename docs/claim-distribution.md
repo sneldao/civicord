@@ -20,7 +20,7 @@ promises distributors must not make.
    (campaign-domain email, a page you control, or a Democracy Club
    profile — with a worked example in the placeholder).
 4. **Human review** — queued for a person; decisions published on the
-   [decisions log](/review#review-decisions); nothing edited silently;
+   [decisions log](https://civicord.pages.dev/review#review-decisions); nothing edited silently;
    accepted corrections applied in the next publish cycle. The form says
    all of this before submit, not after.
 

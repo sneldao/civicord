@@ -1,6 +1,7 @@
 # Plan
 
-Delivery phases, current priorities, and risks. Last updated 2026-11-30 UTC.
+Delivery phases, current priorities, and risks. Last updated 2026-12-14 UTC
+(NLnet submitted, Campaign Lab engaged, steward digest + claim path shipped).
 
 > **2026-11-25 update — current priorities.** The Sept sprint plan below is
 > historical. The live opportunity stack, ranked (full reasoning in

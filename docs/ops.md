@@ -4,7 +4,13 @@ Infrastructure and deployment notes for Civicord. This doc is **internal** —
 it's safe to commit (no secrets), but unlike `architecture.md` /
 `onchain-plan.md` it documents *how we run* the project rather than what it is.
 
-Last updated: 2026-11-30 UTC — campaign lens + claim acceptance flow deployed
+Last updated: 2026-12-14 UTC — reviewed; **production is still the
+2026-11-30 deployment below** (`8c1e26c8`): steward JSON hydration
+(`1f33273`) and the `/claim` page + claim-CTA promotion (`3f61efc`) are
+committed locally but **not deployed** — deploy (`wrangler pages deploy
+dist` after a frontend build) before showing `/claim` or the hydrated
+`/steward` on the production URL, or demo from a local preview.
+Prior: 2026-11-30 UTC — campaign lens + claim acceptance flow deployed
 (`8c1e26c8`, manual `wrangler pages deploy dist` after `8d09c17`/`276a56f`;
 verified live: `campaign-lens` on seat pages, `?personId=` filter on
 `/api/corrections/decisions` returns 200 with an empty log — prod KV fresh);
