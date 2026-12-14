@@ -186,8 +186,9 @@ deliberately boring — static pages, JSON/CSV endpoints, documented
 methodology — so any of these actors can adopt, mirror or inherit the
 record without permission or vendor involvement. Institutional-home
 conversations are under way: Campaign Lab has confirmed potential as home
-and/or distribution channel, and Democracy Club, UK Web Archive, EDGI and
-mySociety are the drafted outreach sequence. Long-term sustainability is
+and/or distribution channel and has agreed (December 2026) to provide a
+letter of support for this application; Democracy Club, UK Web Archive,
+EDGI and mySociety are the drafted outreach sequence. Long-term sustainability is
 succession to one of these homes with the procedures and data formats
 documented well enough to survive the handover — not a growth plan.
 
@@ -256,13 +257,12 @@ Target: **submit by 2 Jan 2027** (one-day buffer before the 3 Jan 12:00 CET
 deadline). Everything above is paste-ready; these steps are the parts only
 the applicant can do.
 
-1. **This week — Campaign Lab letter.** Send the follow-up draft in
-   [outreach.md](outreach.md) (personalise `[name]` only; the blockquote is
-   final copy). Decide from their reply: applicant = Individual (default)
-   with a support letter attached, or through Campaign Lab if they offer.
-   Update the form's applicant-type answer accordingly. Chase once after
-   7 days; do not let the letter block submission past 2 Jan — the offer
-   can follow as an attachment/supplement if needed.
+1. ~~**This week — Campaign Lab letter.**~~ **DONE 2026-12-14:** Campaign
+   Lab agreed the same day to provide a letter/note of support. Applicant
+   type stays **Individual** (UK) with their letter attached (draft below
+   for their letterhead). Remaining: receive the signed letter (PDF/scan)
+   and upload it; if it slips past 2 Jan, submit without it and offer it
+   as a supplement — do not miss the deadline for paperwork.
 2. **Token first (5 min, do not race this on deadline day).** Email
    `token-request@nlnet.nl` to validate the submitting address; keep the
    token email — the form needs it.
@@ -284,3 +284,38 @@ the applicant can do.
 7. **If missed:** the next Restack call is 3 Mar 2027 — the draft carries
    over unchanged except dates; do not rush a defective submission to
    beat a soft deadline.
+
+---
+
+## Attachment draft: Campaign Lab support letter (for their letterhead)
+
+> [Campaign Lab letterhead]
+>
+> [Date]
+>
+> To: NLnet Foundation — Restack programme
+>
+> Re: Civicord (sneldao/civicord) — support for a Restack application
+>
+> Campaign Lab supports Civicord's application to do the continuity work
+> on an open, longitudinal public record of UK candidate campaign
+> websites. Civicord builds directly on the candidate-website scrape we
+> published in April 2025, reused with credit under CC-BY as agreed with
+> the maintainer in September 2026. In September 2026 Civicord re-audited
+> all 2,375 candidate websites against that baseline and published the
+> results as open data with stable identifiers — work that complements,
+> and we expect to feed into, the candidate-data ecosystem stewards rely
+> on.
+>
+> We are additionally willing to help distribute Civicord's
+> claim-your-record path to candidates and their agents in our network,
+> so subjects of the record can verify and correct their own entries
+> through a transparent, human-reviewed process.
+>
+> [Name, role — Campaign Lab]
+
+[^1]: Operator note (not part of the letter): send Campaign Lab this text
+    ready to paste onto their letterhead; attach the signed result (PDF)
+    to the NLnet form. A short email from a campaignlab.org.uk address
+    containing this text is an acceptable fallback if a signed PDF would
+    slip past 2 Jan.

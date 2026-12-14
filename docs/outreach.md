@@ -47,8 +47,10 @@ Club draft matters twice over: the May 2027 local-election spike
       (and one specific line if you have one); attach/link the homepage
       exhibit (one click from the demo record). The blockquotes below are
       the final send copy — no further drafting needed.
-- [ ] Send Campaign Lab follow-up first (warm relationship; NLnet letter
+- [x] Send Campaign Lab follow-up first (warm relationship; NLnet letter
       decision gates the application form's applicant-type answer).
+      **Sent 2026-12-14 by text; replied same day** — see Log. Remaining:
+      Democracy Club, UKWA, EDGI, mySociety.
 - [ ] Then Democracy Club, UKWA, EDGI, mySociety — roughly one per day,
       not a same-day blast.
 - [ ] Log every send + reply in the Log table below the same day.
@@ -190,3 +192,4 @@ Club draft matters twice over: the May 2027 local-election spike
 | 2026-09-12 | Campaign Lab | Message | Agreed: public reuse/redistribute extracted page text with credit (CC-BY) |
 | 2026-09-21 | Campaign Lab | Conversation | **Position clarified:** no re-scrape from their side — this project was commissioned to take that on. Re-scrape ownership *and* cadence are ours to decide (last scrape April 2025). Roster stewardship is up for grabs. Candidate updates are ours + the candidates'. Workflow: open-minded, they want our best attempt at a tool they can leverage. Snapshot comparability protocol is ours to define since we run the crawls. Confirmed potential institutional home and/or distribution channel. |
 | 2026-12-14 | Campaign Lab, Democracy Club, UKWA, EDGI, mySociety | — | Drafts refreshed (current dataset facts, NLnet tie-in, Campaign Lab follow-up added) and send-ready per the checklist above. **Not yet sent** — operator sends, then logs each send/reply here same-day. |
+| 2026-12-14 | Campaign Lab | Text message (operator) | **Sent** (follow-up draft above). **Replied same day, both asks yes:** (1) willing to provide a letter/note of support for the NLnet application; (2) happy to distribute "claim your record" to candidates/agents **if made easy + intuitive**. In response the same day: prominent claim button on candidate records, 2-minute claim-form microcopy, new `/claim` landing page, and the distributor pack in [claim-distribution.md](claim-distribution.md). Support-letter draft for their letterhead: [nlnet-application.md](nlnet-application.md) Attachment draft. Applicant type stays **Individual** with their letter attached. |

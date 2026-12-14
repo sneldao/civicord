@@ -199,6 +199,7 @@ const personShareText =
       <a class="btn-ghost" href="#evidence">View evidence</a>
       {claimDiff && (claimDiff.deleted?.length > 0 || claimDiff.added?.length > 0) && <a class="btn-ghost" href="#claims">Before and after</a>}
       <a class="btn-ghost" href="#correction">Propose a correction</a>
+      <a class="btn-ghost" href="#claim">Is this your record? Claim it</a>
       <button
         type="button"
         class="btn-ghost follow-btn"
@@ -213,7 +214,6 @@ const personShareText =
       <details class="action-overflow">
         <summary class="btn-ghost">More actions</summary>
         <div class="action-overflow-menu" aria-label="Secondary record actions">
-          <a href="#claim">Is this your record? Claim it</a>
           <a href={`/candidates/${person.id}/reply`}>Reply if this is wrong</a>
           <a href="/journalists">More change stories ↗</a>
           <a href="/steward#following">See what you follow</a>

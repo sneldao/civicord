@@ -1,0 +1,114 @@
+---
+// Candidate landing page for claiming a Civicord record — the single link
+// partners (Campaign Lab) forward to candidates and their agents. Plain
+// English on purpose: what the record is, the three steps, what happens
+// next, and what it is not. All claims still happen on the candidate
+// record itself (#claim), where the verification form lives.
+import { ClientRouter } from "astro:transitions";
+import CommandPalette from "../components/CommandPalette.astro";
+import MobileEssentials from "../components/MobileEssentials.astro";
+import ScrollReveal from "../components/ScrollReveal.astro";
+import "../styles/global.css";
+---
+
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Claim your Civicord record: if Civicord holds a public record of your campaign website, claim it in about two minutes — no account, password or wallet needed."
+    />
+    <meta property="og:title" content="Claim your record — Civicord" />
+    <meta
+      property="og:description"
+      content="Civicord keeps a public, dated record of UK candidate campaign websites. If one is yours, claim it: a reviewer verifies you, and nothing changes until they do."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Claim your record — Civicord</title>
+    <ClientRouter />
+  </head>
+  <body class="reveal-root">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <p class="crumb"><a href="/">Civicord</a> · <a href="/uk">United Kingdom</a> / <b>Claim your record</b></p>
+
+    <header class="masthead">
+      <h1 class="wordmark">Claim your record<span class="dot">.</span></h1>
+      <p class="lede">
+        Civicord keeps a public, dated record of what UK candidate campaign
+        websites published — which sites still respond, where they redirect,
+        and whether wording changed. If a record is yours, you can claim it.
+      </p>
+      <p class="muted" style="font-size:0.85rem;max-width:70ch">
+        Claiming takes about two minutes. There is no account, no password and
+        no wallet — you say who you are and how a reviewer can verify you, a
+        person checks it, and the decision is published. Nothing on your
+        record changes until the claim is verified.
+      </p>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="content-chrono" aria-labelledby="find-title" data-reveal>
+        <h2 id="find-title">1. Find your record</h2>
+        <p>Search the ledger for your name or your constituency:</p>
+        <form class="hero-search" action="/browse" method="get" role="search">
+          <label class="visually-hidden" for="claim-q">Your name or constituency</label>
+          <input
+            id="claim-q"
+            name="q"
+            type="search"
+            placeholder="Your name — e.g. your surname"
+            autocomplete="off"
+          />
+          <button type="submit">Find my record →</button>
+        </form>
+        <p class="muted">Tip: search works best on a surname. Open your candidate record and look for the <b>“Is this your record? Claim it”</b> button near the top.</p>
+      </section>
+
+      <section class="content-chrono" aria-labelledby="steps-title" data-reveal>
+        <h2 id="steps-title">2. Claim it — three steps</h2>
+        <ol>
+          <li><b>Open your record</b> and tap <b>“Is this your record? Claim it”</b>.</li>
+          <li><b>Say who you are</b> — the candidate, or staff/agent working for them — and an email a reviewer can reach you at. Your email is <b>never published</b>.</li>
+          <li><b>Say how a reviewer can verify it</b>, in one short sentence. Any of these works: an email address at your campaign domain, a page you control that names you, or your Democracy Club profile. For example: <i>“Email me at alex@alexsmithforparliament.org.uk — that domain is on my live campaign site.”</i></li>
+        </ol>
+        <p class="muted">About two minutes, start to finish. You can do it from a phone.</p>
+      </section>
+
+      <section class="content-chrono" aria-labelledby="next-title" data-reveal>
+        <h2 id="next-title">3. What happens next</h2>
+        <ul class="facts">
+          <li><b>A person reviews your claim</b> and replies to the email you gave. A claim grants no edit access by itself.</li>
+          <li><b>Nothing changes silently.</b> Until a claim is verified, your record stays exactly as published. Accepted corrections are applied by a maintainer in the next publish cycle, and every decision is logged publicly on the <a href="/review#review-decisions">decisions log</a>.</li>
+          <li><b>Verified claimants can correct their record</b> — a moved website, a new address, a wrong attribution — through the <a href="/review">review process</a>, without handing control of the public record to anyone.</li>
+        </ul>
+      </section>
+
+      <section class="content-chrono" aria-labelledby="not-title" data-reveal>
+        <h2 id="not-title">What this is not</h2>
+        <ul class="facts">
+          <li><b>No account, password, wallet or crypto is needed</b> to read a record or to claim one.</li>
+          <li><b>It is not a judgement.</b> The record shows what an automated check could see on the audit date — a missing sentence is not proof of removal, and an unchanged page is not proof of anything beyond answering.</li>
+          <li><b>Not you — or something's wrong?</b> Anyone can <a href="/browse">propose a correction</a> from a candidate record, or use the record's “Reply if this is wrong” page. A person reviews every one.</li>
+        </ul>
+        <p class="tagline">
+          <a href="/browse">Browse the ledger ↗</a> · <a href="/methodology">How the record is made ↗</a> · <a href="/review">How claims and corrections are reviewed ↗</a>
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        <a href="/">Home</a> · <a href="/uk">UK overview</a> · <a href="/browse">Ledger</a> · <a href="/steward">Roster digest</a> · <a href="/methodology">Methodology</a> · Audit 2026-09-07
+        · <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
+      </p>
+    </footer>
+
+    <CommandPalette />
+    <MobileEssentials />
+    <ScrollReveal />
+  </body>
+</html>

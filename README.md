@@ -16,6 +16,22 @@ web-monitoring and the Library of Congress's Elections Web Archive — see
 
 ## Status
 
+**2026-12-14 UTC · Campaign Lab agreed both asks: NLnet support letter +
+claim distribution — claim path made one-link simple in response.** The
+follow-up (sent by text) got a same-day yes to a support letter for the
+NLnet application (applicant stays Individual; ready-to-sign letter draft
+in [docs/nlnet-application.md](docs/nlnet-application.md)) and a yes to
+distributing "claim your record" to candidates/agents *if made easy +
+intuitive* — so: claim button promoted to primary actions on every
+candidate record, the form now opens with the 3 steps + "about two
+minutes, no account" and a worked verification example, a new plain-English
+**`/claim`** landing page (find your record → 3 steps → what happens next →
+what it is not) gives partners one link to forward, and
+[docs/claim-distribution.md](docs/claim-distribution.md) carries the
+paste-ready text/email messages plus the promises distributors must not
+make. Browser-verified; link check + 21/21 smoke green. Remaining outreach
+sends: Democracy Club, UKWA, EDGI, mySociety.
+
 **2026-12-14 UTC · NLnet Restack application drafted paste-ready; outreach
 pack refreshed send-ready.** Against the live form (deadline 3 Jan 2027):
 €23,400 over four work packages (vantage hardening, claim-flow

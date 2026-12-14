@@ -6,12 +6,14 @@ Delivery phases, current priorities, and risks. Last updated 2026-11-30 UTC.
 > historical. The live opportunity stack, ranked (full reasoning in
 > [hackathons.md](hackathons.md) and [personas.md](personas.md)):
 >
-> 1. **Send the outreach drafts** — five finished emails (Campaign Lab
->    follow-up added), refreshed send-ready 2026-12-14 with current dataset
->    facts + NLnet tie-in and a send-sequence checklist in
->    [outreach.md](outreach.md). Sending is now the operator step; the
->    institutional-home question is the project's durability story, and its
->    answers feed the NLnet sustainability paragraph.
+> 1. **Send the outreach drafts** — Campaign Lab follow-up **sent + replied
+>    2026-12-14** (NLnet support letter agreed; will distribute
+>    claim-your-record if easy — `/claim` page + pack built in response,
+>    [claim-distribution.md](claim-distribution.md)). Remaining sends:
+>    Democracy Club, UKWA, EDGI, mySociety per the checklist in
+>    [outreach.md](outreach.md). The institutional-home question is the
+>    project's durability story, and its answers feed the NLnet
+>    sustainability paragraph.
 > 2. **Take-the-pen finish** — ✅ **landed 2026-11-30** (see
 >    [claim-flow.md](claim-flow.md)): acceptance surface on the candidate
 >    record (queue rows + decisions, fetched live, plain-text only),
@@ -27,8 +29,10 @@ Delivery phases, current priorities, and risks. Last updated 2026-11-30 UTC.
 >    pass as "maturing the commons". **Paste-ready application drafted
 >    2026-12-14** ([nlnet-application.md](nlnet-application.md), €23,400,
 >    all form limits verified; UK applicant satisfies the European-dimension
->    criterion outright). Remaining: applicant-type decision via the
->    Campaign Lab letter, own-words rewrite, AI-log disclosure, submit.
+>    criterion outright). Campaign Lab letter agreed 2026-12-14 (applicant
+>    stays Individual; get the signed letter onto their letterhead, draft
+>    in the application file). Remaining: own-words rewrite, AI-log
+>    disclosure, token, submit by 2 Jan buffer (runbook in the application).
 > 5. **May 2027 local elections** — first live election pass; roster spike
 >    ~Mar (see [cadence.md](cadence.md)).
 > 6. **Publish the HackerNoon draft** ([hackernoon-decentralize-ai.md](hackernoon-decentralize-ai.md))

@@ -9,11 +9,15 @@ const { personId, personName } = Astro.props;
 <section class="correction-request record-evidence" id="claim" aria-labelledby="claim-title" tabindex="-1" data-person-id={personId}>
   <h2 id="claim-title">Is this your record?</h2>
   <p class="muted">
-    If you are {personName} or work on their campaign, you can claim this record.
-    Say how a reviewer could verify it — a campaign-domain email, a link on the
-    live site, or your Democracy Club profile. A claim is queued for a person to
-    check; it grants no edit access and changes nothing until verified.
+    If you are {personName} or work on their campaign, you can claim this record
+    in about two minutes. No account, password or wallet is needed, and your
+    email is never published.
   </p>
+  <ol class="muted">
+    <li>Say who you are and how a reviewer can reach you.</li>
+    <li>Say how a reviewer could verify it — a campaign-domain email, a link on the live site, or your Democracy Club profile.</li>
+    <li>A person checks it and replies by email. Nothing on the record changes until the claim is verified, and every decision is published.</li>
+  </ol>
   <div id="claim-review-status" class="claim-review-status" hidden aria-live="polite">
     <h3>Review status</h3>
     <ul id="claim-review-status-list"></ul>
@@ -42,9 +46,10 @@ const { personId, personName } = Astro.props;
       <option value="other">Someone else</option>
     </select>
     <label for="claim-proof">How can a reviewer verify this is you? <span class="hint">e.g. “email me at …@lennyrolles.org.uk” or a page you control that names you</span></label>
-    <textarea id="claim-proof" name="proofNote" required minlength="20" maxlength="2000" rows="3"></textarea>
+    <textarea id="claim-proof" name="proofNote" required minlength="20" maxlength="2000" rows="3" placeholder="e.g. Email me at alex@alexsmithforparliament.org.uk — that domain is on my live campaign site. Or: my campaign site links to this Democracy Club profile."></textarea>
     <p class="correction-actions">
       <button type="submit" class="btn-primary">Submit claim</button>
+      <span class="hint">A claim grants no edit access. Nothing changes until a reviewer verifies you.</span>
     </p>
     <p id="claim-status" class="muted" role="status" aria-live="polite"></p>
   </form>
