@@ -157,7 +157,12 @@ any politically engaged user anywhere. Spec + verification record:
 
 ### Submission record (2026-12-01 — under review, v0.3.2 pinned)
 
-**Under review, v0.3.2 pinned (`pending_review`), app_id 1104.** The
+**Under review, v0.3.2 pinned (`pending_review`), app_id 1104.**
+**Superseded 2026-12-14: the v0.3.x submission was rejected on product
+form under Publishing Standards v1.0 (not on bugs), and v0.4.0 — a
+Tier-0 browse/pin/export workspace with AI demoted to opt-in — is built
+and committed but not yet pushed/cut. Living status: [anna/README.md](../anna/README.md)
+Submission status.** The
 candidate was re-pinned four times, each step verified live on the
 production host before the next: v0.2.1 (live-check grounding gate) →
 v0.3.0 (watchlist) → v0.3.1 (fixed a corrupted merge in bundle/app.js

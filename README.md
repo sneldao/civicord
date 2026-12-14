@@ -279,7 +279,7 @@ Deployed via Cloudflare Pages (https://civicord.pages.dev); see
 | [docs/significance-labelling.md](docs/significance-labelling.md) | The "politically relevant vs arbitrary" calibration: ten-record instrument + why our signals are a precision problem |
 | [docs/outreach.md](docs/outreach.md) | Partner strategy and draft outreach emails |
 | [docs/hackathons.md](docs/hackathons.md) | Entries and grants we're eligible for, with quoted rule text and current priority |
-| [docs/nlnet-ois.md](docs/nlnet-ois.md) | NLnet Open Internet Stack grant draft — eligibility constraints, work package and budget shape |
+| [docs/nlnet-ois.md](docs/nlnet-ois.md) · [docs/nlnet-application.md](docs/nlnet-application.md) | NLnet Restack — eligibility analysis + paste-ready application (€23,400, deadline 3 Jan 2027) with operator submission runbook |
 | [docs/zapier-build-week.md](docs/zapier-build-week.md) | Zero-cost Zapier Build Week prototype rail for the journalist digest; limits and handoff criteria |
 | [docs/tapeout-accelerate.md](docs/tapeout-accelerate.md) | X Layer TapeOut/DeWEB mirror strategy and live publication evidence — constraints, cohort, transactions, verification model and stop rule |
 | [docs/tapeout-submission.md](docs/tapeout-submission.md) | Paste-ready TapeOut submission evidence pack — links, chain identifiers, transactions, verification commands and remaining gates |

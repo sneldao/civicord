@@ -11,7 +11,7 @@ for them, and current status. Roadmap work is re-derived from this page.
 
 ## 1. Roster stewards (election-transparency staff)
 
-**Cadence:** weekly. **Status: building — `/steward`.**
+**Cadence:** weekly. **Status: shipped — `/steward`** (action-needed groups worst-first, CSV export; JSON-hydrated since 2026-12-14, 194KB HTML).
 
 They look after a roster of hundreds of candidate websites (Candidate
 Central, party digital teams-in-trust, fact-checking desks). Their job is

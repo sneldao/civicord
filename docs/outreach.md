@@ -43,8 +43,10 @@ Club draft matters twice over: the May 2027 local-election spike
 
 **Send sequence (operator checklist):**
 
-- [ ] Personalise `[name]` and the one specific line in each draft;
-      attach/link the homepage exhibit (one click from the demo record).
+- [ ] Copy each blockquote draft verbatim; personalise `[name]` only
+      (and one specific line if you have one); attach/link the homepage
+      exhibit (one click from the demo record). The blockquotes below are
+      the final send copy — no further drafting needed.
 - [ ] Send Campaign Lab follow-up first (warm relationship; NLnet letter
       decision gates the application form's applicant-type answer).
 - [ ] Then Democracy Club, UKWA, EDGI, mySociety — roughly one per day,

@@ -247,3 +247,40 @@ Cursor) have been used across pipeline, frontend and documentation, and
 this is disclosed in the repository README. The funded work packages do
 not depend on generative AI: audits, diffs and exports are deterministic
 code whose outputs do not involve model text.
+
+---
+
+## Submission runbook (operator — the only remaining steps)
+
+Target: **submit by 2 Jan 2027** (one-day buffer before the 3 Jan 12:00 CET
+deadline). Everything above is paste-ready; these steps are the parts only
+the applicant can do.
+
+1. **This week — Campaign Lab letter.** Send the follow-up draft in
+   [outreach.md](outreach.md) (personalise `[name]` only; the blockquote is
+   final copy). Decide from their reply: applicant = Individual (default)
+   with a support letter attached, or through Campaign Lab if they offer.
+   Update the form's applicant-type answer accordingly. Chase once after
+   7 days; do not let the letter block submission past 2 Jan — the offer
+   can follow as an attachment/supplement if needed.
+2. **Token first (5 min, do not race this on deadline day).** Email
+   `token-request@nlnet.nl` to validate the submitting address; keep the
+   token email — the form needs it.
+3. **Own-words pass (30–45 min).** Read each field aloud; rewrite any
+   sentence that doesn't sound like you. Confirm the three factual
+   placeholders: day rate (€300 is the draft's assumption), other funding
+   (none to date unless prizes apply), and applicant name/country (UK).
+4. **AI log (10 min).** In the disclosure field, replace the summary draft
+   with the actual prompts/interactions from your drafting session, or
+   upload the session log. Honest and complete beats polished.
+5. **Paste + verify (15 min).** Fund = Restack; title/URLs as above;
+   every field under its limit (counts in this file); re-read the
+   rendered submission summary before sending. Optional attachment:
+   a Campaign Lab support letter if received.
+6. **Submit, then log.** Record the submission date + any reference in
+   [nlnet-ois.md](nlnet-ois.md) Submission checklist, and tell the
+   outreach contacts only if relevant (Democracy Club draft already
+   mentions the application generically).
+7. **If missed:** the next Restack call is 3 Mar 2027 — the draft carries
+   over unchanged except dates; do not rush a defective submission to
+   beat a soft deadline.

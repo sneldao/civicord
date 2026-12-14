@@ -27,9 +27,10 @@ this for consumer products is irrelevant at civicord's batch rhythm.**
 
 ## Why it's worth doing here
 
-1. **It strengthens the unsent outreach drafts.** All four partner drafts in
-   outreach.md are still unsent as of 2026-11-16 — sending them is already the
-   highest-leverage non-engineering action. A draft that attaches *"here is the
+1. **It strengthens the unsent outreach drafts.** All partner drafts in
+   outreach.md remain unsent (refreshed send-ready 2026-12-14; sending is
+   the operator step) — it is already the highest-leverage non-engineering
+   action. A draft that attaches *"here is the
    tracking sheet the digest already produces"* is a stronger pitch than one
    describing the dataset in the abstract, per the exhibit-pitch logic.
 2. **It rehearses the May 2027 live exercise.** The local-election pass

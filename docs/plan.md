@@ -76,6 +76,15 @@ Delivery phases, current priorities, and risks. Last updated 2026-11-30 UTC.
 >      waits on quota. 45 tests + 16 smoke green, `validate --strict`
 >      passes. Next: the review outcome — feedback by email.
 >      Spec: [anna-watchlist.md](anna-watchlist.md).
+>    - **OUTCOME (2026-12-14): rejected on product form** under Publishing
+>      Standards v1.0 (effective Dec 9) — not on bugs: the Ask-box surface
+>      read as an AI wrapper and the one standalone tool (watchlist) was
+>      Energy-gated. **v0.4.0 Tier-0 inversion built + committed**
+>      (browse-first workspace, offline pins, exports, AI demoted to
+>      labelled opt-ins; 95 tests + validate green) but **not pushed/cut** —
+>      resubmission is an operator choice, not a blocker for anything else.
+>      Living status: [anna/README.md](../anna/README.md); release record:
+>      [anna-releases.md](anna-releases.md).
 > 8. **France 2027** — the second-jurisdiction proof; spike notes in
 >    [france-2027.md](france-2027.md).
 > 9. **Frontend polish backlog** (2026-11-30 product design review,

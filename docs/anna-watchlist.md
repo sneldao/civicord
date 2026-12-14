@@ -3,7 +3,10 @@
 **Pin any public page. Keep what it said. See what changed. Cite it with
 its limits.**
 
-Status: **v0.3.3 cut for review round 2 (2026-12-11)** — pins core,
+Status: **v0.3.3 cut for review round 2 (2026-12-11); v0.4.0 (2026-12-14)
+adds Tier-0 local pinning (pasted text / bundled record, no fetch) after
+the Standards-v1.0 rejection — built and committed, not yet pushed to
+Anna** — pins core,
 watchlist view, the {"url": "…"} payload vocabulary, the production
 `web.fetch` wire contract (`{urls}` → `{pages:[…]}`), per-error recovery,
 bundled-record fallback for Civicord's own URLs, the explicit no-match
