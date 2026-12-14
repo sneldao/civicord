@@ -77,6 +77,11 @@ Delivery phases, current priorities, and risks. Last updated 2026-11-30 UTC.
 >    → build-time pagination), search signposting copy, "Follow" → Track
 >    naming, anatomy bars drawing on scroll. Bounded, measured, nothing
 >    product-critical blocked on it; slot below the funding/deadline items.
+>    **2026-12-14 close-out:** steward weight landed (JSON hydration +
+>    export-from-JSON; steward HTML 2.95MB → 194KB) and anatomy bars verified
+>    already-working in Chromium; the only items left are the deferred
+>    Follow→Track rename (churn, not worth it) and the map SVG diet
+>    (shared-component surgery, §7).
 >
 > **TapeOut note (2026-11-25):** X Layer TapeOut Accelerate is a conditional,
 > time-boxed backup — not item 9 in the priority stack. It may proceed only if

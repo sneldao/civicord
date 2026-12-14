@@ -9,7 +9,7 @@ import WebMCP from "../components/WebMCP.astro";
 import FollowingPanel from "../components/FollowingPanel.astro";
 import ClientRecordScript from "../components/ClientRecordScript.astro";
 import { stewardGroups, CHECKED_AT, STATUS_LABELS, REDIRECT_HOST } from "../lib/steward";
-import { changeLabel } from "../lib/change-labels";
+import { changeLabel, CHANGE_LABELS } from "../lib/change-labels";
 import { RECORD_ORIGIN } from "../lib/record-copy";
 import { formatIsoDate } from "../lib/change-feed";
 import { slugify } from "../lib/slug";
@@ -20,6 +20,10 @@ const claimWhen = formatIsoDate(claims.checkedAt);
 const parkedLedger = groups.find((g) => g.key === "parked")?.rows.length ?? 0;
 const parkedElsewhere = Math.max(0, claims.parkedByHost - parkedLedger);
 const checkedLabel = "7 September 2026";
+// First paint + no-JS carry only this many rows per group; the full tables
+// hydrate from /steward.json (same pattern as /browse + /ledger.json).
+// Exports read the JSON too — never a truncated DOM.
+const SSR_ROWS_PER_GROUP = 25;
 const worst = groups.filter((g) => g.rows.length > 0);
 // Union across groups: a candidate with sites in several groups counts once.
 const needsAttention = new Set(worst.flatMap((g) => g.rows.map((r) => r.candidateId))).size;
@@ -114,8 +118,10 @@ const needsAttention = new Set(worst.flatMap((g) => g.rows.map((r) => r.candidat
             </ul>
           )}
 
-          {g.rows.length > 60 && (
-            <p class="dg-scrollhint muted">Showing all {g.rows.length.toLocaleString("en-GB")} rows in a scrollable table — or {`“${g.browseLabel ?? "open in the ledger"}”`} below.</p>
+          {g.rows.length > SSR_ROWS_PER_GROUP && (
+            <p class="dg-scrollhint muted" data-steward-hint={g.key}>
+              Showing the first {SSR_ROWS_PER_GROUP} of {g.rows.length.toLocaleString("en-GB")} rows — JavaScript loads the full table here; Export CSV and Copy always carry every row.
+            </p>
           )}
           <div class={`table-wrap${g.rows.length > 60 ? " dg-scroll" : ""}`}>
             <table>
@@ -123,8 +129,8 @@ const needsAttention = new Set(worst.flatMap((g) => g.rows.map((r) => r.candidat
               <thead>
                 <tr><th>Candidate</th><th>Party</th><th>Seat</th><th>Website</th><th>At audit</th></tr>
               </thead>
-              <tbody>
-                {g.rows.map((r) => (
+              <tbody data-steward-body={g.key}>
+                {g.rows.slice(0, SSR_ROWS_PER_GROUP).map((r) => (
                   <tr
                     data-candidate={r.candidateName}
                     data-id={r.candidateId}
@@ -210,7 +216,7 @@ const needsAttention = new Set(worst.flatMap((g) => g.rows.map((r) => r.candidat
     <ScrollReveal />
     <WebMCP />
 
-    <script define:vars={{ checkedAt: CHECKED_AT, recordOrigin: RECORD_ORIGIN }}>
+    <script define:vars={{ checkedAt: CHECKED_AT, recordOrigin: RECORD_ORIGIN, statusLabels: STATUS_LABELS, changeLabels: CHANGE_LABELS }}>
       document.addEventListener("astro:page-load", () => {
         // Client-side age: a build-time "N days ago" freezes at deploy and
         // understates reality whenever redeploys lag — compute it at view time.
@@ -239,34 +245,113 @@ const needsAttention = new Set(worst.flatMap((g) => g.rows.map((r) => r.candidat
           "What the audit implies",
           "Note",
         ];
-        // One reader for both exits: the CSV download and a pasteable tab-separated
-        // copy, so a volunteer can put the list straight into a message.
-        const rowsOf = (group) => {
-          const table = document.querySelector(`#dg-${group} table`);
-          if (!table) return null;
+        const escapeHtml = (s) =>
+          String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        const stripUrl = (u) => String(u ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "");
+        const redirectHost = (u) => {
+          try {
+            return new URL(u).hostname.replace(/^www\./, "");
+          } catch {
+            return String(u ?? "");
+          }
+        };
+        const statusLabel = (s) => statusLabels[s] ?? s;
+        const signalLabel = (s) =>
+          s === "claims_disappeared" ? "Sentences not found on the homepage fetch" : (changeLabels[s] ?? s);
+        // Row tuples are positional — field order in src/lib/steward-rows.ts,
+        // the same contract /steward.json serializes. Generated rows carry
+        // the same markup + dataset attributes as the server template, plus
+        // the follow button ClientRecordScript binds by delegation.
+        const rowHtml = (r) => {
+          const [id, name, party, seat, url, st, finalUrl, signal, sig, note, fp, fsummary] = r;
+          const dest = finalUrl ? `<div class="dg-dest">↳ ${escapeHtml(redirectHost(finalUrl))}</div>` : "";
+          const noteHtml = note ? `<div class="dg-note">${escapeHtml(note)}</div>` : "";
+          const sigHtml = sig ? `<span class="sig-chip sig-${escapeHtml(sig)}">${escapeHtml(sig)}</span>` : "";
+          return `<tr data-candidate="${escapeHtml(name)}" data-id="${escapeHtml(id)}" data-party="${escapeHtml(party)}" data-seat="${escapeHtml(seat)}" data-url="${escapeHtml(url)}" data-status="${escapeHtml(statusLabel(st))}" data-final="${escapeHtml(finalUrl)}" data-signal="${escapeHtml(signalLabel(signal))}" data-note="${escapeHtml(note)}"><td class="who"><a class="who-name" href="/candidates/${escapeHtml(id)}">${escapeHtml(name)}</a><button type="button" class="btn-ghost btn-sm follow-btn" data-follow-kind="candidate" data-follow-id="${escapeHtml(id)}" data-follow-name="${escapeHtml(name)}" data-follow-href="/candidates/${escapeHtml(id)}" data-follow-fingerprint="${escapeHtml(fp)}" data-follow-summary="${escapeHtml(fsummary)}" aria-pressed="false">Follow</button></td><td class="muted" data-label="Party">${escapeHtml(party)}</td><td class="muted" data-label="Seat">${escapeHtml(seat)}</td><td class="url" data-label="Website"><a class="url" href="${escapeHtml(url)}" rel="noopener noreferrer">${escapeHtml(stripUrl(url))}</a>${dest}${noteHtml}</td><td data-label="At audit"><span class="badge ${escapeHtml(st)}">${escapeHtml(statusLabel(st))}</span>${sigHtml}</td></tr>`;
+        };
+        // One cached fetch feeds both hydration and the exports below:
+        // export-from-JSON, never from a (possibly first-25-rows) DOM.
+        let stewardCache = null;
+        let stewardInflight = null;
+        const loadSteward = () => {
+          if (stewardCache) return Promise.resolve(stewardCache);
+          if (!stewardInflight) {
+            stewardInflight = fetch("/steward.json", { headers: { accept: "application/json" } })
+              .then((res) => (res.ok ? res.json() : null))
+              .then((data) => {
+                stewardCache = data;
+                return data;
+              })
+              .catch(() => null)
+              .finally(() => {
+                stewardInflight = null;
+              });
+          }
+          return stewardInflight;
+        };
+        const rowsOfGroup = (data, group) => (data?.groups ?? []).find((g) => g.key === group)?.rows ?? null;
+        // Hydrated rows are fresh buttons: re-sync pressed states from the
+        // same local store ClientRecordScript owns (it binds clicks by
+        // delegation, so hydrated buttons work either way).
+        const syncFollows = () => {
+          let saved = [];
+          try {
+            saved = JSON.parse(localStorage.getItem("civicord-follows-v1") || "[]");
+          } catch {
+            saved = [];
+          }
+          const on = new Set(saved.map((r) => `${r.kind}:${r.id}`));
+          document.querySelectorAll(".follow-btn").forEach((btn) => {
+            const hit = on.has(`${btn.dataset.followKind || ""}:${btn.dataset.followId || ""}`);
+            btn.setAttribute("aria-pressed", hit ? "true" : "false");
+            btn.textContent = hit ? "Following" : "Follow";
+          });
+        };
+        const hydrate = async () => {
+          const data = await loadSteward();
+          if (!data) return; // degraded: SSR first rows + ledger links remain
+          for (const g of data.groups ?? []) {
+            const body = document.querySelector(`[data-steward-body="${g.key}"]`);
+            if (body) body.innerHTML = g.rows.map(rowHtml).join("");
+            const hint = document.querySelector(`[data-steward-hint="${g.key}"]`);
+            if (hint) {
+              hint.textContent = `Showing all ${g.rows.length.toLocaleString("en-GB")} rows in a scrollable table.`;
+            }
+          }
+          syncFollows();
+        };
+        void hydrate();
+        // One reader for both exits, from JSON: the CSV download and a
+        // pasteable tab-separated copy, so a volunteer can put the list
+        // straight into a message. A failed load refuses rather than
+        // exporting the truncated first-rows DOM.
+        const rowsOf = async (group) => {
+          const data = await loadSteward();
+          const rows = rowsOfGroup(data, group);
+          if (!rows) return null;
           return [
             HEADERS,
-            ...[...table.querySelectorAll("tbody tr")].map((tr) => {
-              const d = tr.dataset;
-              return [
-                d.candidate,
-                `${recordOrigin}/candidates/${encodeURIComponent(d.id)}`,
-                d.party,
-                d.seat,
-                d.url,
-                d.status,
-                d.final,
-                d.signal,
-                d.note,
-              ];
-            }),
+            ...rows.map((r) => [
+              r[1],
+              `${recordOrigin}/candidates/${encodeURIComponent(r[0])}`,
+              r[2],
+              r[3],
+              r[4],
+              statusLabel(r[5]),
+              r[6],
+              signalLabel(r[7]),
+              r[9],
+            ]),
           ];
         };
         document.querySelectorAll(".export-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", async () => {
             const group = btn.getAttribute("data-group");
-            const rows = rowsOf(group);
-            if (!rows) return;
+            const rows = await rowsOf(group);
+            if (!rows) {
+              say("Could not load the full list for export — check your connection and try again.");
+              return;
+            }
             const lines = rows.map((r) => r.map(cell).join(","));
             const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
             const a = document.createElement("a");
@@ -279,8 +364,11 @@ const needsAttention = new Set(worst.flatMap((g) => g.rows.map((r) => r.candidat
         });
         document.querySelectorAll(".copy-list-btn").forEach((btn) => {
           btn.addEventListener("click", async () => {
-            const rows = rowsOf(btn.getAttribute("data-group"));
-            if (!rows) return;
+            const rows = await rowsOf(btn.getAttribute("data-group"));
+            if (!rows) {
+              say("Could not load the full list to copy — check your connection and try again.");
+              return;
+            }
             const text = rows
               .map((r) => r.map((v) => String(v ?? "").replace(/[\t\r\n]+/g, " ")).join("\t"))
               .join("\n");

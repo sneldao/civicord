@@ -16,6 +16,19 @@ web-monitoring and the Library of Congress's Elections Web Archive — see
 
 ## Status
 
+**2026-12-14 UTC · Roster digest (/steward) now hydrates from JSON — 2.95MB
+→ 194KB HTML.** The digest is the steward persona's weekly worklist, but it
+server-rendered every flagged row (~2,200 rows with per-row `data-*`) into
+one 2.95MB page, and its CSV/copy exports read the DOM — so truncation was
+never an option. Now the page SSRs the first 25 rows per group and hydrates
+the full positional tuples from a new prerendered `/steward.json`
+(`src/lib/steward-rows.ts` owns the wire order, unit-tested); exports read
+the cached JSON and refuse with a connection message rather than ever
+exporting a truncated list. Browser-verified (died 441 / disappeared 752
+rows hydrated, follow states re-synced); link check + 21/21 smoke green.
+Same change also verified the audit-anatomy bars already draw on scroll
+(stale backlog item). Remaining §7 item: map SVG diet.
+
 **2026-12-14 UTC · Anna rejected v0.3.x on product form; v0.4.0 workspace
 redesign built.** Under Publishing Standards v1.0 (effective Dec 9) Anna
 rejected Civicord for lacking standalone utility — an Ask-box surface over a
