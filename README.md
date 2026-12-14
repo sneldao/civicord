@@ -16,6 +16,15 @@ web-monitoring and the Library of Congress's Elections Web Archive — see
 
 ## Status
 
+**2026-12-14 UTC · NLnet Restack application submitted — code `2027-01-1c5`.**
+€23,400 over four work packages (vantage hardening, claim-flow
+productionising, May-2027 locals exercise, France proof), filled from
+[docs/nlnet-application.md](docs/nlnet-application.md) in ego-browser and
+submitted by the applicant well ahead of the 3 Jan deadline. Campaign Lab's
+support letter (agreed same day) to follow as a supplement if received — it
+was never an eligibility requirement. Next: NLnet reviewer questions; the
+May-2027 roster spike proceeds regardless.
+
 **2026-12-14 UTC · Campaign Lab agreed both asks: NLnet support letter +
 claim distribution — claim path made one-link simple in response.** The
 follow-up (sent by text) got a same-day yes to a support letter for the

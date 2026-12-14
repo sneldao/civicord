@@ -1,7 +1,9 @@
 # NLnet Restack application — paste-ready draft (2026-12-14)
 
-Status: complete draft against the live form at <https://nlnet.nl/propose/>
-(Restack, deadline **3 Jan 2027, 12:00 CET**). Companion analysis:
+Status: **SUBMITTED 2026-12-14, code `2027-01-1c5`** — complete draft against
+the live form at <https://nlnet.nl/propose/> (Restack, deadline
+**3 Jan 2027, 12:00 CET**), filled in ego-browser and submitted by the
+applicant. Kept as the submitted-text record. Companion analysis:
 [nlnet-ois.md](nlnet-ois.md). Character counts verified against the form's
 limits at writing; re-check after any edit before pasting.
 
@@ -281,6 +283,9 @@ the applicant can do.
    [nlnet-ois.md](nlnet-ois.md) Submission checklist, and tell the
    outreach contacts only if relevant (Democracy Club draft already
    mentions the application generically).
+   **DONE 2026-12-14 — submitted, code `2027-01-1c5`** (applicant pressed
+   submit in ego-browser after filling from this file; Campaign Lab signed
+   letter still to follow as a supplement if received).
 7. **If missed:** the next Restack call is 3 Mar 2027 — the draft carries
    over unchanged except dates; do not rush a defective submission to
    beat a soft deadline.

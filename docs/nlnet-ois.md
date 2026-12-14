@@ -1,6 +1,7 @@
 # NLnet — Open Internet Stack (Restack) — working draft
 
-Status: draft, written 2026-11-16. Deadline **3 Jan 2027, 12:00 CET**
+Status: **submitted 2026-12-14, code `2027-01-1c5`** (draft written
+2026-11-16). Deadline was **3 Jan 2027, 12:00 CET**
 (calls recur every odd month — missing this one costs a re-application,
 not the opportunity). Submit at <https://nlnet.nl/propose/>.
 **2026-12-14: paste-ready application drafted against the live form —
@@ -115,7 +116,12 @@ commercial rates.)
       actual session log before submitting (flagged in the draft)
 - [x] Budget table: person-days per WP + infrastructure line — 70 days ×
       €300 + €2,400 expenses = €23,400
-- [ ] Applicant decisions: individual vs through Campaign Lab (outreach
-      follow-up gates this); confirm rate + other-funding answers; rewrite
-      in own words; request email token early
-- [ ] Submit before **3 Jan 2027, 12:00 CET**; next call 3 Mar if missed
+- [x] Applicant decisions: **Individual (UK)** — Campaign Lab agreed a
+      support letter 2026-12-14 (letter, not applicant status); rate
+      €300/day and no-other-funding confirmed by applicant at submit
+- [x] **Submitted 2026-12-14 — code `2027-01-1c5`** (ahead of the 3 Jan 2027,
+      12:00 CET deadline). Form filled in ego-browser, applicant pressed
+      submit. Campaign Lab signed letter to follow as a supplement if/when
+      received — not required for eligibility. Next: watch for NLnet
+      stage-1/stage-2 reviewer questions (sustainability, upstream
+      relations and comparators are the documented likely probes).

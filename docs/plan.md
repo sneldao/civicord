@@ -31,8 +31,11 @@ Delivery phases, current priorities, and risks. Last updated 2026-11-30 UTC.
 >    all form limits verified; UK applicant satisfies the European-dimension
 >    criterion outright). Campaign Lab letter agreed 2026-12-14 (applicant
 >    stays Individual; get the signed letter onto their letterhead, draft
->    in the application file). Remaining: own-words rewrite, AI-log
->    disclosure, token, submit by 2 Jan buffer (runbook in the application).
+>    in the application file). **SUBMITTED 2026-12-14 — code `2027-01-1c5`**
+>    (applicant confirmed rate/other-funding, own-words skim, AI-log
+>    disclosure summary pasted; Campaign Lab signed letter to follow as a
+>    supplement if received). Next: NLnet reviewer questions; May-2027
+>    roster spike (~Mar) proceeds regardless.
 > 5. **May 2027 local elections** — first live election pass; roster spike
 >    ~Mar (see [cadence.md](cadence.md)).
 > 6. **Publish the HackerNoon draft** ([hackernoon-decentralize-ai.md](hackernoon-decentralize-ai.md))
