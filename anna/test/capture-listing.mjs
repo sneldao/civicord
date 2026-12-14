@@ -2,10 +2,11 @@
 // These PNGs are layout captures, not model-quality evidence.
 // Usage: node test/capture-listing.mjs
 //
-// Covers the review's fixed flows, not just home/input/result:
-// home, input, result (+mobile), watchlist pinned, watchlist refused,
-// no-match (+mobile). The fake host serves web.fetch in the production
-// {pages} shape (see fake-host-server.mjs /__fetch).
+// Covers the v0.4 workspace flows: browse home, ask input, dossier
+// result (+mobile), watchlist pinned (fetch), watchlist pasted-text pin
+// (Tier 0, no fetch), watchlist refused, no-match (+mobile). The fake
+// host serves web.fetch in the production {pages} shape (see
+// fake-host-server.mjs /__fetch).
 
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
@@ -63,8 +64,10 @@ try {
 
   browserStarted = true;
   await cli("open", BASE);
+  await waitScreen("screen-browse");
+  await shot("home.png", "screen-browse", 900, 1100);
+  await fev('d=>{d.getElementById("btn-show-ask").click();return true}');
   await waitScreen("screen-ask");
-  await shot("home.png", "screen-ask", 900, 800);
   await fev('d=>{d.getElementById("question-input").value="are any campaign sites in Gravesham gone?";return true}');
   await shot("input-or-running.png", "screen-ask", 900, 800);
   await fev('d=>{d.getElementById("btn-ask").click();return true}');
@@ -84,6 +87,13 @@ try {
   await waitJs('d=>d.querySelectorAll(".pin-card").length>0');
   await shot("watchlist-pinned.png", "screen-watchlist", 900, 900);
 
+  // ── Watchlist pasted-text pin (Tier 0 — no fetch even though the
+  //    fetch mode below would refuse) ──
+  await fev('d=>{d.getElementById("paste-label").value="Council statement, as published";d.getElementById("paste-text").value="The council will publish the budget on Tuesday. Funding is confirmed.";return true}');
+  await fev('d=>{d.getElementById("btn-pin-paste").click();return true}');
+  await waitJs('d=>d.querySelectorAll(".pin-card").length>=2');
+  await shot("watchlist-paste.png", "screen-watchlist", 900, 1100);
+
   // ── Watchlist refused (non-record URL + HTTP_403, still {pages}) ──
   await post("/__fetch-mode", { mode: "refused" });
   await fev('d=>{d.getElementById("pin-url-input").value="https://example.com/refused-page";return true}');
@@ -102,7 +112,7 @@ try {
   const seatBtns = await fev('d=>d.querySelectorAll("#no-match-box .seat-btn").length');
   assert.equal(seatBtns, 0, "no-match must offer zero seat buttons");
 
-  console.log("8 listing candidates captured for civicord.");
+  console.log("9 listing candidates captured for civicord.");
 } finally {
   if (browserStarted) { try { await cli("close"); } catch {} }
   server.kill();

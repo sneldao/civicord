@@ -296,6 +296,19 @@ export function buildPin(url, title, pageText, at, via = "fetch", fallback = nul
   return pin;
 }
 
+/** Build a pin from text the user pasted — no fetch, no host web call.
+ *  `url` is optional provenance (validated by the caller when present);
+ *  without one the pin is keyed by label + content hash. via:"paste"
+ *  marks the whole pin so checks stay paste-based unless the user fetches. */
+export function buildPastePin({ label = "", url = "", text = "" } = {}, at, via = "paste") {
+  const cleanText = String(text ?? "");
+  if (!cleanText.trim()) return null;
+  const title = String(label || url || "Pasted text").slice(0, 200);
+  const key = url || `pasted-text://${hashText(cleanText)}`;
+  const pin = buildPin(key, title, cleanText, at, via);
+  return pin;
+}
+
 /** Append a check (diff vs the last stored text), bounded to PIN_HISTORY. */
 export function appendCheck(pin, pageText, at) {
   const prev = pin.checks[pin.checks.length - 1];
@@ -357,6 +370,13 @@ export function pinStatusLine(pin) {
   const d = new Date(last.at).toISOString().slice(0, 10);
   const n = last.sentenceCount ?? last.keptCount;
   const drop = last.dropped ? ` The oldest check was dropped — ${PIN_HISTORY} are kept.` : "";
+  if (pin.via === "paste") {
+    const counts =
+      pin.checks.length === 1 || last.status === "baseline"
+        ? `baseline dated ${d}, ${n} sentences stored from pasted text — no page was fetched to store it.`
+        : `${pin.checks.length} stored versions; latest ${d}: ${last.keptCount} kept, ${last.removedCount} no longer found, ${last.addedCount} new — all from pasted text.`;
+    return `${pin.url} — ${counts}`;
+  }
   if (pin.via === "bundle") {
     const why = pin.fallback ? ` — the live fetch was refused (${pin.fallback.raw ?? pin.fallback.code})` : "";
     return `${pin.url} — snapshot of the app's committed record${why}; baseline dated ${d}, ${n} sentences.`;

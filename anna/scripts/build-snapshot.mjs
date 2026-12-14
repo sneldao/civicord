@@ -23,6 +23,14 @@ mkdirSync(join(outDir, "seats"), { recursive: true });
 
 const t = totals();
 
+// One seatAnswer pass feeds both the index (stats/outcomes for offline
+// browse+filter) and the per-seat files — they cannot drift apart.
+const answers = new Map();
+for (const s of seats) {
+  const a = seatAnswer(s.slug);
+  if (!a.error) answers.set(a.seat.slug, a);
+}
+
 const index = {
   auditDate: t.auditedAt,
   auditLabel: t.auditedAt,
@@ -39,12 +47,26 @@ const index = {
   },
   standingLine:
     "This is a public ledger of what an automated check could see. It is not a finding about anyone's conduct.",
-  seats: seats.map((s) => ({
-    slug: s.slug,
-    name: s.name,
-    region: s.region,
-    candidates: (s.candidates ?? []).map((c) => ({ name: c.name, party: c.party })),
-  })),
+  seats: seats.map((s) => {
+    const a = answers.get(s.slug);
+    const st = a?.seat.stats ?? {};
+    const outcomes = {};
+    for (const c of a?.perCandidate ?? []) outcomes[c.outcome] = (outcomes[c.outcome] ?? 0) + 1;
+    return {
+      slug: s.slug,
+      name: s.name,
+      region: s.region,
+      stats: {
+        sites: st.sites ?? 0,
+        live: st.live ?? 0,
+        gone: st.gone ?? 0,
+        redirected: st.redirected ?? 0,
+        http_error: st.http_error ?? 0,
+      },
+      outcomes,
+      candidates: (s.candidates ?? []).map((c) => ({ name: c.name, party: c.party })),
+    };
+  }),
 };
 
 writeFileSync(join(outDir, "index.json"), JSON.stringify(index, null, 0) + "\n");
@@ -52,8 +74,8 @@ writeFileSync(join(outDir, "index.json"), JSON.stringify(index, null, 0) + "\n")
 let written = 0;
 let totalBytes = 0;
 for (const s of seats) {
-  const a = seatAnswer(s.slug);
-  if (a.error) continue;
+  const a = answers.get(s.slug);
+  if (!a) continue;
   const doc = {
     seat: { slug: a.seat.slug, name: a.seat.name, region: a.seat.region, stats: a.seat.stats },
     speech: a.speech,

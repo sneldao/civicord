@@ -16,6 +16,21 @@ web-monitoring and the Library of Congress's Elections Web Archive — see
 
 ## Status
 
+**2026-12-14 UTC · Anna rejected v0.3.x on product form; v0.4.0 workspace
+redesign built.** Under Publishing Standards v1.0 (effective Dec 9) Anna
+rejected Civicord for lacking standalone utility — an Ask-box surface over a
+read-only record, with the watchlist Energy-gated behind `web.fetch` — not
+for any bug. v0.4.0 inverts it: browse-first Tier-0 home (search/filter all
+650 seats + outcome filters + worst-first strip + CSV export from the
+bundled index), dossier actions (pin this record / export dossier),
+tap-first Ask (AI chooser and live check demoted to Energy-labelled
+opt-ins), and offline watchlist pinning (pasted text or bundled record —
+no fetch), diff/snapshot viewer and pin/CSV exports. Index now carries
+per-seat stats+outcomes from the same `seatAnswer` pass. 95 tests + 19
+smoke green incl. a hostile-host Tier-0 proof (`anna/test/workspace.mjs`);
+`validate --strict` + publish dry-run pass; listing captures regenerated.
+Not yet pushed/cut for resubmission. Detail: [anna/README.md](anna/README.md).
+
 **2026-12-11 UTC · Anna review round 1 answered — v0.3.3 fixes both blocking
 checks.** The reviewer's two findings were real and both are ours. (1) Watchlist
 pinned nothing because the fetch adapter read the host response under the wrong

@@ -25,6 +25,7 @@ import {
   PIN_TEXT_CAP,
   appendBaseline,
   appendCheck,
+  buildPastePin,
   buildPin,
   buildRecordSnapshot,
   clearPins,
@@ -209,6 +210,60 @@ async function checkPinInner(anna, pin, at, extract) {
   else pins[idx] = pin;
   await savePins(anna, pins);
   return pin;
+}
+
+/** Persist one pin back into the stored list (insert or replace). */
+async function persistPin(anna, pin) {
+  const pins = await listPins(anna);
+  const idx = pins.findIndex((p) => p.id === pin.id);
+  if (idx === -1) pins.unshift(pin);
+  else pins[idx] = pin;
+  await savePins(anna, pins);
+  return pin;
+}
+
+/**
+ * Pin text that is already on the device — pasted by the user, or the
+ * app's own bundled record — with NO web.fetch call. This is the Tier-0
+ * core of the watchlist: it works with the host's web access ungranted,
+ * the account quota exhausted, or offline. Bounds and duplicate rules
+ * are the same as the fetch path.
+ */
+export function pinLocalText(anna, { label = "", url = "", text = "" } = {}, at = Date.now(), via = "paste") {
+  return enqueue(async () => {
+    const cleanText = String(text ?? "");
+    if (!cleanText.trim()) return { ok: false, error: "no_text" };
+    let key = String(url ?? "").trim();
+    if (key) {
+      const v = validatePinUrl(key);
+      if (!v.ok) return { ok: false, error: v.error };
+      key = v.url;
+    }
+    const pins = await listPins(anna);
+    if (key && pins.some((p) => sameUrl(p.url, key))) return { ok: false, error: "duplicate" };
+    if (pins.length >= PIN_MAX) return { ok: false, error: "full" };
+    const pin = buildPastePin({ label, url: key, text: cleanText }, at, via);
+    if (!pin) return { ok: false, error: "no_text" };
+    await savePins(anna, [pin, ...pins]);
+    return { ok: true, pin };
+  });
+}
+
+/**
+ * Check a pin against newly pasted text — the no-fetch counterpart of
+ * checkPin. Deterministic sentence diff vs the last stored text.
+ */
+export function checkPastedPin(anna, pin, text, at = Date.now()) {
+  return enqueue(async () => {
+    if (!String(text ?? "").trim()) {
+      const e = new Error("no text pasted");
+      e.code = "no_text";
+      throw e;
+    }
+    appendCheck(pin, String(text), at);
+    pin.checks[pin.checks.length - 1].source = "paste";
+    return persistPin(anna, pin);
+  });
 }
 
 /** Remove one pin (serialized with pin/check writes). */

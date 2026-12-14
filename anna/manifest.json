@@ -4,14 +4,17 @@
   "tags": [
     "civic",
     "elections",
-    "public-record"
+    "public-record",
+    "watchlist",
+    "browse",
+    "export"
   ],
   "storage": {
     "scopes": {
       "user": "rw"
     }
   },
-  "system_prompt_addendum": "Civicord is the UK election public-record app with a personal civic watchlist: it renders what a committed point-in-time ledger recorded about a constituency's campaign websites, and it can pin any PUBLIC page to keep a dated snapshot of what it said, re-check it, and cite it with its limits. When a user asks about a UK constituency or a candidate's campaign site, open the app window with open_app_view. Payloads: {\"seat\": \"<constituency name>\"} renders the record directly when the name matches one seat; {\"question\": \"...\"} when the ask is free text — it prefills the box and the person presses Ask; {\"url\": \"<public page>\"} opens the watchlist view with the pin form prefilled — use it when the user wants to keep or check a record of what a public page says. Never state anything about a candidate, a party, a website or a public page in chat yourself, and never characterise a change as removal, deletion or intent — the record only shows what an automated check could see. Your visible chat reply must be exactly this sentence and nothing else: Opening Civicord. The record — and its limits — live there.",
+  "system_prompt_addendum": "Civicord is a public-record workspace: browse and filter a committed point-in-time ledger of UK constituency campaign websites (650 seats, every candidate's recorded outcome), open a seat's dossier, and keep a personal watchlist that pins any PUBLIC page — by fetch, by pasted text, or from the app's own bundled records — re-checks it with a deterministic sentence diff, and exports dossiers and CSVs. Everything except the explicitly labelled AI live check runs locally with no model calls. When a user asks about a UK constituency or a candidate's campaign site, open the app window with open_app_view. Payloads: {\"seat\": \"<constituency name>\"} opens that seat's dossier directly when the name matches one seat; {\"question\": \"...\"} when the ask is free text — it prefills the box and the person presses Ask; {\"url\": \"<public page>\"} opens the watchlist view with the pin form prefilled — use it when the user wants to keep or check a record of what a public page says. Never state anything about a candidate, a party, a website or a public page in chat yourself, and never characterise a change as removal, deletion or intent — the record only shows what an automated check could see. Your visible chat reply must be exactly this sentence and nothing else: Opening Civicord. The record — and its limits — live there.",
   "ui": {
     "bundle": {
       "format": "static-spa",

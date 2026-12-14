@@ -8,7 +8,14 @@
     <script src="./app.js" type="module"></script>
   </head>
   <body>
-    <header class="topbar"><span class="kicker">Civicord · public record check</span></header>
+    <header class="topbar">
+      <span class="kicker">Civicord · public record check</span>
+      <nav class="tabs" aria-label="Civicord sections">
+        <button type="button" class="tab-btn" data-nav="browse" id="btn-show-browse">Browse</button>
+        <button type="button" class="tab-btn" data-nav="watchlist" id="btn-show-watchlist">Watchlist</button>
+        <button type="button" class="tab-btn" data-nav="ask" id="btn-show-ask">Ask</button>
+      </nav>
+    </header>
 
     <div id="startup-panel" role="status">
       <p id="startup-message">Opening the ledger…</p>
@@ -19,7 +26,7 @@
     </div>
 
     <main id="root" hidden>
-      <section id="screen-ask" class="screen" hidden>
+      <section id="screen-browse" class="screen" hidden>
         <p id="standing-line" class="standing-line"></p>
 
         <div id="last-answer-card" class="banner" hidden>
@@ -27,6 +34,41 @@
           <button id="btn-last-answer" type="button" class="textlink">Reopen it</button>
         </div>
 
+        <h1 class="screen-title">Browse the ledger</h1>
+        <p class="hint">Search, filter and open a seat's record — all from the bundled snapshot. <strong>No Energy is used.</strong></p>
+
+        <div class="browse-controls">
+          <label class="kicker" for="browse-search">Seat, candidate or party</label>
+          <input id="browse-search" type="search" placeholder="e.g. Gravesham, Holloway, Labour" autocomplete="off" />
+          <div class="browse-filters">
+            <label>Region
+              <select id="browse-region"><option value="">All regions</option></select>
+            </label>
+            <label>Party
+              <select id="browse-party"><option value="">All parties</option></select>
+            </label>
+            <label>Outcome
+              <select id="browse-outcome"></select>
+            </label>
+            <button id="btn-export-seats" type="button" class="ghost-btn">Export list (CSV) — no Energy</button>
+          </div>
+          <p class="hint" id="browse-count" role="status" aria-live="polite"></p>
+          <p class="hint" id="browse-export-status" role="status"></p>
+        </div>
+
+        <p class="kicker">Needs attention first — worst sites first</p>
+        <div id="worst-strip" class="worst-strip"></div>
+
+        <p class="kicker" id="browse-results-label">Seats</p>
+        <div id="browse-results"></div>
+      </section>
+
+      <section id="screen-ask" class="screen" hidden>
+        <p class="kicker">Ask about a record</p>
+        <p class="hint">
+          Matching a seat here is local and <strong>uses no Energy</strong>: type a seat or candidate name and tap the
+          match. An optional AI button appears only when several seats match — it is never needed.
+        </p>
         <label class="kicker" for="question-input">Ask about a constituency or a candidate's campaign site</label>
         <textarea id="question-input" rows="3"
           placeholder="e.g. are any campaign sites in Gravesham gone?"></textarea>
@@ -34,14 +76,14 @@
           <button id="btn-ask" class="primary" type="button">Ask</button>
         </div>
         <div id="example-questions" class="examples"></div>
-        <div class="row-actions">
-          <button id="btn-show-watchlist" type="button" class="textlink">Watchlist — pin any public page ↗</button>
-        </div>
 
         <div id="shortlist-box" class="banner" hidden>
           <p class="kicker" id="shortlist-label">Which seat did you mean?</p>
           <p id="shortlist-note" class="hint" hidden></p>
           <div id="shortlist-list"></div>
+          <div class="row-actions">
+            <button id="btn-ai-choose" type="button" class="ghost-btn" hidden>Use AI to choose — uses Anna Energy</button>
+          </div>
         </div>
 
         <div id="no-match-box" class="banner no-match" role="status" aria-live="polite" hidden>
@@ -58,17 +100,21 @@
 
       <section id="screen-answer" class="screen" hidden>
         <div class="row-actions answer-actions">
+          <button id="btn-back-browse" type="button" class="textlink">← Browse</button>
           <span class="spacer"></span>
-          <button id="btn-live-check" type="button" class="ghost-btn" hidden>Check the sites now (AI)</button>
+          <button id="btn-pin-record" type="button" class="ghost-btn">Pin this record — no Energy</button>
+          <button id="btn-export-dossier" type="button" class="ghost-btn">Export dossier — no Energy</button>
           <button id="btn-copy" type="button" class="ghost-btn">Copy as text</button>
           <button id="btn-again" type="button" class="ghost-btn">Ask again</button>
         </div>
+        <p class="hint" id="dossier-status" role="status"></p>
         <article id="answer-doc" class="answer-doc"></article>
         <div id="live-check" class="live-check" hidden>
-          <p class="kicker">AI live check — not the record</p>
+          <p class="kicker">Optional AI live check — not the record</p>
           <p id="live-check-label" class="hint">
-            Fetched just now by an AI agent. It is not part of the committed record, it is
-            never saved, and the record above stays the citable answer.
+            An AI agent fetches the recorded sites now and reports what they serve today. This
+            <strong>uses Anna Energy</strong>, is model output, is never saved, and the dossier above stays the
+            citable answer.
           </p>
           <p id="live-check-status" class="hint"></p>
           <div id="live-check-out" class="live-check-out"></div>
@@ -77,16 +123,32 @@
 
       <section id="screen-watchlist" class="screen" hidden>
         <p id="watchlist-lede" class="standing-line">Pin any public page. Keep what it said. See what changed. Cite it with its limits.</p>
-        <label class="kicker" for="pin-url-input">Pin a public page (public pages and public figures in public roles only)</label>
+
+        <p class="kicker">Pin a page by fetching it — uses Anna Energy</p>
+        <label class="kicker" for="pin-url-input">Public page URL (public pages and public figures in public roles only)</label>
         <div class="pin-row">
           <input id="pin-url-input" type="url" placeholder="https://www.gov.uk/some-policy-page" />
-          <button id="btn-pin" class="primary" type="button">Pin</button>
+          <button id="btn-pin" class="primary" type="button">Pin — uses Energy</button>
         </div>
         <p class="hint" id="pin-supported">
+          One fetch per pin, through the host's web access (may need your consent, and uses Anna Energy).
           HTML and plain-text public pages. Private addresses, files (PDFs, images) and pages that
           refuse automated fetches are explained — with a way to recover — and nothing is stored.
+          Civicord's own record pages can also pin from the committed snapshot below.
         </p>
-        <p id="pin-status" class="hint" role="status" aria-live="polite"></p>
+
+        <p class="kicker">Or pin text you already have — no Energy, no fetch</p>
+        <label class="kicker" for="paste-label">Label (what this text is)</label>
+        <input id="paste-label" type="text" placeholder="e.g. Council budget statement, as published Tuesday" />
+        <label class="kicker" for="paste-url">Source URL (optional)</label>
+        <input id="paste-url" type="url" placeholder="https://example.org/statement (optional)" />
+        <label class="kicker" for="paste-text">Page text</label>
+        <textarea id="paste-text" rows="6" placeholder="Paste the page text you want kept as a dated snapshot…"></textarea>
+        <div class="row-actions">
+          <button id="btn-pin-paste" type="button" class="ghost-btn">Pin pasted text — no Energy</button>
+        </div>
+
+        <p class="hint" id="pin-status" role="status" aria-live="polite"></p>
         <div id="pin-recovery" class="row-actions"></div>
         <div id="pin-list-actions" class="row-actions"></div>
         <div id="pin-list"></div>
@@ -103,7 +165,7 @@
         <p class="kicker">Stopped</p>
         <p id="error-message" class="error-line"></p>
         <div class="row-actions">
-          <button id="btn-error-retry" class="primary" type="button">Retry</button>
+          <button id="btn-error-retry" type="button" class="primary">Retry</button>
           <button id="btn-error-home" type="button" class="textlink">Back</button>
         </div>
       </section>
