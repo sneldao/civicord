@@ -3,7 +3,8 @@
 > Decision record revised 2026-12-15. Event runs 2026-12-14 → 2027-01-15.
 > Current decision: **do not force a Week 1 entry**. Reassess when the weekly
 > partner set matches a surface that is independently useful to Civicord, and
-> only after the higher-priority outreach sends are moving.
+> only after the higher-priority outreach sends are moving. Canonical product
+> plan for the possible watch/alert surface: [steward-desk.md](steward-desk.md).
 
 ## Event facts
 

@@ -19,7 +19,10 @@ not to browse a ledger; it is to notice what changed and act: nudge a
 candidate, fix a record, flag a dead site. They should barely have to visit
 the site — the digest groups records by *action needed*, worst-first, with
 per-group CSV export and deep links into the filtered ledger. The experience
-is "here's your week's work," not "here's our data model."
+is "here's your week's work," not "here's our data model." The next operational
+layer is Steward Desk/Watchroom: shared triage memory, dispositions and
+follow-ups over the same public evidence, planned in
+[steward-desk.md](steward-desk.md).
 
 ## 2. Candidates and their agents
 
@@ -73,7 +76,9 @@ gambling ads, which domains were put up for sale, which seat has lost every
 candidate site since 2024. They need the story surfaced fast and citations
 they can stand behind — every record already carries a Copy citation, and
 filtered ledger views carry a copyable permalink. The orientation page
-frames the three pre-filtered leads and the worked examples.
+frames the three pre-filtered leads and the worked examples. In the
+operational plan they consume triaged evidence leads and exhibit candidates,
+not the raw steward queue: [steward-desk.md](steward-desk.md).
 
 ## 4. Researchers and archivists
 

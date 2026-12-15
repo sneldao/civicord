@@ -15,6 +15,12 @@ Delivery phases, current priorities, and risks. Last updated 2026-12-15 UTC
 > output doubles as item 3 infrastructure (repeatable evidence refresh), not
 > as a detached demo.
 >
+> **Bounded product exploration, 2026-12-15:** Steward Desk/Watchroom is the
+> proposed operational layer that turns refresh rows into triage memory,
+> dispositions, corrections and eventually digests. It is backend-independent
+> first and must not displace outreach; canonical plan:
+> [steward-desk.md](steward-desk.md).
+>
 > 1. **Send the outreach drafts** — Campaign Lab follow-up **sent + replied
 >    2026-12-14** (NLnet support letter agreed; will distribute
 >    claim-your-record if easy — `/claim` page + pack built in response,
