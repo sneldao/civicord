@@ -40,6 +40,10 @@ funding substitute for NLnet or as permission to displace outreach.
   checks from the already stored normalized text — no campaign site was
   refetched — repairing 1,119 rows across 72 result files; the fixed worker now
   reads the correct path for future runs.
+- **05:20 GMT — submission assets completed.** The 1m49s narrated demo was
+  rendered from the real run evidence, uploaded unlisted to YouTube, processing
+  checks completed with no issues found, and the required X entry post was
+  published with repo + video links, `@archildata`, and `#ArchilHolidayHack`.
 
 ## Entry concept — Civicord Evidence Refresh Agent
 
@@ -102,8 +106,8 @@ Times are GMT on 2026-12-15.
       is used.
 - [x] Demo video is unlisted on YouTube and shows the run working:
       <https://youtu.be/zQ9zKHrj-Zc>. Upload/processing checks completed with no issues found.
-- [ ] X post links the repo and video, tags `@archildata`, and uses
-      `#ArchilHolidayHack`.
+- [x] X post links the repo and video, tags `@archildata`, and uses
+      `#ArchilHolidayHack`: <https://x.com/thisyearnofear/status/2132707119577313620>.
 - [x] The demo distinguishes measured evidence from prior audit state and does
       not overclaim permanence, completeness, or archival status.
 

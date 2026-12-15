@@ -294,6 +294,7 @@ Each run writes `evidence-refresh.jsonl`, `summary.json`, and
 and locally under `data/out/archil_refresh_<run-id>/` (gitignored). The Archil
 hackathon operating record is [docs/archil-holiday-hackathon.md](docs/archil-holiday-hackathon.md).
 Demo video (unlisted): [Civicord × Archil evidence refresh](https://youtu.be/zQ9zKHrj-Zc).
+Entry post: [X submission](https://x.com/thisyearnofear/status/2132707119577313620).
 
 The frontend works out of the box on a fresh clone: a prebuilt
 `frontend/src/data/candidates.json` snapshot is committed and used whenever
