@@ -1,5 +1,6 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import netlify from "@netlify/vite-plugin";
 import { fileURLToPath } from "node:url";
 import { correctionsQueuePlugin } from "./src/lib/corrections-plugin.mjs";
 
@@ -10,7 +11,7 @@ export default defineConfig({
   site: process.env.SITE_URL || "https://civicord.pages.dev",
   integrations: [sitemap()],
   vite: {
-    plugins: [correctionsQueuePlugin(fileURLToPath(new URL(".", import.meta.url)))],
+    plugins: [netlify(), correctionsQueuePlugin(fileURLToPath(new URL(".", import.meta.url)))],
   },
   // Viewport-scoped prefetch: links prefetch when they near the viewport
   // instead of just on hover — keeps the 2,375-row ledger from becoming a

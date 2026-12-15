@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/build-data.mjs && node scripts/build-map.mjs && node scripts/build-og.mjs && node scripts/build-search.mjs",
+    "predev": "node scripts/build-data.mjs && node scripts/build-map.mjs && node scripts/build-og.mjs && node scripts/build-search.mjs && node scripts/build-morning-ledger.mjs",
     "dev": "astro dev",
-    "prebuild": "node scripts/build-data.mjs && node scripts/build-map.mjs && node scripts/build-og.mjs && node scripts/build-search.mjs",
+    "prebuild": "node scripts/build-data.mjs && node scripts/build-map.mjs && node scripts/build-og.mjs && node scripts/build-search.mjs && node scripts/build-morning-ledger.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
@@ -14,8 +14,11 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
+    "@netlify/database": "^2.0.4",
+    "@netlify/vite-plugin": "3.1.0",
     "astro": "^7.3.1",
-    "csv-parse": "^7.0.2"
+    "csv-parse": "^7.0.2",
+    "openai": "7.70.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",

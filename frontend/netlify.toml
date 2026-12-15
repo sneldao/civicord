@@ -1,0 +1,16 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Static Astro routes take precedence; only the two explicit API routes are
+# served by functions. The rest of the public record remains cacheable static
+# HTML so a judge can inspect the underlying ledger without an account.

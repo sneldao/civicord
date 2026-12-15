@@ -1,0 +1,732 @@
+---
+import "../styles/global.css";
+import ledger from "../data/morning-ledger.json";
+
+const rows = ledger.rows.slice(0, 140);
+const totals = ledger.totals;
+const classLabels = {
+  "newly-unreachable": "Newly unreachable",
+  "domain-signal": "Domain signal",
+  "restored-or-repointed": "Restored / repointed",
+  "access-blocked": "Access blocked",
+  "redirect-shift": "Redirect shift",
+  "attestation-shift": "Attestation shift",
+  "status-shift": "Status shift",
+};
+const classOrder = [
+  "newly-unreachable",
+  "domain-signal",
+  "restored-or-repointed",
+  "access-blocked",
+  "redirect-shift",
+  "status-shift",
+  "attestation-shift",
+];
+const live = totals.statusCounts.live ?? 0;
+const livePct = Math.round((live / totals.uniqueUrls) * 100);
+const checkedDate = new Date(`${ledger.source.checkedAt}T00:00:00Z`).toLocaleDateString("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+---
+
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Civicord Morning Ledger turns a nationwide campaign-website refresh into a cited, review-ready morning worklist for journalists and civic researchers."
+    />
+    <meta property="og:title" content="Civicord Morning Ledger" />
+    <meta
+      property="og:description"
+      content="What changed on the campaign web while you slept? A cited evidence worklist — AI drafts the brief, the public record keeps it honest."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Civicord Morning Ledger — today’s campaign-web evidence desk</title>
+  </head>
+  <body class="morning-body">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="morning-hero">
+      <nav class="morning-nav" aria-label="Civicord">
+        <a class="morning-brand" href="/">Civicord<span>.</span></a>
+        <div class="morning-navlinks">
+          <a href="/browse">Ledger</a>
+          <a href="/methodology">Methodology</a>
+          <a href="/journalists">For journalists</a>
+        </div>
+      </nav>
+
+      <div class="morning-hero-grid">
+        <section class="morning-copy" aria-labelledby="page-title">
+          <p class="morning-kicker">Morning Ledger · {checkedDate}</p>
+          <h1 id="page-title">What changed on the campaign web while you slept?</h1>
+          <p class="morning-lede">
+            A nationwide refresh becomes a review-ready worklist. Pick a row, inspect the
+            evidence, then let Netlify AI Gateway draft a bounded brief — every claim tied
+            back to the public record.
+          </p>
+          <div class="morning-actions" role="group" aria-label="Primary actions">
+            <a class="btn-primary" href="#worklist">Open today’s worklist</a>
+            <button class="btn-ghost" type="button" id="pick-domain">Start with a domain signal</button>
+          </div>
+          <p class="morning-caveat">
+            Operational fetch evidence only — not proof of intent, permanence, removal, or wrongdoing.
+          </p>
+        </section>
+
+        <aside class="refresh-instrument" aria-label="Refresh evidence summary">
+          <div class="instrument-topline">
+            <span>Evidence refresh</span>
+            <b>72/72 shards</b>
+          </div>
+          <div class="instrument-big">
+            <strong>{totals.changedRows}</strong>
+            <span>changed candidate rows</span>
+          </div>
+          <div class="instrument-meter" aria-hidden="true">
+            <span style={`--final-w:${Math.round((totals.changedRows / totals.subjectRows) * 100)}%`}></span>
+          </div>
+          <dl class="instrument-facts">
+            <div><dt>URLs fetched</dt><dd>{totals.uniqueUrls.toLocaleString("en-GB")}</dd></div>
+            <div><dt>Candidate rows</dt><dd>{totals.subjectRows.toLocaleString("en-GB")}</dd></div>
+            <div><dt>Live responses</dt><dd>{livePct}%</dd></div>
+            <div><dt>Normalized bodies</dt><dd>1,127</dd></div>
+          </dl>
+          <p class="instrument-note">Prior published audit → December recrawl, using the existing robots-aware protocol.</p>
+        </aside>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="primitive-strip" aria-label="Netlify primitive provenance">
+        <div>
+          <span class="primitive-label">Data plane</span>
+          <b id="data-provenance">Bundled immutable snapshot · checking Netlify Database…</b>
+        </div>
+        <div>
+          <span class="primitive-label">AI plane</span>
+          <b id="ai-provenance">Netlify AI Gateway runs server-side when a brief is drafted</b>
+        </div>
+        <div>
+          <span class="primitive-label">Evidence rule</span>
+          <b>Model output must cite supplied rows; unsupported intent language is flagged</b>
+        </div>
+      </section>
+
+      <section class="class-board" aria-label="Review classes">
+        {classOrder.filter((key) => totals.classCounts[key]).map((key) => (
+          <button type="button" class="class-tile" data-class-filter={key}>
+            <span>{classLabels[key]}</span>
+            <b>{totals.classCounts[key]}</b>
+          </button>
+        ))}
+      </section>
+
+      <section class="workdesk" id="worklist" aria-labelledby="worklist-title">
+        <div class="workdesk-head">
+          <div>
+            <p class="section-kicker">Priority desk</p>
+            <h2 id="worklist-title">Rows worth human review</h2>
+            <p class="muted">
+              Ranked by status transition, host movement, redirect state and attestation shifts.
+              These are leads for inspection, not findings.
+            </p>
+          </div>
+          <label class="worksearch">
+            <span class="visually-hidden">Search candidates, parties, seats or hosts</span>
+            <input id="workq" type="search" placeholder="Search candidate, party, seat or host…" autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="workgrid">
+          <div class="rows-panel" aria-live="polite">
+            <div class="rows-meta"><span id="rows-count">Loading rows…</span><span id="rows-scope">top operational signals</span></div>
+            <div id="rows-list" class="rows-list"></div>
+          </div>
+
+          <aside class="detail-panel" aria-labelledby="detail-title">
+            <div id="detail-empty" class="detail-empty">
+              <p class="section-kicker">Evidence packet</p>
+              <h3>Select a row to inspect the record.</h3>
+              <p>The packet stays visible beside the AI draft so the model cannot become the source of truth.</p>
+            </div>
+
+            <div id="detail-content" hidden>
+              <div class="detail-head">
+                <p class="section-kicker" id="detail-class">Evidence packet</p>
+                <h3 id="detail-title">Candidate</h3>
+                <p id="detail-subtitle" class="muted"></p>
+              </div>
+
+              <div class="transition-card">
+                <span id="detail-before"></span>
+                <i aria-hidden="true">→</i>
+                <span id="detail-after"></span>
+              </div>
+
+              <dl class="evidence-list" id="evidence-list"></dl>
+
+              <div class="brief-actions">
+                <button type="button" class="btn-primary" id="draft-brief">Draft cited brief with AI Gateway</button>
+                <span id="brief-status" class="brief-status" role="status"></span>
+              </div>
+
+              <article id="brief-output" class="brief-output" hidden></article>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="methodology-note" aria-labelledby="method-title">
+        <div>
+          <p class="section-kicker">Why the caveats are the product</p>
+          <h2 id="method-title">AI drafts. The record decides what may be said.</h2>
+        </div>
+        <p>
+          A status change means the URL behaved differently during this fetch. It does not prove a
+          campaign intentionally removed material. Robot denials may be bot protection; redirects may
+          be routine; host changes may be takeovers, repointing, expired domains or ordinary migration.
+          Morning Ledger therefore treats the model as a drafting assistant and the database rows as
+          the evidence boundary.
+        </p>
+      </section>
+    </main>
+
+    <footer class="morning-footer">
+      <p>
+        Built on the open Civicord evidence refresh. New Week 2 surface: morning worklist,
+        serverless cited briefs, primitive telemetry and validation boundary.
+      </p>
+      <a href="/methodology">Read the methodology</a>
+    </footer>
+
+    <script define:vars={{ bootRows: rows, bootTotals: totals, classLabels }}>
+      const ROWS = bootRows;
+      let totals = bootTotals;
+      let selectedKey = null;
+      let activeClass = "all";
+      const briefCache = new Map();
+
+      const $ = (id) => document.getElementById(id);
+      const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
+      }[ch]));
+      const fmt = (value) => value === null || value === undefined || value === "" ? "not recorded" : String(value);
+      const yesno = (value) => value === true ? "yes" : value === false ? "no" : "not recorded";
+      const label = (key) => classLabels[key] || key.replaceAll("-", " ");
+
+      function filteredRows() {
+        const q = $("workq").value.trim().toLowerCase();
+        return ROWS.filter((row) => {
+          if (activeClass !== "all" && row.reviewClass !== activeClass) return false;
+          if (!q) return true;
+          return [row.name, row.party, row.post, row.url, row.finalUrl, row.sourceHost, row.currentHost]
+            .filter(Boolean).join(" ").toLowerCase().includes(q);
+        });
+      }
+
+      function renderRows() {
+        const list = filteredRows();
+        $("rows-count").textContent = `${list.length} rows in view`;
+        $("rows-scope").textContent = activeClass === "all" ? "top operational signals" : label(activeClass).toLowerCase();
+        $("rows-list").innerHTML = list.map((row) => `
+          <button type="button" class="workrow ${row.key === selectedKey ? "is-selected" : ""}" data-key="${esc(row.key)}">
+            <span class="workrow-top">
+              <b>${esc(row.name)}</b>
+              <em>${esc(label(row.reviewClass))}</em>
+            </span>
+            <span class="workrow-meta">${esc(row.party || "Party not recorded")} · ${esc(row.post || "seat not recorded")}</span>
+            <span class="workrow-transition"><b>${esc(row.priorStatus)}</b><i>→</i><b>${esc(row.currentStatus)}</b><small>score ${row.score}</small></span>
+            <span class="workrow-reason">${esc(row.reasons.slice(0, 2).join(" · "))}</span>
+          </button>
+        `).join("") || `<p class="empty-rows">No rows match this filter.</p>`;
+      }
+
+      function evidenceRows(row) {
+        return [
+          ["Original URL", row.url],
+          ["Prior state", `${row.priorStatus}${row.priorFinalUrl ? ` · final ${row.priorFinalUrl}` : ""}`],
+          ["Current state", `${row.currentStatus}${row.statusCode ? ` · HTTP ${row.statusCode}` : ""} · checked ${row.checkedAt}`],
+          ["Current final URL", row.finalUrl || "none returned"],
+          ["Host movement", row.hostChanged ? `${row.sourceHost} → ${row.currentHost || "unresolved"}` : "no host change"],
+          ["Redirect state", `${yesno(row.priorRedirected)} → ${yesno(row.currentRedirected)}`],
+          ["Name attestation", `${yesno(row.priorNameFound)} → ${yesno(row.currentNameFound)}`],
+          ["Fetch detail", `${row.charCount || 0} normalized chars · ${row.elapsedMs || "unknown"} ms${row.error ? ` · ${row.error}` : ""}`],
+        ];
+      }
+
+      function selectRow(key, scroll = false) {
+        const row = ROWS.find((r) => r.key === key);
+        if (!row) return;
+        selectedKey = key;
+        renderRows();
+        $("detail-empty").hidden = true;
+        $("detail-content").hidden = false;
+        $("detail-class").textContent = `${label(row.reviewClass)} · priority ${row.score}`;
+        $("detail-title").textContent = row.name;
+        $("detail-subtitle").textContent = `${row.party || "Party not recorded"} · ${row.post || "Seat not recorded"}`;
+        $("detail-before").textContent = row.priorStatus;
+        $("detail-after").textContent = row.currentStatus;
+        $("evidence-list").innerHTML = evidenceRows(row).map(([term, value]) => `
+          <div><dt>${esc(term)}</dt><dd>${esc(value)}</dd></div>
+        `).join("");
+        const cached = briefCache.get(key);
+        if (cached) renderBrief(cached); else {
+          $("brief-output").hidden = true;
+          $("brief-output").innerHTML = "";
+          $("brief-status").textContent = "";
+        }
+        if (scroll) $("detail-content").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function listify(items) {
+        return Array.isArray(items) && items.length
+          ? `<ul>${items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>`
+          : `<p class="muted">Not supplied.</p>`;
+      }
+
+      function renderBrief(payload) {
+        const out = $("brief-output");
+        const brief = payload.brief || {};
+        const validation = payload.validation || {};
+        const prov = payload.provenance || {};
+        const citations = Array.isArray(brief.citations) ? brief.citations : [];
+        out.hidden = false;
+        out.innerHTML = `
+          <div class="brief-head">
+            <p class="section-kicker">AI-drafted evidence brief</p>
+            <h3>${esc(brief.headline || "Untitled brief")}</h3>
+            <span class="validation ${validation.status === "grounded" ? "is-grounded" : "is-review"}">${esc(validation.status || "unvalidated")}</span>
+          </div>
+          <p class="brief-summary">${esc(brief.summary || "No summary returned.")}</p>
+          <div class="brief-grid">
+            <section><h4>What changed</h4>${listify(brief.whatChanged)}</section>
+            <section><h4>Why it matters</h4><p>${esc(brief.whyItMatters || "Not supplied.")}</p></section>
+            <section><h4>Verify next</h4>${listify(brief.verificationSteps)}</section>
+            <section><h4>Uncertainties</h4>${listify(brief.uncertainties)}</section>
+          </div>
+          <details class="citations" open>
+            <summary>Citations and validation</summary>
+            ${citations.length ? `<ol>${citations.map((c) => `
+              <li><b>${esc(c.claim || "Claim")}</b><span>${esc((c.evidenceIds || []).join(" + "))}</span><p>${esc(c.note || "")}</p></li>
+            `).join("")}</ol>` : `<p>No citations returned.</p>`}
+            ${validation.problems?.length ? `<div class="validation-problems"><b>Validator warnings</b><ul>${validation.problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>` : `<p class="validation-ok">Citation evidence ids matched the supplied packet.</p>`}
+          </details>
+          <dl class="provenance">
+            <div><dt>Model</dt><dd>${esc(prov.model || "unknown")}</dd></div>
+            <div><dt>Tokens</dt><dd>${esc(`${prov.inputTokens ?? "?"} in / ${prov.outputTokens ?? "?"} out`)}</dd></div>
+            <div><dt>Latency</dt><dd>${prov.latencyMs ? `${prov.latencyMs} ms` : "not recorded"}</dd></div>
+            <div><dt>Data source</dt><dd>${esc(prov.dataSource || "unknown")}${prov.cacheHit ? " · cache hit" : ""}</dd></div>
+          </dl>
+        `;
+        $("ai-provenance").textContent = `${prov.primitiveNote || "Netlify AI Gateway generation completed"} · ${prov.model || "model unknown"}`;
+      }
+
+      async function draftBrief() {
+        if (!selectedKey) return;
+        const btn = $("draft-brief");
+        btn.disabled = true;
+        btn.textContent = "Drafting from evidence…";
+        $("brief-status").textContent = "AI Gateway is reading the server-side evidence packet.";
+        try {
+          const res = await fetch("/api/morning-brief", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ key: selectedKey }),
+          });
+          const payload = await res.json();
+          if (!res.ok || !payload.ok) throw new Error(payload.error || `HTTP ${res.status}`);
+          briefCache.set(selectedKey, payload);
+          renderBrief(payload);
+          $("brief-status").textContent = payload.validation?.status === "grounded" ? "Brief grounded against the evidence packet." : "Brief returned with validator warnings.";
+        } catch (error) {
+          $("brief-status").textContent = error instanceof Error ? error.message : String(error);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Draft cited brief with AI Gateway";
+        }
+      }
+
+      function refreshWorklist() {
+        fetch("/api/morning-worklist", { cache: "no-store" })
+          .then((res) => res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`)))
+          .then((payload) => {
+            if (!payload.rows?.length) return;
+            ROWS.splice(0, ROWS.length, ...payload.rows);
+            totals = payload.totals || totals;
+            $("data-provenance").textContent = `${payload.dataSource === "netlify-database" ? "Netlify Database" : "Bundled immutable snapshot"} · ${payload.queryMs} ms · ${payload.totals?.changedRows ?? totals.changedRows} rows`;
+            renderRows();
+            if (!selectedKey) {
+              const preferred = ROWS.find((r) => r.reviewClass === "domain-signal") || ROWS[0];
+              if (preferred) selectRow(preferred.key);
+            }
+          })
+          .catch(() => {
+            $("data-provenance").textContent = "Bundled immutable snapshot · database probe unavailable";
+          });
+      }
+
+      document.addEventListener("click", (event) => {
+        const rowButton = event.target.closest(".workrow");
+        if (rowButton) selectRow(rowButton.dataset.key);
+        const classButton = event.target.closest(".class-tile");
+        if (classButton) {
+          const key = classButton.dataset.classFilter;
+          activeClass = activeClass === key ? "all" : key;
+          document.querySelectorAll(".class-tile").forEach((el) => el.classList.toggle("is-active", el.dataset.classFilter === activeClass));
+          renderRows();
+        }
+      });
+      $("workq").addEventListener("input", renderRows);
+      $("draft-brief").addEventListener("click", draftBrief);
+      $("pick-domain").addEventListener("click", () => {
+        activeClass = "domain-signal";
+        document.querySelectorAll(".class-tile").forEach((el) => el.classList.toggle("is-active", el.dataset.classFilter === "domain-signal"));
+        renderRows();
+        const row = ROWS.find((r) => r.reviewClass === "domain-signal") || ROWS[0];
+        if (row) selectRow(row.key, true);
+      });
+
+      renderRows();
+      if (ROWS[0]) selectRow((ROWS.find((r) => r.reviewClass === "domain-signal") || ROWS[0]).key);
+      refreshWorklist();
+    </script>
+
+    <style is:global>
+      .morning-body {
+        max-width: 1180px;
+        background:
+          radial-gradient(circle at 85% 2%, rgba(199, 58, 29, 0.09), transparent 28rem),
+          linear-gradient(180deg, #faf7f0 0%, #f7f1e4 48%, #faf7f0 100%);
+      }
+      .morning-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        border-top: 3px solid var(--ink);
+        padding-top: 1rem;
+      }
+      .morning-brand {
+        font-family: var(--serif);
+        font-size: 1.55rem;
+        font-weight: 800;
+        text-decoration: none;
+      }
+      .morning-brand span { color: var(--accent); }
+      .morning-navlinks { display: flex; gap: 1rem; font-size: 0.9rem; }
+      .morning-hero { padding: 2.2rem 0 1.2rem; }
+      .morning-hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+        gap: 2rem;
+        align-items: end;
+      }
+      .morning-kicker, .section-kicker, .primitive-label {
+        margin: 0 0 0.4rem;
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .morning-copy h1 {
+        max-width: 11em;
+        margin: 0;
+        font-family: var(--serif);
+        font-size: clamp(2.7rem, 6vw, 5.5rem);
+        letter-spacing: -0.055em;
+        line-height: 0.95;
+      }
+      .morning-lede {
+        max-width: 43rem;
+        margin: 1.25rem 0 0;
+        font-family: var(--serif);
+        font-size: clamp(1.1rem, 2vw, 1.38rem);
+        line-height: 1.42;
+      }
+      .morning-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.4rem; }
+      .btn-primary, .btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.55rem;
+        padding: 0.65rem 0.95rem;
+        border: 1.5px solid var(--ink);
+        border-radius: 4px;
+        font-weight: 800;
+        font-size: 0.9rem;
+        text-decoration: none;
+        cursor: pointer;
+        transition: transform 120ms var(--ease-out), background 120ms var(--ease-out);
+      }
+      .btn-primary { background: var(--ink); color: #fff; }
+      .btn-primary:hover:not(:disabled) { color: #fff; background: var(--accent); border-color: var(--accent); transform: translateY(-1px); }
+      .btn-ghost { background: transparent; color: var(--ink); }
+      .btn-ghost:hover { background: var(--paper-deep); color: var(--accent); transform: translateY(-1px); }
+      .btn-primary:disabled { opacity: 0.58; cursor: wait; }
+      .morning-caveat { max-width: 39rem; color: var(--muted); font-size: 0.9rem; }
+      .refresh-instrument {
+        border: 1.5px solid var(--ink);
+        border-radius: 8px;
+        background: rgba(250, 247, 240, 0.86);
+        box-shadow: 0 18px 45px rgba(28, 36, 52, 0.11);
+        padding: 1rem;
+      }
+      .instrument-topline {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-bottom: 0.7rem;
+        border-bottom: 1px solid var(--rule);
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+      .instrument-topline b { color: var(--live); }
+      .instrument-big { display: flex; align-items: baseline; gap: 0.7rem; padding: 1rem 0 0.4rem; }
+      .instrument-big strong { font-family: var(--serif); font-size: 4.8rem; letter-spacing: -0.06em; line-height: 0.85; }
+      .instrument-big span { max-width: 7rem; color: var(--muted); font-size: 0.9rem; line-height: 1.2; }
+      .instrument-meter { height: 0.55rem; overflow: hidden; border-radius: 999px; background: var(--paper-deep); border: 1px solid var(--rule); }
+      .instrument-meter span { display: block; width: var(--final-w); height: 100%; background: var(--accent); }
+      .instrument-facts {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+        margin: 1rem 0 0;
+      }
+      .instrument-facts div { border-top: 1px solid var(--rule); padding-top: 0.55rem; }
+      .instrument-facts dt { color: var(--muted); font-size: 0.74rem; }
+      .instrument-facts dd { margin: 0; font-family: var(--serif); font-size: 1.35rem; font-weight: 800; }
+      .instrument-note { margin: 0.9rem 0 0; color: var(--muted); font-size: 0.82rem; }
+      .primitive-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1px;
+        margin: 1.2rem 0;
+        border: 1.5px solid var(--ink);
+        background: var(--ink);
+      }
+      .primitive-strip > div { padding: 0.8rem; background: var(--paper); }
+      .primitive-strip b { display: block; font-size: 0.84rem; line-height: 1.35; }
+      .class-board {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0.55rem;
+        margin: 1.4rem 0 1.8rem;
+      }
+      .class-tile {
+        min-height: 5rem;
+        padding: 0.75rem;
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+        background: rgba(250, 247, 240, 0.78);
+        color: var(--ink);
+        text-align: left;
+        cursor: pointer;
+      }
+      .class-tile span { display: block; min-height: 2.2em; color: var(--muted); font-size: 0.78rem; font-weight: 700; }
+      .class-tile b { font-family: var(--serif); font-size: 1.75rem; line-height: 1; }
+      .class-tile:hover, .class-tile.is-active { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+      .workdesk { border-top: 3px solid var(--ink); padding-top: 1.2rem; }
+      .workdesk-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 1.5rem;
+        margin-bottom: 1rem;
+      }
+      .workdesk-head h2, .methodology-note h2 { margin: 0; font-family: var(--serif); font-size: clamp(1.7rem, 3vw, 2.45rem); letter-spacing: -0.03em; }
+      .workdesk-head p { max-width: 42rem; margin-bottom: 0; }
+      .worksearch input {
+        width: min(24rem, 100%);
+        padding: 0.72rem 0.85rem;
+        border: 1.5px solid var(--ink);
+        border-radius: 4px;
+        background: #fffdf8;
+        color: var(--ink);
+        font: inherit;
+      }
+      .workgrid {
+        display: grid;
+        grid-template-columns: minmax(280px, 0.88fr) minmax(340px, 1.12fr);
+        gap: 1rem;
+        align-items: start;
+      }
+      .rows-panel, .detail-panel, .methodology-note {
+        border: 1.5px solid var(--ink);
+        border-radius: 8px;
+        background: rgba(255, 252, 246, 0.8);
+      }
+      .rows-panel { overflow: hidden; }
+      .rows-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.7rem 0.85rem;
+        border-bottom: 1px solid var(--rule);
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        text-transform: uppercase;
+      }
+      .rows-list { max-height: 70vh; overflow: auto; }
+      .workrow {
+        display: grid;
+        width: 100%;
+        gap: 0.3rem;
+        padding: 0.85rem;
+        border: 0;
+        border-bottom: 1px solid var(--rule);
+        background: transparent;
+        color: var(--ink);
+        text-align: left;
+        cursor: pointer;
+      }
+      .workrow:hover, .workrow.is-selected { background: #f2eadb; }
+      .workrow.is-selected { box-shadow: inset 4px 0 0 var(--accent); }
+      .workrow.is-selected .workrow-top em { color: #b63218; border-color: #b63218; }
+      .workrow-top { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+      .workrow-top b { font-family: var(--serif); font-size: 1.02rem; }
+      .workrow-top em {
+        flex: none;
+        padding: 0.1rem 0.42rem;
+        border: 1px solid var(--accent);
+        border-radius: 999px;
+        color: var(--accent);
+        font-size: 0.65rem;
+        font-style: normal;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+      .workrow-meta, .workrow-reason { color: var(--muted); font-size: 0.78rem; }
+      .workrow-transition { display: flex; align-items: center; gap: 0.38rem; font-family: var(--mono); font-size: 0.72rem; }
+      .workrow-transition i { color: var(--accent); font-style: normal; }
+      .workrow-transition small { margin-left: auto; color: var(--muted); }
+      .empty-rows { padding: 1rem; color: var(--muted); }
+      .detail-panel { position: sticky; top: 1rem; padding: 1rem; }
+      .detail-empty { padding: 2rem 1rem; color: var(--muted); }
+      .detail-head h3, .brief-head h3 { margin: 0; font-family: var(--serif); font-size: 1.7rem; letter-spacing: -0.025em; }
+      .detail-head p { margin-top: 0.3rem; }
+      .transition-card {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
+        margin: 1rem 0;
+        padding: 0.75rem;
+        border: 1px solid var(--rule);
+        background: var(--paper-deep);
+        font-family: var(--mono);
+        font-weight: 800;
+      }
+      .transition-card i { color: var(--accent); font-style: normal; }
+      .evidence-list { display: grid; gap: 0.35rem; margin: 0; }
+      .evidence-list div {
+        display: grid;
+        grid-template-columns: 9.5rem 1fr;
+        gap: 0.7rem;
+        padding: 0.42rem 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      .evidence-list dt { color: var(--muted); font-size: 0.75rem; font-weight: 800; }
+      .evidence-list dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); font-size: 0.72rem; }
+      .brief-actions { display: flex; align-items: center; gap: 0.8rem; margin: 1rem 0; }
+      .brief-status { color: var(--muted); font-size: 0.8rem; }
+      .brief-output {
+        margin-top: 1rem;
+        border-top: 3px solid var(--accent);
+        padding-top: 0.85rem;
+      }
+      .brief-head { position: relative; padding-right: 7rem; }
+      .validation {
+        position: absolute;
+        right: 0;
+        top: 0.15rem;
+        padding: 0.15rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.68rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+      .validation.is-grounded { color: var(--live); border: 1px solid var(--live); }
+      .validation.is-review { color: var(--warn); border: 1px solid var(--warn); }
+      .brief-summary { font-family: var(--serif); font-size: 1.05rem; line-height: 1.5; }
+      .brief-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.8rem;
+      }
+      .brief-grid section {
+        padding: 0.75rem;
+        border: 1px solid var(--rule);
+        border-radius: 5px;
+        background: rgba(250, 247, 240, 0.76);
+      }
+      .brief-grid h4 { margin: 0 0 0.4rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
+      .brief-grid p, .brief-grid ul { margin: 0; font-size: 0.86rem; }
+      .brief-grid ul { padding-left: 1.1rem; }
+      .citations { margin-top: 0.9rem; }
+      .citations summary { cursor: pointer; font-weight: 900; }
+      .citations ol { padding-left: 1.2rem; }
+      .citations li { margin: 0.6rem 0; font-size: 0.84rem; }
+      .citations li span { display: inline-block; margin-left: 0.4rem; color: var(--accent); font-family: var(--mono); font-size: 0.68rem; }
+      .citations li p { margin: 0.25rem 0 0; color: var(--muted); }
+      .validation-ok { color: var(--live); font-size: 0.82rem; font-weight: 800; }
+      .validation-problems {
+        padding: 0.65rem;
+        border: 1px solid var(--warn);
+        background: rgba(163, 106, 0, 0.08);
+        font-size: 0.82rem;
+      }
+      .provenance {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.55rem;
+        margin: 1rem 0 0;
+        padding-top: 0.7rem;
+        border-top: 1px solid var(--rule);
+      }
+      .provenance dt { color: var(--muted); font-size: 0.68rem; text-transform: uppercase; }
+      .provenance dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); font-size: 0.7rem; }
+      .methodology-note {
+        display: grid;
+        grid-template-columns: 0.9fr 1.1fr;
+        gap: 1.4rem;
+        margin: 2rem 0;
+        padding: 1.2rem;
+      }
+      .methodology-note p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+      .morning-footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        border-top: 1px solid var(--rule);
+        padding-top: 1rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      .morning-footer p { max-width: 48rem; margin: 0; }
+
+      @media (max-width: 880px) {
+        .morning-hero-grid, .workgrid, .methodology-note { grid-template-columns: 1fr; }
+        .primitive-strip { grid-template-columns: 1fr; }
+        .class-board { grid-template-columns: repeat(2, 1fr); }
+        .workdesk-head { display: grid; }
+        .worksearch input { width: 100%; }
+        .detail-panel { position: static; }
+        .rows-list { max-height: 26rem; }
+        .brief-grid, .provenance { grid-template-columns: 1fr; }
+        .evidence-list div { grid-template-columns: 1fr; gap: 0.1rem; }
+        .morning-navlinks { display: none; }
+      }
+    </style>
+  </body>
+</html>
