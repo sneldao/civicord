@@ -1,12 +1,14 @@
 # Hackathon entries
 
-> **Current opportunity stack, 2026-11-25:** TapeOut Accelerate is the only open
-> build-focused timed hackathon under active consideration, and it is
-> conditional backup work — see
-> [tapeout-accelerate.md](tapeout-accelerate.md). The larger strategic
-> opportunity remains the NLnet grant in §4. Amazon's submission window has
-> passed; HackerNoon Round 2 remains open as a writing deadline; Anna remains
-> an uncommitted strategic question.
+> **Current opportunity stack, 2026-12-15:** the **Archil Holiday Hackathon**
+> is the only open build-focused timed hackathon under active consideration,
+> and it is a hard-timeboxed same-day exception because submissions close at
+> 07:59 GMT — see [archil-holiday-hackathon.md](archil-holiday-hackathon.md).
+> It may proceed only as the reusable evidence-refresh worker defined there,
+> with a 30–45 minute access-proof abort gate. TapeOut Accelerate's window has
+> passed; the larger strategic opportunity remains the submitted NLnet grant.
+> Amazon's submission window has passed; HackerNoon Round 2 remains open as a
+> writing deadline; Anna remains an uncommitted strategic question.
 > Separately — not a hackathon — Zapier Build Week's free-call window
 > (250 MCP calls/day until 5 Jan 2027) is a zero-cost prototype rail for the
 > journalist digest the outreach strategy needs: see
@@ -21,6 +23,24 @@ good use of Civicord time.
 Everything else found in the same sweep is listed under "not entering" further
 down, with the one-line reason, so nobody has to re-research it.
 
+
+---
+
+## Archil Holiday Hackathon — live same-day sprint
+
+|| |
+|---|---|
+| Window | **3–14 Dec 2026**; submissions close **14 Dec 11:59pm PT = 15 Dec 07:59 GMT** |
+| Prize pool | 1 Mac mini, 3 pairs of headphones, and 5 × $2,000 Archil-credit prizes; every entrant receives $100 in credits |
+| Existing projects | New work must be built during the hackathon; libraries, templates and existing tools may be reused |
+| Requirements | Archil usage, public GitHub repo with README, public/unlisted YouTube demo, and an X post tagging `@archildata` with `#ArchilHolidayHack` |
+| Fit | Strong if and only if it stays a reusable evidence-refresh worker: host-aware sharded website re-checks writing durable artifacts to an Archil disk |
+| Status | **Conditionally entering.** Canonical operating plan, abort gates and non-goals: [archil-holiday-hackathon.md](archil-holiday-hackathon.md) |
+
+This is not a canonical-storage migration and not an archival-permanence claim.
+The entry is the hackathon-new orchestration around Civicord's existing
+robots-aware recrawl protocol. Abort if the Archil access spike does not prove
+auth, disk write/read and networked `disk.exec` within 30–45 minutes.
 
 ---
 

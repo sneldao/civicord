@@ -16,6 +16,8 @@ web-monitoring and the Library of Congress's Elections Web Archive — see
 
 ## Status
 
+**2026-12-15 UTC · Archil evidence-refresh agent built and full roster run completed.** For the Archil Holiday Hackathon, `scripts/archil/` now fans the committed UK roster across serverless Archil microVMs: 2,136 unique URLs (2,375 candidate rows) split into 72 host-aware shards, each fetched once through the existing robots-aware `recrawl-v1` protocol, with durable JSONL, normalized-text and digest artifacts on shared disk `dsk-00000000002bb44a`. The full run returned **72/72 shards, zero worker errors, 1,127 normalized bodies**; status counts were 1,127 live, 432 http_error, 338 dns_error, 105 connection_error, 69 timeout, 62 robot_denied, 3 other_error, with **598 candidate rows** changed against the prior published audit. This is operational refresh evidence, not a permanence or removal claim. Operating record and caveats: [docs/archil-holiday-hackathon.md](docs/archil-holiday-hackathon.md).
+
 **2026-12-14 UTC · NLnet Restack application submitted — code `2027-01-1c5`.**
 €23,400 over four work packages (vantage hardening, claim-flow
 productionising, May-2027 locals exercise, France proof), filled from
@@ -271,6 +273,27 @@ cd mcp && npm install && npm start   # http://127.0.0.1:8787/mcp
 npm run check                        # contract checks against the running server
 ```
 
+### Archil evidence refresh
+
+The `scripts/archil/` worker fans the committed candidate roster out across
+serverless Archil microVMs, stores durable evidence artifacts on an Archil disk,
+and merges a steward digest. It reuses `civicord.recrawl`: robots.txt is
+respected, duplicate URLs shared by several candidates are fetched once, hosts
+are kept inside one shard, and normalized text is stored instead of raw HTML.
+
+```bash
+npm install                          # installs the pinned `disk` SDK
+# ARCHIL_API_KEY and ARCHIL_REGION belong in .env — never commit them
+node --test scripts/archil/test-refresh-lib.mjs
+node scripts/archil/run-refresh.mjs --limit 12 --shards 2 --parallel 2   # bounded proof
+node scripts/archil/run-refresh.mjs --shards 72 --parallel 12            # full roster
+```
+
+Each run writes `evidence-refresh.jsonl`, `summary.json`, and
+`steward-digest.md` both to the Archil disk under `civicord-refresh/<run-id>/`
+and locally under `data/out/archil_refresh_<run-id>/` (gitignored). The Archil
+hackathon operating record is [docs/archil-holiday-hackathon.md](docs/archil-holiday-hackathon.md).
+
 The frontend works out of the box on a fresh clone: a prebuilt
 `frontend/src/data/candidates.json` snapshot is committed and used whenever
 `data/out/*.csv` is absent. Run the pipeline first if you want the frontend
@@ -306,6 +329,7 @@ Deployed via Cloudflare Pages (https://civicord.pages.dev); see
 | [docs/significance-labelling.md](docs/significance-labelling.md) | The "politically relevant vs arbitrary" calibration: ten-record instrument + why our signals are a precision problem |
 | [docs/outreach.md](docs/outreach.md) | Partner strategy and draft outreach emails |
 | [docs/hackathons.md](docs/hackathons.md) | Entries and grants we're eligible for, with quoted rule text and current priority |
+| [docs/archil-holiday-hackathon.md](docs/archil-holiday-hackathon.md) | Archil evidence-refresh sprint — decision record, abort gates, crawl etiquette, proof status and submission checklist |
 | [docs/nlnet-ois.md](docs/nlnet-ois.md) · [docs/nlnet-application.md](docs/nlnet-application.md) | NLnet Restack — eligibility analysis + paste-ready application (€23,400, deadline 3 Jan 2027) with operator submission runbook |
 | [docs/zapier-build-week.md](docs/zapier-build-week.md) | Zero-cost Zapier Build Week prototype rail for the journalist digest; limits and handoff criteria |
 | [docs/tapeout-accelerate.md](docs/tapeout-accelerate.md) | X Layer TapeOut/DeWEB mirror strategy and live publication evidence — constraints, cohort, transactions, verification model and stop rule |

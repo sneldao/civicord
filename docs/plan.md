@@ -1,11 +1,19 @@
 # Plan
 
-Delivery phases, current priorities, and risks. Last updated 2026-12-14 UTC
-(NLnet submitted, Campaign Lab engaged, steward digest + claim path shipped).
+Delivery phases, current priorities, and risks. Last updated 2026-12-15 UTC
+(Archil same-day sprint gated; NLnet submitted, Campaign Lab engaged).
 
 > **2026-11-25 update — current priorities.** The Sept sprint plan below is
 > historical. The live opportunity stack, ranked (full reasoning in
 > [hackathons.md](hackathons.md) and [personas.md](personas.md)):
+>
+> **Timed exception, 2026-12-15:** the Archil Holiday Hackathon is a
+> same-day, hard-timeboxed infrastructure sprint, not a reordering of this
+> stack. It may consume only the hours before its 07:59 GMT deadline and only
+> if the access proof passes; canonical plan and abort gates:
+> [archil-holiday-hackathon.md](archil-holiday-hackathon.md). The intended
+> output doubles as item 3 infrastructure (repeatable evidence refresh), not
+> as a detached demo.
 >
 > 1. **Send the outreach drafts** — Campaign Lab follow-up **sent + replied
 >    2026-12-14** (NLnet support letter agreed; will distribute
