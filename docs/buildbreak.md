@@ -96,14 +96,14 @@ Completed:
 - `/`, `/morning`, `/watch` and `/steward` verified live;
 - `/watch` verified against production Convex on desktop and mobile;
 - `hackathon.md` created with Convex + Daytona evidence;
-- GitHub repository confirmed public.
+- GitHub repository confirmed public;
+- implementation and build log committed and pushed to `main`.
 
 Still required:
 
-1. Commit and push `hackathon.md`, docs and the implementation.
-2. Sign in at <https://buildbreak.sh> and submit the live URL plus repo before
+1. Sign in at <https://buildbreak.sh> and submit the live URL plus repo before
    the Week 1 deadline.
-3. In the submission copy, describe Daytona honestly as reproducible build /
+2. In the submission copy, describe Daytona honestly as reproducible build /
    verification tooling, not as a user-facing runtime feature.
 
 ## Non-goals for Week 1
