@@ -97,13 +97,14 @@ Times are GMT on 2026-12-15.
 
 ## Submission checklist
 
-- [ ] Public GitHub repo contains the new Archil worker/orchestrator code.
+- [x] Public GitHub repo contains the new Archil worker/orchestrator code.
 - [x] README says what the project does, how to run it, and exactly how Archil
       is used.
-- [ ] Demo video is public or unlisted on YouTube and shows the run working.
+- [x] Demo video is unlisted on YouTube and shows the run working:
+      <https://youtu.be/zQ9zKHrj-Zc>. Upload/processing checks completed with no issues found.
 - [ ] X post links the repo and video, tags `@archildata`, and uses
       `#ArchilHolidayHack`.
-- [ ] The demo distinguishes measured evidence from prior audit state and does
+- [x] The demo distinguishes measured evidence from prior audit state and does
       not overclaim permanence, completeness, or archival status.
 
 ## Operational notes

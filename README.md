@@ -293,6 +293,7 @@ Each run writes `evidence-refresh.jsonl`, `summary.json`, and
 `steward-digest.md` both to the Archil disk under `civicord-refresh/<run-id>/`
 and locally under `data/out/archil_refresh_<run-id>/` (gitignored). The Archil
 hackathon operating record is [docs/archil-holiday-hackathon.md](docs/archil-holiday-hackathon.md).
+Demo video (unlisted): [Civicord × Archil evidence refresh](https://youtu.be/zQ9zKHrj-Zc).
 
 The frontend works out of the box on a fresh clone: a prebuilt
 `frontend/src/data/candidates.json` snapshot is committed and used whenever
