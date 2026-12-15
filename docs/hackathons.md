@@ -35,7 +35,7 @@ down, with the one-line reason, so nobody has to re-research it.
 | Required primitive | Netlify AI Gateway or Netlify Database as a core feature |
 | Existing-project boundary | Civicord itself predates the window, so the entry must be a genuinely new focused surface and workflow built for Week 2, using the owner's existing open data/components as substrate |
 | Fit | Strong if narrow: a morning evidence desk that converts the fresh nationwide refresh into a cited human-review worklist |
-| Status | **Production candidate live and verified.** Canonical scope, primitive contract, deployment evidence, submission copy and owner-action boundary: [netlify-unwrapped-week2.md](netlify-unwrapped-week2.md) |
+| Status | **Submitted before the deadline.** Canonical scope, primitive contract, deployment evidence, submission copy and freeze boundary: [netlify-unwrapped-week2.md](netlify-unwrapped-week2.md) |
 
 Do not expand this into a platform migration. The deployable unit is the
 Morning Ledger surface, its serverless evidence-brief path, and enough visible

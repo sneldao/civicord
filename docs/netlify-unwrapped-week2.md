@@ -134,6 +134,13 @@ Deployment notes:
 - Do not redeploy after the Week 2 deadline unless Netlify's rules permit it;
   the current production deploy is the submission candidate.
 
+## Submission status
+
+**Submitted by the owner at about 2026-12-15 06:38 UTC**, before the Week 2
+deadline. The production candidate remains
+<https://civicord-morning-sportwarren.netlify.app/>. Do not redeploy production
+until Netlify's winner-announcement/rules window permits it.
+
 ## Submission form copy
 
 The final legal agreement and account authentication must be completed by the
