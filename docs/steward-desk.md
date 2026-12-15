@@ -2,14 +2,21 @@
 
 > Status 2026-12-15: **approved as the next bounded product exploration**.
 > Start with backend-independent evidence operations and a read-only Watchroom.
-> Do not connect Civicord to Convex until the owner has signed the CLI into the
-> intended Convex account. Convex, if used, is a derived operational layer —
-> never the canonical evidence store.
+> Convex is a derived operational layer — never the canonical evidence store.
 >
 > Implementation state: the first backend-independent `/watch` prototype now
 > renders the immutable December evidence events, default triage states and
 > explicit operational boundaries. It is still read-only; no shared review
 > writes or notifications exist yet.
+>
+> Convex state: the owner has confirmed `thepapajams@gmail.com` as the intended
+> account and team `papa-jams-17d93` as the Civicord boundary. Project
+> `civicord` now has a cloud development deployment with the initial immutable
+> `importRuns` / `evidenceEvents` schema deployed. The December snapshot was
+> imported idempotently: 598 evidence events, with repeat import producing 598
+> skips and 0 conflicts. Local deployment selection lives only in the ignored
+> `frontend/.env.local`; no tokens, admin keys or production deployment are
+> committed. The public frontend does not depend on Convex yet.
 
 ## The missing loop
 
@@ -207,6 +214,29 @@ The operational flow should be:
 5. A later fetch either restores the row to routine or strengthens the lead.
 6. If a candidate or roster steward supplies a correction, link that correction
    to the event. The original fetch evidence is never edited.
+
+## Convex operational runbook
+
+The first Convex backend is intentionally narrow:
+
+- `importRuns` records immutable import provenance;
+- `evidenceEvents` stores derived, append-only evidence rows keyed by `rowKey`;
+- import mutations are internal functions, callable by the authenticated CLI or
+  dashboard but not public browser clients;
+- read queries are public because the underlying evidence rows are public;
+- no review-state writes, notifications, contact data or private notes exist.
+
+Useful commands from `frontend/`:
+
+```bash
+npm run convex:sync             # push/typecheck the dev backend once
+npm run convex:import-evidence  # idempotent December snapshot import
+```
+
+The canonical artifact remains `frontend/src/data/morning-ledger.json` plus its
+hash in `frontend/src/data/evidence-ops-manifest.json`. Convex is a disposable
+derived index. Do not deploy or wire a production Convex deployment until the
+public read-path boundary and build/runtime configuration have been reviewed.
 
 ## Conceptual data model
 

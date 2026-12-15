@@ -5,6 +5,9 @@
 > partner set matches a surface that is independently useful to Civicord, and
 > only after the higher-priority outreach sends are moving. Canonical product
 > plan for the possible watch/alert surface: [steward-desk.md](steward-desk.md).
+> Implementation update: a Convex development backend and idempotent evidence
+> import now exist, but there is still no live Convex-backed user surface,
+> partner integration, production deployment or entry decision.
 
 ## Event facts
 

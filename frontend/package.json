@@ -10,13 +10,16 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "npm run build && node scripts/check-links.mjs"
+    "test": "npm run build && node scripts/check-links.mjs",
+    "convex:sync": "convex dev --once --typecheck enable",
+    "convex:import-evidence": "node scripts/import-evidence-ops-convex.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
     "@netlify/database": "^2.0.4",
     "@netlify/vite-plugin": "3.1.0",
     "astro": "^7.3.1",
+    "convex": "1.51.1",
     "csv-parse": "^7.0.2",
     "openai": "7.70.0"
   },
