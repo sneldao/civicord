@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import MorningEvidenceAtlas from "../components/MorningEvidenceAtlas.astro";
 import ledger from "../data/morning-ledger.json";
 
 const rows = ledger.rows.slice(0, 140);
@@ -22,6 +23,7 @@ const classOrder = [
   "status-shift",
   "attestation-shift",
 ];
+const maxClassCount = Math.max(...classOrder.map((key) => totals.classCounts[key] ?? 0), 1);
 const live = totals.statusCounts.live ?? 0;
 const livePct = Math.round((live / totals.uniqueUrls) * 100);
 const checkedDate = new Date(`${ledger.source.checkedAt}T00:00:00Z`).toLocaleDateString("en-GB", {
@@ -68,9 +70,8 @@ const checkedDate = new Date(`${ledger.source.checkedAt}T00:00:00Z`).toLocaleDat
           <p class="morning-kicker">Morning Ledger · {checkedDate}</p>
           <h1 id="page-title">What changed on the campaign web while you slept?</h1>
           <p class="morning-lede">
-            A nationwide refresh becomes a review-ready worklist. Pick a row, inspect the
-            evidence, then let Netlify AI Gateway draft a bounded brief — every claim tied
-            back to the public record.
+            A nationwide refresh becomes a visual evidence atlas and a review-ready worklist.
+            Inspect the record first; AI only drafts inside that boundary.
           </p>
           <div class="morning-actions" role="group" aria-label="Primary actions">
             <a class="btn-primary" href="#worklist">Open today’s worklist</a>
@@ -120,9 +121,11 @@ const checkedDate = new Date(`${ledger.source.checkedAt}T00:00:00Z`).toLocaleDat
         </div>
       </section>
 
+      <MorningEvidenceAtlas />
+
       <section class="class-board" aria-label="Review classes">
         {classOrder.filter((key) => totals.classCounts[key]).map((key) => (
-          <button type="button" class="class-tile" data-class-filter={key}>
+          <button type="button" class="class-tile" data-class-filter={key} style={`--class-w:${Math.round(((totals.classCounts[key] ?? 0) / maxClassCount) * 100)}%`}>
             <span>{classLabels[key]}</span>
             <b>{totals.classCounts[key]}</b>
           </button>
@@ -189,13 +192,11 @@ const checkedDate = new Date(`${ledger.source.checkedAt}T00:00:00Z`).toLocaleDat
           <p class="section-kicker">Why the caveats are the product</p>
           <h2 id="method-title">AI drafts. The record decides what may be said.</h2>
         </div>
-        <p>
-          A status change means the URL behaved differently during this fetch. It does not prove a
-          campaign intentionally removed material. Robot denials may be bot protection; redirects may
-          be routine; host changes may be takeovers, repointing, expired domains or ordinary migration.
-          Morning Ledger therefore treats the model as a drafting assistant and the database rows as
-          the evidence boundary.
-        </p>
+        <div class="caveat-grid" aria-label="Evidence caveats">
+          <div><b>Robots ≠ removal</b><span>Bot protection can deny a fetch.</span></div>
+          <div><b>Redirects ≠ intent</b><span>Routine migration and repointing look similar.</span></div>
+          <div><b>Host movement = inspect</b><span>It is a lead, not a finding.</span></div>
+        </div>
       </section>
     </main>
 
@@ -515,6 +516,192 @@ const checkedDate = new Date(`${ledger.source.checkedAt}T00:00:00Z`).toLocaleDat
       }
       .primitive-strip > div { padding: 0.8rem; background: var(--paper); }
       .primitive-strip b { display: block; font-size: 0.84rem; line-height: 1.35; }
+      .evidence-atlas {
+        margin: 1.35rem 0 1.55rem;
+        border-top: 3px solid var(--ink);
+        padding-top: 1rem;
+      }
+      .atlas-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 1.5rem;
+        margin-bottom: 0.9rem;
+      }
+      .atlas-head h2 {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: clamp(1.8rem, 3vw, 2.5rem);
+        letter-spacing: -0.03em;
+      }
+      .atlas-head > p {
+        max-width: 27rem;
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+        text-align: right;
+      }
+      .atlas-grid {
+        display: grid;
+        grid-template-columns: minmax(290px, 0.86fr) minmax(360px, 1.14fr);
+        gap: 1rem;
+        align-items: start;
+      }
+      .atlas-card {
+        position: relative;
+        min-width: 0;
+        border: 1.5px solid var(--ink);
+        border-radius: 8px;
+        background: rgba(255, 252, 246, 0.82);
+        padding: 0.9rem;
+        box-shadow: 0 12px 32px rgba(28, 36, 52, 0.07);
+      }
+      .atlas-card-head {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 0.65rem;
+      }
+      .atlas-card-head h3 {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 1.45rem;
+        letter-spacing: -0.025em;
+      }
+      .atlas-card-head > b {
+        flex: none;
+        padding: 0.18rem 0.55rem;
+        border: 1px solid var(--accent);
+        border-radius: 999px;
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+      }
+      .atlas-map-svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--rule);
+        border-radius: 5px;
+        background: linear-gradient(180deg, #f5efe2, #fbf8f1);
+      }
+      .atlas-hex polygon {
+        fill: rgba(91, 100, 114, 0.08);
+        transition: fill 140ms var(--ease-out), opacity 140ms var(--ease-out);
+      }
+      .atlas-hex.count-1 polygon { fill: rgba(199, 58, 29, 0.3); }
+      .atlas-hex.count-2 polygon { fill: rgba(199, 58, 29, 0.46); }
+      .atlas-hex.count-3 polygon { fill: rgba(199, 58, 29, 0.62); }
+      .atlas-hex.count-4 polygon { fill: rgba(199, 58, 29, 0.78); }
+      .atlas-hex circle { fill: var(--ink); opacity: 0.7; pointer-events: none; }
+      .atlas-hex:hover polygon { fill: var(--accent); }
+      .atlas-tip {
+        position: absolute;
+        z-index: 3;
+        max-width: 13rem;
+        padding: 0.32rem 0.55rem;
+        border-radius: 999px;
+        background: rgba(28, 36, 52, 0.93);
+        color: #fff;
+        font-size: 0.72rem;
+        font-weight: 800;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+      .atlas-tip[hidden] { display: none; }
+      .atlas-map-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem 0.8rem;
+        margin-top: 0.55rem;
+        color: var(--muted);
+        font-size: 0.73rem;
+      }
+      .atlas-map-meta span, .mix-legend span { display: inline-flex; align-items: center; gap: 0.32rem; }
+      .atlas-key, .mix-legend i {
+        display: inline-block;
+        width: 0.7rem;
+        height: 0.7rem;
+        border-radius: 2px;
+        border: 1px solid var(--ink);
+      }
+      .key-one { background: rgba(199, 58, 29, 0.2); }
+      .key-many { background: rgba(199, 58, 29, 0.55); }
+      .key-empty { background: rgba(91, 100, 114, 0.08); }
+      .atlas-note {
+        margin: 0.55rem 0 0;
+        color: var(--muted);
+        font-size: 0.77rem;
+        line-height: 1.35;
+      }
+      .top-seats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin-top: 0.65rem;
+      }
+      .top-seats span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.34rem;
+        padding: 0.16rem 0.45rem;
+        border: 1px solid var(--rule);
+        border-radius: 999px;
+        background: rgba(250, 247, 240, 0.85);
+        color: var(--muted);
+        font-size: 0.68rem;
+      }
+      .top-seats b { color: var(--accent); font-family: var(--mono); }
+      .matrix-scroll { overflow-x: auto; padding-bottom: 0.2rem; }
+      .transition-matrix {
+        width: 100%;
+        min-width: 32rem;
+        border-collapse: separate;
+        border-spacing: 0.22rem;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+      }
+      .transition-matrix th {
+        color: var(--muted);
+        font-size: 0.62rem;
+        font-weight: 800;
+        text-align: left;
+        white-space: nowrap;
+      }
+      .transition-matrix thead th { text-align: center; }
+      .transition-matrix td {
+        min-width: 3.25rem;
+        height: 2.7rem;
+        border: 1px solid rgba(226, 220, 205, 0.9);
+        border-radius: 4px;
+        background: rgba(199, 58, 29, var(--heat));
+        color: var(--ink);
+        font-weight: 800;
+        text-align: center;
+      }
+      .transition-matrix td:not(.has-count) { background: rgba(91, 100, 114, 0.035); }
+      .review-mix { margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--rule); }
+      .mix-bar {
+        display: flex;
+        height: 0.8rem;
+        overflow: hidden;
+        border: 1px solid var(--ink);
+        border-radius: 999px;
+        background: var(--paper-deep);
+      }
+      .mix-bar span { width: var(--mix-w); background: var(--mix-color); }
+      .mix-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem 0.8rem;
+        margin-top: 0.45rem;
+        color: var(--muted);
+        font-size: 0.72rem;
+      }
+      .mix-legend i { border-color: transparent; background: var(--mix-color); }
+      .mix-legend b { color: var(--ink); font-family: var(--mono); }
       .class-board {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -522,7 +709,9 @@ const checkedDate = new Date(`${ledger.source.checkedAt}T00:00:00Z`).toLocaleDat
         margin: 1.4rem 0 1.8rem;
       }
       .class-tile {
+        position: relative;
         min-height: 5rem;
+        overflow: hidden;
         padding: 0.75rem;
         border: 1px solid var(--rule);
         border-radius: 6px;
@@ -530,6 +719,16 @@ const checkedDate = new Date(`${ledger.source.checkedAt}T00:00:00Z`).toLocaleDat
         color: var(--ink);
         text-align: left;
         cursor: pointer;
+      }
+      .class-tile::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: var(--class-w);
+        height: 0.24rem;
+        background: var(--accent);
+        opacity: 0.72;
       }
       .class-tile span { display: block; min-height: 2.2em; color: var(--muted); font-size: 0.78rem; font-weight: 700; }
       .class-tile b { font-family: var(--serif); font-size: 1.75rem; line-height: 1; }
@@ -702,7 +901,21 @@ const checkedDate = new Date(`${ledger.source.checkedAt}T00:00:00Z`).toLocaleDat
         margin: 2rem 0;
         padding: 1.2rem;
       }
-      .methodology-note p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+      .caveat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.65rem;
+      }
+      .caveat-grid div {
+        min-height: 6rem;
+        padding: 0.75rem;
+        border: 1px solid var(--rule);
+        border-left: 4px solid var(--accent);
+        border-radius: 5px;
+        background: rgba(250, 247, 240, 0.76);
+      }
+      .caveat-grid b { display: block; font-family: var(--serif); font-size: 1.05rem; }
+      .caveat-grid span { display: block; margin-top: 0.35rem; color: var(--muted); font-size: 0.82rem; line-height: 1.35; }
       .morning-footer {
         display: flex;
         justify-content: space-between;
@@ -715,7 +928,9 @@ const checkedDate = new Date(`${ledger.source.checkedAt}T00:00:00Z`).toLocaleDat
       .morning-footer p { max-width: 48rem; margin: 0; }
 
       @media (max-width: 880px) {
-        .morning-hero-grid, .workgrid, .methodology-note { grid-template-columns: 1fr; }
+        .morning-hero-grid, .workgrid, .methodology-note, .atlas-grid, .caveat-grid { grid-template-columns: 1fr; }
+        .atlas-head { display: block; }
+        .atlas-head > p { margin-top: 0.4rem; text-align: left; }
         .primitive-strip { grid-template-columns: 1fr; }
         .class-board { grid-template-columns: repeat(2, 1fr); }
         .workdesk-head { display: grid; }

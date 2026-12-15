@@ -11,7 +11,10 @@ export default defineConfig({
   site: process.env.SITE_URL || "https://civicord.pages.dev",
   integrations: [sitemap()],
   vite: {
-    plugins: [netlify(), correctionsQueuePlugin(fileURLToPath(new URL(".", import.meta.url)))],
+    plugins: [
+      netlify({ edgeFunctions: { enabled: false } }),
+      correctionsQueuePlugin(fileURLToPath(new URL(".", import.meta.url))),
+    ],
   },
   // Viewport-scoped prefetch: links prefetch when they near the viewport
   // instead of just on hover — keeps the 2,375-row ledger from becoming a

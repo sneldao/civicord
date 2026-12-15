@@ -1,0 +1,218 @@
+---
+import hexDataImport from "../data/hexes.json";
+import ledger from "../data/morning-ledger.json";
+import { slugify } from "../lib/slug";
+
+interface HexEntry {
+  slug: string;
+  name: string;
+  points: [number, number][];
+  center: [number, number];
+}
+
+let hexData: { viewBox: string; width: number; hexes: HexEntry[] } = { viewBox: "0 0 700 1000", width: 700, hexes: [] };
+const raw: any = hexDataImport as any;
+if (raw && Array.isArray(raw.hexes)) hexData = raw;
+else if (Array.isArray(raw?.default?.hexes)) hexData = raw.default;
+const { hexes, viewBox, width } = hexData;
+
+const pointsStr = (pts: [number, number][]) => pts.map(([x, y]) => `${x},${y}`).join(" ");
+const hexBySlug = new Map(hexes.map((hex) => [hex.slug, hex]));
+const seatCounts = new Map<string, number>();
+let mappedRows = 0;
+for (const row of ledger.rows) {
+  const slug = slugify(String(row.post ?? ""));
+  if (!hexBySlug.has(slug)) continue;
+  mappedRows += 1;
+  seatCounts.set(slug, (seatCounts.get(slug) ?? 0) + 1);
+}
+const unmappedRows = ledger.rows.length - mappedRows;
+const mappedSeats = seatCounts.size;
+const topSeats = [...seatCounts.entries()]
+  .map(([slug, count]) => ({ name: hexBySlug.get(slug)?.name ?? slug, count }))
+  .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+  .slice(0, 5);
+const dotOffsets = [[0, 0], [5200, 9000], [-5200, -9000], [0, 9000]];
+
+const statusOrder = ["live", "http_error", "dns_error", "connection_error", "timeout", "robot_denied", "other_error"];
+const statusShort = {
+  live: "live",
+  http_error: "HTTP err",
+  dns_error: "DNS err",
+  connection_error: "conn err",
+  timeout: "timeout",
+  robot_denied: "robots",
+  other_error: "other",
+};
+const matrix = new Map<string, number>();
+let maxTransition = 1;
+for (const row of ledger.rows) {
+  const key = `${row.priorStatus}|${row.currentStatus}`;
+  const next = (matrix.get(key) ?? 0) + 1;
+  matrix.set(key, next);
+  if (next > maxTransition) maxTransition = next;
+}
+const heat = (count: number) => count ? (0.08 + 0.72 * Math.sqrt(count / maxTransition)).toFixed(3) : "0";
+
+const classOrder = [
+  "newly-unreachable",
+  "domain-signal",
+  "restored-or-repointed",
+  "access-blocked",
+  "redirect-shift",
+  "status-shift",
+  "attestation-shift",
+];
+const classLabels = {
+  "newly-unreachable": "Newly unreachable",
+  "domain-signal": "Domain signal",
+  "restored-or-repointed": "Restored / repointed",
+  "access-blocked": "Access blocked",
+  "redirect-shift": "Redirect shift",
+  "attestation-shift": "Attestation shift",
+  "status-shift": "Status shift",
+};
+const classColors = {
+  "newly-unreachable": "#b4361e",
+  "domain-signal": "#d95f02",
+  "restored-or-repointed": "#227a4b",
+  "access-blocked": "#a36a00",
+  "redirect-shift": "#6f5aa8",
+  "status-shift": "#5b6472",
+  "attestation-shift": "#2878a0",
+};
+const mixEntries = classOrder
+  .map((key) => ({ key, label: classLabels[key], count: ledger.totals.classCounts[key] ?? 0, color: classColors[key] }))
+  .filter((entry) => entry.count > 0);
+---
+
+<section class="evidence-atlas" aria-labelledby="atlas-title">
+  <div class="atlas-head">
+    <div>
+      <p class="section-kicker">Evidence atlas</p>
+      <h2 id="atlas-title">Shape first. Rows second.</h2>
+    </div>
+    <p>All {ledger.rows.length} changed rows, compressed into geography, movement and review mix.</p>
+  </div>
+
+  <div class="atlas-grid">
+    <article class="atlas-card atlas-map-card" aria-labelledby="atlas-map-title">
+      <div class="atlas-card-head">
+        <div>
+          <span class="primitive-label">Geographic signal</span>
+          <h3 id="atlas-map-title">Westminster-seat imprint</h3>
+        </div>
+        <b>{mappedRows} rows</b>
+      </div>
+      <svg
+        class="atlas-map-svg"
+        viewBox={viewBox}
+        role="img"
+        aria-label={`Hex map showing ${mappedRows} changed rows across ${mappedSeats} Westminster constituencies`}
+        preserveAspectRatio="xMidYMid meet"
+      >
+        <title>Westminster constituencies with December operational-refresh signals</title>
+        {hexes.map((hex) => {
+          const count = seatCounts.get(hex.slug) ?? 0;
+          return (
+            <g class={`atlas-hex count-${Math.min(count, 4)}`} data-seat={hex.name} data-count={count}>
+              <title>{count ? `${hex.name}: ${count} changed ${count === 1 ? "row" : "rows"}` : `${hex.name}: no changed Westminster rows`}</title>
+              <polygon
+                points={pointsStr(hex.points)}
+                stroke="var(--paper)"
+                stroke-width={Math.max(900, width * 0.0015)}
+                stroke-linejoin="round"
+              />
+              {count > 0 && Array.from({ length: count }).map((_, i) => {
+                const [dx, dy] = dotOffsets[i] ?? [0, 0];
+                return <circle cx={hex.center[0] + dx} cy={hex.center[1] + dy} r={count === 1 ? 4300 : 3300} />;
+              })}
+            </g>
+          );
+        })}
+      </svg>
+      <div class="atlas-tip" hidden></div>
+      <div class="atlas-map-meta">
+        <span><i class="atlas-key key-one"></i> 1 row</span>
+        <span><i class="atlas-key key-many"></i> 2–4 rows</span>
+        <span><i class="atlas-key key-empty"></i> no mapped signal</span>
+      </div>
+      <p class="atlas-note">
+        Exact Westminster-seat matches only. {unmappedRows} local, regional and police-area rows sit outside this geometry.
+      </p>
+      <div class="top-seats" aria-label="Most affected mapped seats">
+        {topSeats.map((seat) => <span><b>{seat.count}</b>{seat.name}</span>)}
+      </div>
+    </article>
+
+    <article class="atlas-card atlas-matrix-card" aria-labelledby="atlas-matrix-title">
+      <div class="atlas-card-head">
+        <div>
+          <span class="primitive-label">Fetch movement</span>
+          <h3 id="atlas-matrix-title">September → December</h3>
+        </div>
+        <b>{ledger.rows.length} rows</b>
+      </div>
+      <div class="matrix-scroll">
+        <table class="transition-matrix">
+          <caption class="visually-hidden">Count of changed rows by prior audit status and December fetch status</caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="visually-hidden">prior status</span></th>
+              {statusOrder.map((status) => <th scope="col">{statusShort[status]}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {statusOrder.map((prior) => (
+              <tr>
+                <th scope="row">{statusShort[prior]}</th>
+                {statusOrder.map((current) => {
+                  const count = matrix.get(`${prior}|${current}`) ?? 0;
+                  return <td class={count ? "has-count" : ""} style={`--heat:${heat(count)}`}>{count || ""}</td>;
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="atlas-note">Rows are the September audit; columns are the December fetch. Diagonal cells mean the status stayed put while the URL or redirect state moved.</p>
+      <div class="review-mix" aria-label="Review-class mix">
+        <div class="mix-bar" aria-hidden="true">
+          {mixEntries.map((entry) => (
+            <span style={`--mix-w:${((entry.count / ledger.rows.length) * 100).toFixed(2)}%; --mix-color:${entry.color}`}></span>
+          ))}
+        </div>
+        <div class="mix-legend">
+          {mixEntries.map((entry) => (
+            <span><i style={`--mix-color:${entry.color}`}></i>{entry.label} <b>{entry.count}</b></span>
+          ))}
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    (() => {
+      const card = document.querySelector<HTMLElement>(".atlas-map-card");
+      const tip = document.querySelector<HTMLElement>(".atlas-tip");
+      if (!card || !tip) return;
+      card.addEventListener("pointermove", (event: PointerEvent) => {
+        const hex = event.target instanceof Element ? event.target.closest(".atlas-hex") : null;
+        if (!hex) {
+          tip.hidden = true;
+          return;
+        }
+        const count = Number(hex.getAttribute("data-count") || 0);
+        const seat = hex.getAttribute("data-seat") || "Seat";
+        tip.textContent = count
+          ? `${seat} — ${count} changed ${count === 1 ? "row" : "rows"}`
+          : `${seat} — no mapped December signal`;
+        const rect = card.getBoundingClientRect();
+        tip.style.left = `${Math.min(event.clientX - rect.left + 12, Math.max(12, rect.width - 210))}px`;
+        tip.style.top = `${event.clientY - rect.top + 12}px`;
+        tip.hidden = false;
+      });
+      card.addEventListener("pointerleave", () => { tip.hidden = true; });
+    })();
+  </script>
+</section>
