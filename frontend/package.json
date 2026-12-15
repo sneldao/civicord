@@ -12,7 +12,10 @@
     "check": "astro check",
     "test": "npm run build && node scripts/check-links.mjs",
     "convex:sync": "convex dev --once --typecheck enable",
-    "convex:import-evidence": "node scripts/import-evidence-ops-convex.mjs"
+    "convex:import-evidence": "node scripts/import-evidence-ops-convex.mjs",
+    "verify:daytona": "node scripts/verify-daytona.mjs",
+    "build:daytona": "node scripts/verify-daytona.mjs --dist",
+    "preview:daytona": "node scripts/verify-daytona.mjs --preview"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",

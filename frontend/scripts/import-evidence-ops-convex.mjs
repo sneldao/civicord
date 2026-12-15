@@ -13,6 +13,7 @@ const frontend = path.resolve(here, "..");
 const ledgerPath = path.join(frontend, "src/data/morning-ledger.json");
 const manifestPath = path.join(frontend, "src/data/evidence-ops-manifest.json");
 const batchSize = Number(process.env.CONVEX_IMPORT_BATCH_SIZE || 100);
+const targetArgs = process.argv.includes("--prod") ? ["--prod"] : [];
 
 const ledger = JSON.parse(readFileSync(ledgerPath, "utf8"));
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
@@ -98,7 +99,7 @@ const baseArgs = useLocal ? [] : ["convex@1.51.1"];
 function convexRun(functionName, args) {
   const result = spawnSync(
     command,
-    [...baseArgs, "run", functionName, JSON.stringify(args)],
+    [...baseArgs, "run", functionName, JSON.stringify(args), ...targetArgs],
     {
       cwd: frontend,
       encoding: "utf8",
@@ -124,6 +125,7 @@ console.log(convexRun("evidenceOps:upsertImportRun", importRun));
 const events = ledger.rows.map(eventRow);
 let inserted = 0;
 let skipped = 0;
+let repaired = 0;
 let conflicts = 0;
 for (let start = 0; start < events.length; start += batchSize) {
   const batch = events.slice(start, start + batchSize);
@@ -134,9 +136,10 @@ for (let start = 0; start < events.length; start += batchSize) {
   const result = parseRunResult(output);
   inserted += result.inserted ?? 0;
   skipped += result.skipped ?? 0;
+  repaired += result.repaired ?? 0;
   conflicts += result.conflicts?.length ?? 0;
   console.log(
-    `batch ${start / batchSize + 1}: received=${result.received}; inserted=${result.inserted}; skipped=${result.skipped}; conflicts=${result.conflicts?.length ?? 0}`,
+    `batch ${start / batchSize + 1}: received=${result.received}; inserted=${result.inserted}; skipped=${result.skipped}; repaired=${result.repaired ?? 0}; conflicts=${result.conflicts?.length ?? 0}`,
   );
 }
-console.log(`Convex evidence import complete: ${events.length} rows sent; inserted=${inserted}; skipped=${skipped}; conflicts=${conflicts}`);
+console.log(`Convex evidence import complete: ${events.length} rows sent; inserted=${inserted}; skipped=${skipped}; repaired=${repaired}; conflicts=${conflicts}`);

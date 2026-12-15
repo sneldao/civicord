@@ -52,6 +52,8 @@ export default defineSchema({
     redirectChanged: v.boolean(),
     reasons: v.array(v.string()),
     rowHash: v.string(),
+    searchText: v.optional(v.string()),
+    countedInClassTotals: v.optional(v.boolean()),
     evidenceRefs: v.object({
       artifactUri: v.string(),
       artifactHash: v.string(),
@@ -60,5 +62,18 @@ export default defineSchema({
   })
     .index("by_importRunId", ["importRunId"])
     .index("by_importRunId_reviewClass", ["importRunId", "reviewClass"])
-    .index("by_rowKey", ["rowKey"]),
+    .index("by_rowKey", ["rowKey"])
+    .searchIndex("search_text", {
+      searchField: "searchText",
+      filterFields: ["importRunId", "reviewClass"],
+    }),
+
+  evidenceClassCounts: defineTable({
+    importRunId: v.string(),
+    reviewClass: v.string(),
+    count: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_importRunId", ["importRunId"])
+    .index("by_importRunId_reviewClass", ["importRunId", "reviewClass"]),
 });
