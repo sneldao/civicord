@@ -9,6 +9,7 @@ import ScrollReveal from "../components/ScrollReveal.astro";
 import WebMCP from "../components/WebMCP.astro";
 import "../styles/global.css";
 import { CHANGE_LABELS } from "../lib/change-labels";
+import { REFRESH_CLASS_LABELS, REFRESH_TOTALS, refreshCompactTransition, refreshForPerson } from "../lib/refresh";
 import constituenciesRaw from "../data/constituencies.json";
 import contentDiffsRaw from "../data/content_diffs.json";
 
@@ -57,6 +58,19 @@ const significanceFilterLabels: Record<string, string> = {
   transformed: "Transformed",
 };
 const VALID_SIGS = new Set(Object.keys(significanceFilterLabels));
+const refreshFilterOrder = [
+  "newly-unreachable",
+  "domain-signal",
+  "restored-or-repointed",
+  "access-blocked",
+  "redirect-shift",
+  "attestation-shift",
+  "status-shift",
+];
+const refreshFilterEntries = refreshFilterOrder
+  .filter((key) => REFRESH_TOTALS.classCounts[key])
+  .map((key) => [key, REFRESH_TOTALS.classCounts[key]] as const);
+const VALID_REFRESH = new Set(["all", "changed", "unchanged", ...refreshFilterOrder]);
 const significanceCounts: Record<string, number> = {
   unchanged: 0,
   minor: 0,
@@ -136,7 +150,7 @@ function slugify(name: string): string {
       <p class="lede">All {candidates.length.toLocaleString("en-GB")} candidates — filter, search, then open the record.</p>
       <p class="muted" style="font-size:0.85rem;max-width:70ch">Responding means HTTP success at the September 2026 audit, not proof that campaign content survived. Redirects overlap HTTP outcomes.</p>
       <p class="tagline">
-        Every row is a candidate website from Campaign Lab's April 2025 scrape, re-checked September 2026.
+        Every row is a candidate website from Campaign Lab's April 2025 scrape, canonically audited September 2026 and operationally refreshed 15 December 2026.
         <a href="/methodology">Methodology ↗</a> · <a href="/uk">← Back to UK overview</a>
       </p>
     </header>
@@ -174,6 +188,16 @@ function slugify(name: string): string {
           </option>
         ))}
       </select>
+      <label class="visually-hidden" for="refresh">Filter by December refresh state</label>
+      <select id="refresh" aria-label="Filter by December refresh state">
+        <option value="all">All December refresh states</option>
+        <option value="changed">Changed rows ({REFRESH_TOTALS.changedRows.toLocaleString("en-GB")})</option>
+        <option value="unchanged">No recorded state change ({(REFRESH_TOTALS.subjectRows - REFRESH_TOTALS.changedRows).toLocaleString("en-GB")})</option>
+        {refreshFilterEntries.map(([value, count]) => (
+          <option value={value}>{REFRESH_CLASS_LABELS[value] ?? value} ({count.toLocaleString("en-GB")})</option>
+        ))}
+      </select>
+      <p class="evidence-refresh-filter-note">December is an operational fetch overlay: it records status, redirect and host movement without overwriting the September audit.</p>
       <label class="visually-hidden" for="party">Filter by party</label>
       <select id="party" aria-label="Filter by party">
         <option value="all">All parties</option>
@@ -211,6 +235,8 @@ function slugify(name: string): string {
               const st = w.audit?.statusClass ?? "not_audited";
               const change = w.changeSignal ?? "unaudited";
               const contentSig = significanceByPerson[c.id] ?? "";
+              const refresh = refreshForPerson(c.id);
+              const refreshClass = refresh?.reviewClass ?? "unchanged";
               const constSlugs = w.posts.map((p) => slugify(p)).join("|");
               const postsStr = w.posts.join(" ");
               return (
@@ -219,6 +245,7 @@ function slugify(name: string): string {
                   data-status={st}
                   data-change={change}
                   data-sig={contentSig}
+                  data-refresh={refreshClass}
                   data-redirected={w.audit?.redirected ? "1" : "0"}
                   data-party={w.parties.map((p) => p.toLowerCase()).join("|")}
                   data-constituency={constSlugs}
@@ -244,6 +271,11 @@ function slugify(name: string): string {
                   <td data-label="Status">
                     <span class={`badge ${st}`}>{statusLabels[st]}</span>
                     {w.audit?.redirected && <span class="redir" title={w.audit.finalUrl ?? ""}> ↳</span>}
+                    {refresh && (
+                      <span class="evidence-refresh-chip" title={`December operational refresh: ${refresh.reasons.join("; ")}. This does not overwrite the September audit.`}>
+                        Dec {refreshCompactTransition(refresh)}
+                      </span>
+                    )}
                   </td>
                 </tr>
               );
@@ -282,11 +314,12 @@ function slugify(name: string): string {
       </p>
     </footer>
 
-    <script define:vars={{ statuses: cohortBoot.statuses, parties: cohortBoot.parties, changeSignals: [...VALID_CHANGES], significanceClasses: [...VALID_SIGS], randomIds, goneCount, liveCount, constituencySlugs: [...constituencySlugs], constituencyList: constituencies.map((c) => ({ slug: c.slug, name: c.name, live: c.stats.live, sites: c.stats.sites, livePct: c.stats.livePct })), statusLabels, sigLabels: significanceFilterLabels }}>
+    <script define:vars={{ statuses: cohortBoot.statuses, parties: cohortBoot.parties, changeSignals: [...VALID_CHANGES], significanceClasses: [...VALID_SIGS], refreshClasses: [...VALID_REFRESH], randomIds, goneCount, liveCount, constituencySlugs: [...constituencySlugs], constituencyList: constituencies.map((c) => ({ slug: c.slug, name: c.name, live: c.stats.live, sites: c.stats.sites, livePct: c.stats.livePct })), statusLabels, sigLabels: significanceFilterLabels }}>
       window.__COHORT_STATUSES = statuses;
       window.__COHORT_PARTIES = parties;
       window.__COHORT_CHANGES = changeSignals;
       window.__COHORT_SIGS = significanceClasses;
+      window.__COHORT_REFRESH = refreshClasses;
       window.__COHORT_CONSTITUENCIES = constituencySlugs;
       window.__CONSTITUENCY_LIST = constituencyList;
       window.__STATUS_LABELS = statusLabels;
@@ -312,6 +345,7 @@ function slugify(name: string): string {
         const status = document.getElementById("status");
         const change = document.getElementById("change");
         const sig = document.getElementById("sig");
+        const refresh = document.getElementById("refresh");
         const party = document.getElementById("party");
         const count = document.getElementById("count");
         const noresults = document.getElementById("noresults");
@@ -332,12 +366,13 @@ function slugify(name: string): string {
         };
         const stripUrl = (u) => String(u ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "");
         let LEDGER_PARTIES = [];
+        let hydrated = false;
         const rowHtml = (r) => {
-          const [id, name, ens, sig, partyIdx, election, url, posts, st, red, finalUrl, change] = r;
+          const [id, name, ens, sig, partyIdx, election, url, posts, st, red, finalUrl, change, refreshClass, refreshTransition] = r;
           const partyNames = partyIdx.map((i) => LEDGER_PARTIES[i] ?? "");
           const constSlugs = posts.map(slugify).join("|");
           const hay = `${name} ${partyNames.join(" ")} ${posts.join(" ")} ${election} ${url}`.toLowerCase();
-          return `<tr class="row-st-${st}" data-status="${st}" data-change="${change}" data-sig="${sig}" data-redirected="${red ? "1" : "0"}" data-party="${escapeHtml(partyNames.map((p) => p.toLowerCase()).join("|"))}" data-constituency="${escapeHtml(constSlugs)}" data-haystack="${escapeHtml(hay)}"><td class="who"><a class="who-name" href="/candidates/${id}">${escapeHtml(name)}</a>${ens ? `<span class="onchain-chip" title="${escapeHtml(ens)} — audit fields on Sepolia testnet">Sepolia</span>` : ""}${sig ? `<span class="sig-chip sig-${sig}" title="Wayback vs April content significance">${escapeHtml(SIG_LABELS[sig] ?? sig)}</span>` : ""}</td><td class="muted" data-label="Party">${escapeHtml(partyNames.join(", "))}</td><td class="muted" data-label="Election">${escapeHtml(election)}</td><td class="url" data-label="Website"><a class="url" href="${escapeHtml(url)}" rel="noopener noreferrer" title="${escapeHtml(url)}">${escapeHtml(stripUrl(url))}</a>${posts[0] ? `<div style="font-size:0.72em;color:var(--muted);margin-top:0.15rem">${escapeHtml(posts[0])}</div>` : ""}</td><td data-label="Status"><span class="badge ${st}">${escapeHtml(STATUS_LABELS[st] ?? st)}</span>${red ? `<span class="redir" title="${escapeHtml(finalUrl)}"> ↳</span>` : ""}</td></tr>`;
+          return `<tr class="row-st-${st}" data-status="${st}" data-change="${change}" data-sig="${sig}" data-refresh="${refreshClass || "unchanged"}" data-redirected="${red ? "1" : "0"}" data-party="${escapeHtml(partyNames.map((p) => p.toLowerCase()).join("|"))}" data-constituency="${escapeHtml(constSlugs)}" data-haystack="${escapeHtml(hay)}"><td class="who"><a class="who-name" href="/candidates/${id}">${escapeHtml(name)}</a>${ens ? `<span class="onchain-chip" title="${escapeHtml(ens)} — audit fields on Sepolia testnet">Sepolia</span>` : ""}${sig ? `<span class="sig-chip sig-${sig}" title="Wayback vs April content significance">${escapeHtml(SIG_LABELS[sig] ?? sig)}</span>` : ""}</td><td class="muted" data-label="Party">${escapeHtml(partyNames.join(", "))}</td><td class="muted" data-label="Election">${escapeHtml(election)}</td><td class="url" data-label="Website"><a class="url" href="${escapeHtml(url)}" rel="noopener noreferrer" title="${escapeHtml(url)}">${escapeHtml(stripUrl(url))}</a>${posts[0] ? `<div style="font-size:0.72em;color:var(--muted);margin-top:0.15rem">${escapeHtml(posts[0])}</div>` : ""}</td><td data-label="Status"><span class="badge ${st}">${escapeHtml(STATUS_LABELS[st] ?? st)}</span>${red ? `<span class="redir" title="${escapeHtml(finalUrl)}"> ↳</span>` : ""}${refreshTransition ? `<span class="evidence-refresh-chip" title="December operational refresh overlay; does not overwrite the September audit.">Dec ${escapeHtml(refreshTransition)}</span>` : ""}</td></tr>`;
         };
         try {
           const res = await fetch("/ledger.json", { headers: { accept: "application/json" } });
@@ -365,6 +400,7 @@ function slugify(name: string): string {
         const clearConstituencyBtn = document.getElementById("clear-constituency");
         const VALID_CHANGES = new Set(window.__COHORT_CHANGES ?? []);
         const VALID_SIGS = new Set(window.__COHORT_SIGS ?? []);
+        const VALID_REFRESH = new Set(window.__COHORT_REFRESH ?? []);
 
         // store originals for highlight restore
         for (const tr of rows) {
@@ -377,7 +413,6 @@ function slugify(name: string): string {
         let legendClasses = null;
         let currentPage = 1;
         let activeConstituency = null;
-        let hydrated = false;
 
         const constituencyBySlug = new Map((window.__CONSTITUENCY_LIST ?? []).map((c) => [c.slug, c]));
 
@@ -394,6 +429,7 @@ function slugify(name: string): string {
           if (status.value !== "all") out.set("status", status.value);
           if (change && change.value !== "all") out.set("change", change.value);
           if (sig && sig.value !== "all") out.set("sig", sig.value);
+          if (refresh && refresh.value !== "all") out.set("refresh", refresh.value);
           if ((party?.value ?? "all") !== "all") out.set("party", party.value);
           if (activeConstituency) out.set("constituency", activeConstituency);
           if (currentPage > 1) out.set("page", String(currentPage));
@@ -505,6 +541,7 @@ function slugify(name: string): string {
           const want = status.value;
           const wantChange = change?.value ?? "all";
           const wantSig = sig?.value ?? "all";
+          const wantRefresh = refresh?.value ?? "all";
           const wantParty = party?.value ?? "all";
 
           // virtual status "redirected" filters on the redirected flag
@@ -522,6 +559,9 @@ function slugify(name: string): string {
               : tr.dataset.status === want;
             const changeMatches = wantChange === "all" || tr.dataset.change === wantChange;
             const sigMatches = wantSig === "all" || tr.dataset.sig === wantSig;
+            const rowRefresh = tr.dataset.refresh || "unchanged";
+            const refreshMatches = wantRefresh === "all"
+              || (wantRefresh === "changed" ? rowRefresh !== "unchanged" : rowRefresh === wantRefresh);
             const constituencyMatches = !activeConstituency || (tr.dataset.constituency ?? "").split("|").includes(activeConstituency);
             const matches =
               (wantParty === "all" || (tr.dataset.party ?? "").split("|").includes(wantParty)) &&
@@ -529,6 +569,7 @@ function slugify(name: string): string {
               statusMatches &&
               changeMatches &&
               sigMatches &&
+              refreshMatches &&
               (!legendClasses || legendClasses.includes(tr.dataset.status)) &&
               constituencyMatches;
             tr.dataset.matched = matches ? "1" : "0";
@@ -587,7 +628,7 @@ function slugify(name: string): string {
             }
           }
 
-          const isDefault = !needle && want === "all" && wantChange === "all" && wantSig === "all" && wantParty === "all" && !legendClasses && !activeConstituency;
+          const isDefault = !needle && want === "all" && wantChange === "all" && wantSig === "all" && wantRefresh === "all" && wantParty === "all" && !legendClasses && !activeConstituency;
           if (total === 0) {
             count.textContent = "no matches";
             if (noresultsQuery) noresultsQuery.textContent = needle ? ` for “${q.value.trim().slice(0,40)}”` : "";
@@ -616,13 +657,13 @@ function slugify(name: string): string {
           } else if (isDefault) {
             const pctLive = Math.round((filteredLive / total) * 100);
             const scopeNote = hydrated ? "" : " · full ledger failed to load — showing first 50";
-            count.textContent = `${total.toLocaleString("en-GB")} entries · ${pctLive}% responding · page ${currentPage} of ${totalPages}${scopeNote}`;
+            count.textContent = `${total.toLocaleString("en-GB")} entries · ${pctLive}% responding in Sept · page ${currentPage} of ${totalPages}${scopeNote}`;
           } else {
             const pctLive = Math.round((filteredLive / total) * 100);
             const label = activeConstituency ? constituencyBySlug.get(activeConstituency)?.name ?? activeConstituency : "";
             const prefix = activeConstituency ? `${label} · ` : "";
             const scopeNote = hydrated ? "" : " · full ledger failed to load";
-            count.textContent = `${prefix}${total.toLocaleString("en-GB")} shown · ${pctLive}% responding · page ${currentPage} of ${totalPages}${scopeNote}`;
+            count.textContent = `${prefix}${total.toLocaleString("en-GB")} shown · ${pctLive}% responding in Sept · page ${currentPage} of ${totalPages}${scopeNote}`;
           }
           noresults.hidden = total !== 0;
           renderPagination(total, currentPage, totalPages);
@@ -633,6 +674,7 @@ function slugify(name: string): string {
         status.addEventListener("change", () => { currentPage = 1; syncUrl(true); apply(); });
         change?.addEventListener("change", () => { currentPage = 1; syncUrl(true); apply(); });
         sig?.addEventListener("change", () => { currentPage = 1; syncUrl(true); apply(); });
+        refresh?.addEventListener("change", () => { currentPage = 1; syncUrl(true); apply(); });
         party?.addEventListener("change", () => { currentPage = 1; syncUrl(true); apply(); });
         legend.forEach((btn) =>
           btn.addEventListener("click", () => {
@@ -656,6 +698,7 @@ function slugify(name: string): string {
           status.value = "all";
           if (change) change.value = "all";
           if (sig) sig.value = "all";
+          if (refresh) refresh.value = "all";
           if (party) party.value = "all";
           legendClasses = null;
           legend.forEach((b) => b.setAttribute("aria-pressed", "false"));
@@ -750,6 +793,7 @@ function slugify(name: string): string {
           const qs = params.get("status") ?? "";
           const qchange = params.get("change") ?? "";
           const qsig = params.get("sig") ?? "";
+          const qrefresh = params.get("refresh") ?? "";
           const qq = params.get("q") ?? "";
           const qc = (params.get("constituency") ?? "").toLowerCase();
           const qpage = parseInt(params.get("page") ?? "1", 10);
@@ -758,6 +802,7 @@ function slugify(name: string): string {
           status.value = "all";
           if (change) change.value = "all";
           if (sig) sig.value = "all";
+          if (refresh) refresh.value = "all";
           if (party) party.value = "all";
           legendClasses = null;
           activeConstituency = null;
@@ -768,6 +813,7 @@ function slugify(name: string): string {
           if (qs && bootStatuses.includes(qs)) status.value = qs;
           if (change && qchange && VALID_CHANGES.has(qchange)) change.value = qchange;
           if (sig && qsig && VALID_SIGS.has(qsig)) sig.value = qsig;
+          if (refresh && qrefresh && VALID_REFRESH.has(qrefresh)) refresh.value = qrefresh;
           if (qc && bootConstituencies.includes(qc)) activeConstituency = qc;
           if (qq) q.value = qq.slice(0, 120);
           if (Number.isFinite(qpage) && qpage > 1) currentPage = Math.min(qpage, 500);

@@ -3062,3 +3062,166 @@ h3.change-kicker {
   .action-overflow summary { justify-content: center; width: 100%; }
   .action-overflow-menu { left: auto; right: 0; }
 }
+
+/* December 2026 evidence-refresh layer — archival transition ribbons.
+   The visual signature is a ledger tape of state movement, not a generic dashboard. */
+.evidence-refresh-kicker {
+  margin: 0 0 0.35rem;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.evidence-refresh-ribbon {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  padding: 0.42rem 0.58rem;
+  border: 1px solid var(--ink);
+  border-left: 4px solid var(--accent);
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg, rgba(199, 58, 29, 0.06), transparent 55%),
+    rgba(255, 252, 246, 0.78);
+  box-shadow: 2px 2px 0 rgba(28, 36, 52, 0.08);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.evidence-refresh-ribbon i {
+  color: var(--accent);
+  font-style: normal;
+}
+.evidence-refresh-ribbon small {
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+.evidence-refresh-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.22rem;
+  padding: 0.08rem 0.4rem 0.1rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  font-weight: 850;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+}
+.evidence-refresh-panel {
+  position: relative;
+  margin: 1.2rem 0;
+  padding: 0.95rem 1rem 0.9rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 7px;
+  background:
+    radial-gradient(circle at 96% 0%, rgba(199, 58, 29, 0.09), transparent 13rem),
+    rgba(255, 252, 246, 0.78);
+  box-shadow: 4px 4px 0 var(--rule);
+}
+.evidence-refresh-panel h2,
+.evidence-refresh-panel h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+  letter-spacing: -0.02em;
+}
+.evidence-refresh-panel .refresh-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.8rem 1rem;
+  align-items: start;
+  margin-top: 0.75rem;
+}
+.evidence-refresh-panel dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0.85rem 0 0;
+}
+.evidence-refresh-panel dl div {
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--rule);
+}
+.evidence-refresh-panel dt {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+}
+.evidence-refresh-panel dd {
+  margin: 0.1rem 0 0;
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+}
+.evidence-refresh-panel .refresh-caveat {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.evidence-refresh-panel .refresh-link {
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.evidence-refresh-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(230px, 0.9fr);
+  gap: 1rem;
+  align-items: center;
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--rule);
+}
+.evidence-refresh-summary .refresh-count {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 4vw, 3.3rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+}
+.evidence-refresh-summary .refresh-count span {
+  color: var(--accent);
+}
+.evidence-refresh-summary p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.evidence-refresh-filter-note {
+  flex-basis: 100%;
+  margin: -0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+@media (max-width: 720px) {
+  .evidence-refresh-panel .refresh-main,
+  .evidence-refresh-summary {
+    grid-template-columns: 1fr;
+  }
+  .evidence-refresh-panel dl { grid-template-columns: 1fr; }
+  .evidence-refresh-panel .refresh-link { white-space: normal; }
+  .hero-instrument .evidence-refresh-summary {
+    gap: 0.55rem;
+    margin-top: 0.65rem;
+    padding-top: 0.65rem;
+  }
+  .hero-instrument .evidence-refresh-summary .refresh-count { font-size: 1.8rem; }
+  .hero-instrument .evidence-refresh-summary p { font-size: 0.76rem; }
+  .hero-instrument .evidence-refresh-ribbon {
+    padding: 0.32rem 0.45rem;
+    font-size: 0.68rem;
+  }
+}

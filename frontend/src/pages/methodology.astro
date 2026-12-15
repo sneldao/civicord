@@ -5,6 +5,7 @@ import CommandPalette from "../components/CommandPalette.astro";
 import MobileEssentials from "../components/MobileEssentials.astro";
 import ScrollReveal from "../components/ScrollReveal.astro";
 import WebMCP from "../components/WebMCP.astro";
+import { REFRESH_TOTALS, refreshDateLabel } from "../lib/refresh";
 import "../styles/global.css";
 
 // Validated at build time by src/content.config.ts.
@@ -15,6 +16,7 @@ const audited = websites.filter((w) => w.audit);
 const live = audited.filter((w) => w.audit?.statusClass === "live");
 const dead = audited.filter((w) => ["dns_error", "connection_error"].includes(w.audit?.statusClass ?? ""));
 const onchain = candidates.filter((c) => c.onchain);
+const refreshChecked = refreshDateLabel();
 ---
 
 <html lang="en-GB">
@@ -75,6 +77,20 @@ const onchain = candidates.filter((c) => c.onchain);
         </tbody>
       </table>
 
+      <h3 id="operational-refresh">December 2026 operational refresh overlay</h3>
+      <p>
+        On {refreshChecked}, a distributed operational pass re-requested {REFRESH_TOTALS.uniqueUrls.toLocaleString("en-GB")} unique URLs
+        and compared each result with the September audit. {REFRESH_TOTALS.changedRows.toLocaleString("en-GB")} of{" "}
+        {REFRESH_TOTALS.subjectRows.toLocaleString("en-GB")} candidate rows changed fetch state — status, final URL or redirect state.
+        The pass was executed as host-aware shards over a shared Archil disk; that is infrastructure provenance, not a separate source of truth.
+      </p>
+      <p>
+        This overlay does <b>not</b> overwrite the canonical September audit. It is newer operational evidence for triage:
+        a DNS failure may be an outage, a robots denial is an access boundary, and a redirect or host movement may be a legitimate move,
+        a lapsed domain or a change of use. None of those observations proves disappearance, permanence, intent or wrongdoing.
+        Name-evidence flips are supporting heuristics only, especially where the later fetch reached a different page.
+      </p>
+
       <h2>3. The public record: ENS names</h2>
       <p>
         <b>{onchain.length.toLocaleString("en-GB")} of {candidates.length.toLocaleString("en-GB")} candidates</b> have
@@ -122,6 +138,7 @@ const onchain = candidates.filter((c) => c.onchain);
         <li>The audit is a snapshot too: a site marked “timed out” may simply have been down that day.</li>
         <li>Candidate-name matching is a heuristic with false positives — a responding URL is not proof that campaign content survived.</li>
         <li>HTTP outcomes say nothing about intent: we do not infer deliberate deletion or retention.</li>
+        <li>The December operational refresh is a newer fetch overlay, not yet a canonical weekly audit or a rewrite of the September evidence.</li>
         <li>Records live on the Sepolia testnet — free and public, but a test network, not mainnet (see §4 for the migration path).</li>
         <li>Civicord tracks campaign websites only, not social media, leaflets, or hustings claims.</li>
       </ul>

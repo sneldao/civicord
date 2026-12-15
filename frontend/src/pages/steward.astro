@@ -12,6 +12,7 @@ import { stewardGroups, CHECKED_AT, STATUS_LABELS, REDIRECT_HOST } from "../lib/
 import { changeLabel, CHANGE_LABELS } from "../lib/change-labels";
 import { RECORD_ORIGIN } from "../lib/record-copy";
 import { formatIsoDate } from "../lib/change-feed";
+import { REFRESH_TOTALS, refreshDateLabel, refreshStatusLabel } from "../lib/refresh";
 import { slugify } from "../lib/slug";
 import "../styles/global.css";
 
@@ -27,6 +28,14 @@ const SSR_ROWS_PER_GROUP = 25;
 const worst = groups.filter((g) => g.rows.length > 0);
 // Union across groups: a candidate with sites in several groups counts once.
 const needsAttention = new Set(worst.flatMap((g) => g.rows.map((r) => r.candidateId))).size;
+const refreshChecked = refreshDateLabel();
+const leadRefreshTransition = Object.entries(REFRESH_TOTALS.transitionCounts)
+  .map(([transition, count]) => {
+    const [prior = "", current = ""] = transition.split(" -> ");
+    return { prior, current, count };
+  })
+  .filter((row) => row.prior !== row.current)
+  .sort((a, b) => b.count - a.count)[0];
 ---
 
 <html lang="en-GB">
@@ -75,7 +84,7 @@ const needsAttention = new Set(worst.flatMap((g) => g.rows.map((r) => r.candidat
         <p>
           This digest is the difference between the snapshots on the site: the April 2025 scrape,
           the {checkedLabel} HTTP audit, and the {claimWhen} homepage comparison
-          ({claims.compared.toLocaleString("en-GB")} records). There is no audit between those dates in this build.
+          ({claims.compared.toLocaleString("en-GB")} records). The September audit remains the canonical basis for the groups below; the December operational refresh is a newer triage overlay, not a rewrite.
         </p>
         <ul class="facts">
           <li><a href="#dg-died">{groups.find((g) => g.key === "died")?.rows.length.toLocaleString("en-GB")} sites no longer resolved</a></li>
@@ -87,6 +96,29 @@ const needsAttention = new Set(worst.flatMap((g) => g.rows.map((r) => r.candidat
           <li><a href="#dg-material">{groups.find((g) => g.key === "material")?.rows.length.toLocaleString("en-GB")} material text-overlap scores</a> in a Wayback sample of {sampleN.toLocaleString("en-GB")}. Sentence text for those scores is not in the snapshot.</li>
           <li><a href="#dg-disappeared">{claims.people.toLocaleString("en-GB")} records had a sentence that disappeared</a> — {claims.sentences.toLocaleString("en-GB")} sentences present in the April text and absent from the {claimWhen} homepage. Replacements are not matched.</li>
         </ul>
+      </section>
+
+      <section class="evidence-refresh-panel" aria-labelledby="refresh-digest-title" data-reveal>
+        <p class="evidence-refresh-kicker">Operational refresh · {refreshChecked}</p>
+        <div class="refresh-main">
+          <div>
+            <h2 id="refresh-digest-title">{REFRESH_TOTALS.changedRows.toLocaleString("en-GB")} candidate rows changed fetch state</h2>
+            {leadRefreshTransition && (
+              <div class="evidence-refresh-ribbon">
+                <span>{refreshStatusLabel(leadRefreshTransition.prior)}</span>
+                <i>→</i>
+                <span>{refreshStatusLabel(leadRefreshTransition.current)}</span>
+                <small>most common changed transition · {leadRefreshTransition.count.toLocaleString("en-GB")} rows</small>
+              </div>
+            )}
+          </div>
+          <a class="refresh-link" href="/browse?refresh=changed">Open changed rows ↗</a>
+        </div>
+        <p class="refresh-caveat">
+          The distributed December pass rechecked {REFRESH_TOTALS.uniqueUrls.toLocaleString("en-GB")} unique URLs across the roster.
+          Use it to prioritise inspection, then open candidate records for the exact transition. Robots denial, outages and redirects
+          remain operational evidence only — not proof of intent, permanence or wrongdoing.
+        </p>
       </section>
 
       <FollowingPanel />
@@ -191,7 +223,7 @@ const needsAttention = new Set(worst.flatMap((g) => g.rows.map((r) => r.candidat
       <details class="digest-caveats">
         <summary><b>What we can’t tell you</b></summary>
         <ul>
-          <li>The comparison is between the April 2025 scrape, the {checkedLabel} HTTP audit, and the {claimWhen} homepage fetch. Nothing here is a weekly delta.</li>
+          <li>The canonical comparison is between the April 2025 scrape, the {checkedLabel} HTTP audit, and the {claimWhen} homepage fetch. The December refresh is operational triage, not yet a weekly canonical delta.</li>
           <li>“Died” means DNS or connection failure on the day. Temporary outages look identical to removals.</li>
           <li>Redirect intent is unread: a redirect may be a legitimate move, a lapse, or a change of use. Parked detection reads the destination's domain, not the page.</li>
           <li>“Surname absent” is a heuristic — it asks for review, it does not establish repurposing.</li>

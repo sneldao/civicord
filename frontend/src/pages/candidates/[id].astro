@@ -15,6 +15,15 @@ import ClientRecordScript from "../../components/ClientRecordScript.astro";
 import { ClientRouter } from "astro:transitions";
 import { partyLiveShare } from "../../lib/cohorts";
 import { AUDIT_DATE, candidateCitation, recordVerdictCopy, statusLabels } from "../../lib/record-copy";
+import {
+  REFRESH_SOURCE,
+  refreshClassLabel,
+  refreshDateLabel,
+  refreshForPerson,
+  refreshHostLabel,
+  refreshStatusLabel,
+  wasOperationallyRefreshed,
+} from "../../lib/refresh";
 import { scopeExplanation } from "../../lib/walkback";
 import {
   beforeAfterPairs,
@@ -57,6 +66,11 @@ const claimPairs = beforeAfterPairs(person.id, person.name, claimDiff);
 const claimAdditions = unmatchedAdditions(claimDiff);
 const claimListGap = listGap(claimDiff);
 const follow = candidateFollowRecord(person, claimDiff, contentDiff);
+const refresh = refreshForPerson(person.id);
+const refreshCovered = wasOperationallyRefreshed(person.id);
+const refreshChecked = refreshDateLabel(REFRESH_SOURCE.checkedAt);
+const booleanEvidence = (value: boolean | null | undefined) =>
+  value === true ? "surname found" : value === false ? "surname not found" : "not assessed";
 const parties = [...new Set(person.websites.flatMap((w) => w.parties))];
 const elections = [...new Set(person.websites.flatMap((w) => w.elections))];
 const firstStatus = person.websites[0]?.audit?.statusClass;
@@ -182,7 +196,7 @@ const personShareText =
 
     <p class="context-line">
       Campaign site{person.websites.length > 1 ? "s" : ""} for {person.name} ({party}{primarySeatInfo?.constituency ? <> — <a href={`/constituencies/${primarySeatInfo.constituency.slug}`}>{seat}</a></> : seat ? ` — ${seat}` : ""}),
-      scraped April 2025, audited September 2026.
+      scraped April 2025, audited September 2026, operationally refreshed December 2026.
     </p>
 
     <main id="main" tabindex="-1">
@@ -227,7 +241,7 @@ const personShareText =
       <label for="citation-text">Copy this citation manually</label>
       <textarea id="citation-text" readonly rows="7">{candidateCitation(person)}</textarea>
     </div>
-    <p class="muted record-limit">Snapshot audit, not a live check. <a href="/methodology#verified">What this proves — and what it doesn't</a>.</p>
+    <p class="muted record-limit">Canonical September audit plus a December operational refresh overlay — neither is a live check. <a href="/methodology#verified">What this proves — and what it doesn't</a>.</p>
 
     <p class={`verdict v-${verdict}`} role="status">
       <b>{verdictCopy[0]}</b> — {verdictCopy[1]}
@@ -237,6 +251,68 @@ const personShareText =
       <p class="muted next-actions">
         Next: {primarySeatInfo?.constituency ? <><a href={`/constituencies/${primarySeatInfo.constituency.slug}`} data-exit="gone-seat">See others in {primarySeatInfo.constituency.name}</a> · </> : null}<a href="/browse?status=gone" data-exit="gone-unreachable">Browse unreachable sites</a> · <a href="/methodology#verified" data-exit="gone-methodology">What “unreachable” means</a>
       </p>
+    )}
+
+    {refresh && (
+      <section class="evidence-refresh-panel" aria-labelledby="december-refresh-title" data-motion-evidence>
+        <p class="evidence-refresh-kicker">Latest operational fetch · {refreshChecked}</p>
+        <div class="refresh-main">
+          <div>
+            <h2 id="december-refresh-title">{refreshClassLabel(refresh.reviewClass)}</h2>
+            <div class="evidence-refresh-ribbon" aria-label={`December transition: ${refreshStatusLabel(refresh.priorStatus)} to ${refreshStatusLabel(refresh.currentStatus)}`}>
+              <span>{refreshStatusLabel(refresh.priorStatus)}</span>
+              <i>→</i>
+              <span>{refreshStatusLabel(refresh.currentStatus)}</span>
+              <small>{refreshHostLabel(refresh)}</small>
+            </div>
+          </div>
+          <a class="refresh-link" href="/methodology#operational-refresh">How to read this ↗</a>
+        </div>
+        <dl>
+          <div>
+            <dt>Final URL at fetch</dt>
+            <dd>{refresh.finalUrl ? <a href={refresh.finalUrl} rel="noopener noreferrer">{refresh.finalUrl}</a> : "unresolved"}</dd>
+          </div>
+          <div>
+            <dt>HTTP result</dt>
+            <dd>{refresh.statusCode ? `HTTP ${refresh.statusCode}` : refresh.error ?? "no HTTP status returned"}</dd>
+          </div>
+          <div>
+            <dt>Name evidence</dt>
+            <dd>{booleanEvidence(refresh.priorNameFound)} → {booleanEvidence(refresh.currentNameFound)}</dd>
+          </div>
+          <div>
+            <dt>Movement observed</dt>
+            <dd>{refresh.reasons.length ? refresh.reasons.join("; ") : "fetch-state change recorded"}</dd>
+          </div>
+        </dl>
+        <p class="refresh-caveat">
+          Operational fetch evidence only. Robots denial, outages, redirects and host movement are not proof of disappearance,
+          permanence, intent or wrongdoing; this overlay does not overwrite the September audit.
+        </p>
+      </section>
+    )}
+
+    {!refresh && refreshCovered && (
+      <section class="evidence-refresh-panel" aria-labelledby="december-refresh-title" data-motion-evidence>
+        <p class="evidence-refresh-kicker">Latest operational fetch · {refreshChecked}</p>
+        <div class="refresh-main">
+          <div>
+            <h2 id="december-refresh-title">No fetch-state movement</h2>
+            <div class="evidence-refresh-ribbon">
+              <span>{statusLabels[firstStatus ?? "not_audited"] ?? "not audited"}</span>
+              <i>→</i>
+              <span>{statusLabels[firstStatus ?? "not_audited"] ?? "not audited"}</span>
+              <small>status, final URL and redirect state unchanged</small>
+            </div>
+          </div>
+          <a class="refresh-link" href="/methodology#operational-refresh">How to read this ↗</a>
+        </div>
+        <p class="refresh-caveat">
+          The December distributed recheck recorded no status, redirect or final-URL movement for this address. That is not proof
+          that page wording, ownership or campaign intent remained unchanged.
+        </p>
+      </section>
     )}
 
     <RecordAutopsy person={person} />

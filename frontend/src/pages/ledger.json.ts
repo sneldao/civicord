@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import contentDiffsRaw from "../data/content_diffs.json";
+import { refreshCompactTransition, refreshForPerson } from "../lib/refresh";
 
 export const prerender = true;
 
@@ -9,7 +10,7 @@ export const prerender = true;
 // 50 rows (no-JS + first paint) and hydrates the rest from here on boot.
 // Positional rows keep it small; see ROW for the field order.
 const diffsRoot: unknown = contentDiffsRaw as unknown;
-// [id, name, ens|"", sig|"", partyIdx[], election, url, posts[], statusClass, redirected01, finalUrl|"", changeSignal]
+// [id, name, ens|"", sig|"", partyIdx[], election, url, posts[], statusClass, redirected01, finalUrl|"", changeSignal, refreshClass|"", refreshTransition|""]
 
 export const GET: APIRoute = async () => {
   const all = await getCollection("candidates");
@@ -31,11 +32,12 @@ export const GET: APIRoute = async () => {
     return id;
   };
 
-  const rows: Array<[string, string, string, string, number[], string, string, string[], string, number, string, string]> = [];
+  const rows: Array<[string, string, string, string, number[], string, string, string[], string, number, string, string, string, string]> = [];
   for (const c of candidates) {
     const sig = sigOf(c.id);
     const ens = c.onchain?.ens ?? "";
     for (const w of c.websites) {
+      const refresh = refreshForPerson(c.id);
       rows.push([
         c.id,
         c.name,
@@ -49,6 +51,8 @@ export const GET: APIRoute = async () => {
         w.audit?.redirected ? 1 : 0,
         w.audit?.finalUrl ?? "",
         w.changeSignal ?? "unaudited",
+        refresh?.reviewClass ?? "unchanged",
+        refresh ? refreshCompactTransition(refresh) : "",
       ]);
     }
   }

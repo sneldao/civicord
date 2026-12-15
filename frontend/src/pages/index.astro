@@ -8,6 +8,7 @@ import HexThumb from "../components/HexThumb.astro";
 import MobileEssentials from "../components/MobileEssentials.astro";
 import ScrollReveal from "../components/ScrollReveal.astro";
 import WebMCP from "../components/WebMCP.astro";
+import { REFRESH_TOTALS, refreshDateLabel, refreshStatusLabel } from "../lib/refresh";
 import { pickLeadWalkback, scopeExplanation, type WalkbackFate } from "../lib/walkback";
 import "../styles/global.css";
 import constituenciesRaw from "../data/constituencies.json";
@@ -60,6 +61,16 @@ const redirectFork = redirected.reduce(
   },
   { sameHost: 0, differentHost: 0 }
 );
+
+const refreshTransitions = Object.entries(REFRESH_TOTALS.transitionCounts)
+  .map(([transition, count]) => {
+    const [prior = "", current = ""] = transition.split(" -> ");
+    return { prior, current, count };
+  })
+  .filter((row) => row.prior !== row.current)
+  .sort((a, b) => b.count - a.count);
+const leadRefreshTransition = refreshTransitions[0];
+const refreshCheckedLabel = refreshDateLabel();
 
 const lead = pickLeadWalkback(claimDiffsRaw as { byPerson?: Record<string, any> }, candidates);
 const leadChecked = lead?.checkedAt && /^\d{4}-\d{2}-\d{2}$/.test(lead.checkedAt)
@@ -130,6 +141,23 @@ const scopeText = structural && lead?.afterText
           <div><b data-count-to={redirected.length} data-count-label={redirected.length.toLocaleString("en-GB")}>{redirected.length.toLocaleString("en-GB")}</b><span>redirected</span></div>
         </div>
         <p class="instrument-note">A response is not proof that campaign content survived.</p>
+        <div class="evidence-refresh-summary" aria-label="December operational refresh">
+          <div>
+            <p class="evidence-refresh-kicker">{refreshCheckedLabel} operational refresh</p>
+            {leadRefreshTransition && (
+              <div class="evidence-refresh-ribbon">
+                <span>{refreshStatusLabel(leadRefreshTransition.prior)}</span>
+                <i>→</i>
+                <span>{refreshStatusLabel(leadRefreshTransition.current)}</span>
+                <small>{leadRefreshTransition.count.toLocaleString("en-GB")} rows</small>
+              </div>
+            )}
+          </div>
+          <div>
+            <div class="refresh-count"><span>{REFRESH_TOTALS.changedRows.toLocaleString("en-GB")}</span></div>
+            <p>of {REFRESH_TOTALS.subjectRows.toLocaleString("en-GB")} candidate rows changed fetch state in the distributed December pass. Operational evidence, not yet the canonical audit.</p>
+          </div>
+        </div>
       </aside>
     </header>
 
@@ -274,7 +302,7 @@ const scopeText = structural && lead?.afterText
               <span class="f-meta">What died, what now points at a parked domain, what changed — grouped by action needed, with CSV export per group.</span>
               <span class="f-cta">Open the roster digest →</span>
             </span>
-            <span class="wide-cta" aria-hidden="true">{livePct}% responding<br />last audit · Sept 2026</span>
+            <span class="wide-cta" aria-hidden="true">{livePct}% responding<br />Sept audit · Dec overlay</span>
           </a>
           <a class="feature-card" href="/journalists">
             <span class="f-label">For journalists</span>
