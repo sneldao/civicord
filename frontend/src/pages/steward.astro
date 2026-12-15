@@ -112,7 +112,10 @@ const leadRefreshTransition = Object.entries(REFRESH_TOTALS.transitionCounts)
               </div>
             )}
           </div>
-          <a class="refresh-link" href="/browse?refresh=changed">Open changed rows ↗</a>
+          <span class="refresh-actions">
+            <a class="refresh-link" href="/browse?refresh=changed">Open changed rows ↗</a>
+            <a class="refresh-link" href="/morning">Morning workdesk ↗</a>
+          </span>
         </div>
         <p class="refresh-caveat">
           The distributed December pass rechecked {REFRESH_TOTALS.uniqueUrls.toLocaleString("en-GB")} unique URLs across the roster.

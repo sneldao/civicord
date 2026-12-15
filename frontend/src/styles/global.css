@@ -3176,6 +3176,12 @@ h3.change-kicker {
   font-weight: 800;
   white-space: nowrap;
 }
+.evidence-refresh-panel .refresh-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  align-items: flex-end;
+}
 .evidence-refresh-summary {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(230px, 0.9fr);
@@ -3213,6 +3219,7 @@ h3.change-kicker {
   }
   .evidence-refresh-panel dl { grid-template-columns: 1fr; }
   .evidence-refresh-panel .refresh-link { white-space: normal; }
+  .evidence-refresh-panel .refresh-actions { align-items: flex-start; }
   .hero-instrument .evidence-refresh-summary {
     gap: 0.55rem;
     margin-top: 0.65rem;

@@ -218,7 +218,6 @@ const checkedDate = new Date(`${ledger.source.checkedAt}T00:00:00Z`).toLocaleDat
       const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (ch) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
       }[ch]));
-      const fmt = (value) => value === null || value === undefined || value === "" ? "not recorded" : String(value);
       const yesno = (value) => value === true ? "yes" : value === false ? "no" : "not recorded";
       const label = (key) => classLabels[key] || key.replaceAll("-", " ");
 

@@ -4,6 +4,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { classify, ERROR_BEFORE, extractRefreshTransitions, FAILURE, reasons } from "./refresh-record-lib.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
@@ -18,28 +19,6 @@ const fnOut = path.join(fnOutDir, "morning-data.mjs");
 const sqlOutDir = path.join(frontend, "netlify/database/migrations");
 const sqlOut = path.join(sqlOutDir, "20261215000100_morning_ledger.sql");
 
-const FAILURE = new Set(["http_error", "dns_error", "connection_error", "timeout"]);
-const ERROR_BEFORE = new Set(["http_error", "dns_error", "connection_error", "timeout", "robot_denied", "other_error"]);
-
-function hostname(value) {
-  try {
-    return new URL(value).hostname.replace(/^www\./, "").toLowerCase();
-  } catch {
-    return "";
-  }
-}
-
-function boolish(value) {
-  if (value === true || value === false) return value;
-  if (value === "True") return true;
-  if (value === "False") return false;
-  return null;
-}
-
-function clean(value) {
-  return typeof value === "string" && value.trim() ? value.trim() : null;
-}
-
 function sqlString(value) {
   if (value === null || value === undefined || value === "") return "NULL";
   return `'${String(value).replaceAll("'", "''")}'`;
@@ -49,16 +28,6 @@ function sqlBool(value) {
   if (value === true) return "TRUE";
   if (value === false) return "FALSE";
   return "NULL";
-}
-
-function classify({ priorStatus, currentStatus, hostChanged, finalChanged, redirectChanged, nameFlip }) {
-  if (hostChanged && currentStatus === "live") return "domain-signal";
-  if (priorStatus === "live" && FAILURE.has(currentStatus)) return "newly-unreachable";
-  if (ERROR_BEFORE.has(priorStatus) && currentStatus === "live") return "restored-or-repointed";
-  if (currentStatus === "robot_denied") return "access-blocked";
-  if (nameFlip) return "attestation-shift";
-  if (hostChanged || finalChanged || redirectChanged) return "redirect-shift";
-  return "status-shift";
 }
 
 function scoreRow({ priorStatus, currentStatus, hostChanged, finalChanged, redirectChanged, priorName, currentName }) {
@@ -72,17 +41,6 @@ function scoreRow({ priorStatus, currentStatus, hostChanged, finalChanged, redir
   else if (priorName !== currentName && currentName !== null) score += 10;
   if (currentStatus === "robot_denied") score -= 10;
   return Math.max(1, score);
-}
-
-function reasons(row) {
-  const out = [];
-  if (row.priorStatus !== row.currentStatus) out.push(`status ${row.priorStatus || "unknown"} → ${row.currentStatus || "unknown"}`);
-  if (row.hostChanged) out.push(`host ${row.sourceHost || "unknown"} → ${row.currentHost || "unresolved"}`);
-  else if (row.finalChanged) out.push("final URL changed");
-  if (row.redirectChanged) out.push("redirect state changed");
-  if (row.priorNameFound === true && row.currentNameFound === false) out.push("candidate name no longer found");
-  else if (row.priorNameFound !== row.currentNameFound && row.currentNameFound !== null) out.push("name-attestation state changed");
-  return out;
 }
 
 if (!existsSync(refreshPath)) {
@@ -109,93 +67,67 @@ for (const person of candidates) {
   }
 }
 
+const refresh = extractRefreshTransitions(refreshPath);
 const rows = [];
-const statusCounts = {};
-const transitionCounts = {};
 const classCounts = {};
-let totalRows = 0;
-let totalSubjects = 0;
 
-for (const line of readFileSync(refreshPath, "utf8").split("\n")) {
-  if (!line.trim()) continue;
-  totalRows += 1;
-  const rec = JSON.parse(line);
-  const currentStatus = rec.status_class || "other_error";
-  statusCounts[currentStatus] = (statusCounts[currentStatus] || 0) + 1;
-  const sourceHost = hostname(rec.url);
-  const currentHost = hostname(rec.final_url || "");
-  for (const subject of rec.subjects ?? []) {
-    totalSubjects += 1;
-    const prior = subject.prior ?? {};
-    const priorStatus = prior.status_class || "unaudited";
-    const transition = `${priorStatus} -> ${currentStatus}`;
-    const priorFinal = clean(prior.final_url);
-    const currentFinal = clean(rec.final_url);
-    const priorRedirected = boolish(prior.redirected);
-    const currentRedirected = boolish(rec.redirected);
-    const priorName = typeof prior.name_found === "boolean" ? prior.name_found : boolish(prior.name_found);
-    const currentName = rec.name_found === "" ? null : boolish(rec.name_found);
-    const finalChanged = (priorFinal || "") !== (currentFinal || "");
-    const redirectChanged = priorRedirected !== null && currentRedirected !== null && priorRedirected !== currentRedirected;
-    const hostChanged = Boolean(currentFinal && sourceHost && currentHost && sourceHost !== currentHost);
-    const nameFlip = priorName !== null && currentName !== null && priorName !== currentName;
-    // Name-attestation shifts are supporting evidence, not independent morning
-    // rows: the repaired name-check pass makes name-only deltas noisy. This
-    // boundary also matches the published full-run count of 598 changed rows.
-    const changed = priorStatus !== currentStatus || finalChanged || redirectChanged;
-    transitionCounts[transition] = (transitionCounts[transition] || 0) + 1;
-    if (!changed) continue;
-
-    const meta = metaByPersonUrl.get(`${subject.person_id}\n${rec.url}`) ?? metaByPerson.get(subject.person_id) ?? {};
-    const basis = {
-      priorStatus,
-      currentStatus,
-      hostChanged,
-      finalChanged,
-      redirectChanged,
-      priorName,
-      currentName,
-    };
-    const reviewClass = classify({ ...basis, nameFlip });
-    classCounts[reviewClass] = (classCounts[reviewClass] || 0) + 1;
-    const row = {
-      key: `${subject.person_id}:${rec.url_sha256?.slice(0, 12) ?? rows.length}`,
-      personId: String(subject.person_id ?? ""),
-      name: subject.person_name ?? "Unknown candidate",
-      party: meta.party ?? null,
-      post: meta.post ?? null,
-      url: rec.url,
-      sourceHost,
-      finalUrl: currentFinal,
-      currentHost: currentHost || null,
-      priorStatus,
-      currentStatus,
-      priorFinalUrl: priorFinal,
-      priorRedirected,
-      currentRedirected,
-      priorNameFound: priorName,
-      currentNameFound: currentName,
-      transition,
-      reviewClass,
-      score: scoreRow(basis),
-      checkedAt: rec.checked_at ?? null,
-      statusCode: rec.status_code === "" ? null : Number(rec.status_code) || null,
-      charCount: Number(rec.char_count) || 0,
-      elapsedMs: Number(rec.elapsed_ms) || null,
-      error: clean(rec.error),
-      hostChanged,
-      finalChanged,
-      redirectChanged,
-    };
-    row.reasons = reasons(row);
-    rows.push(row);
-  }
+for (const signal of refresh.transitions) {
+  if (!signal.changed) continue;
+  const meta = metaByPersonUrl.get(`${signal.personId}\n${signal.url}`) ?? metaByPerson.get(signal.personId) ?? {};
+  const basis = {
+    priorStatus: signal.priorStatus,
+    currentStatus: signal.currentStatus,
+    hostChanged: signal.hostChanged,
+    finalChanged: signal.finalChanged,
+    redirectChanged: signal.redirectChanged,
+    priorName: signal.priorNameFound,
+    currentName: signal.currentNameFound,
+  };
+  const reviewClass = classify({ ...basis, nameFlip: signal.nameFlip });
+  classCounts[reviewClass] = (classCounts[reviewClass] || 0) + 1;
+  const row = {
+    key: `${signal.personId}:${signal.urlSha256?.slice(0, 12) ?? rows.length}`,
+    personId: signal.personId,
+    name: signal.personName,
+    party: meta.party ?? null,
+    post: meta.post ?? null,
+    url: signal.url,
+    sourceHost: signal.sourceHost,
+    finalUrl: signal.finalUrl,
+    currentHost: signal.currentHost,
+    priorStatus: signal.priorStatus,
+    currentStatus: signal.currentStatus,
+    priorFinalUrl: signal.priorFinalUrl,
+    priorRedirected: signal.priorRedirected,
+    currentRedirected: signal.currentRedirected,
+    priorNameFound: signal.priorNameFound,
+    currentNameFound: signal.currentNameFound,
+    transition: signal.transition,
+    reviewClass,
+    score: scoreRow(basis),
+    checkedAt: signal.checkedAt,
+    statusCode: signal.statusCode,
+    charCount: signal.charCount,
+    elapsedMs: signal.elapsedMs,
+    error: signal.error,
+    hostChanged: signal.hostChanged,
+    finalChanged: signal.finalChanged,
+    redirectChanged: signal.redirectChanged,
+  };
+  row.reasons = reasons(row);
+  rows.push(row);
 }
 
 rows.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
 
+let generatedAt = "2026-12-15T00:00:00.000Z";
+try {
+  const summary = JSON.parse(readFileSync(path.join(path.dirname(refreshPath), "summary.json"), "utf8"));
+  if (typeof summary.completed_at === "string" && summary.completed_at) generatedAt = summary.completed_at;
+} catch {}
+
 const payload = {
-  generatedAt: new Date().toISOString(),
+  generatedAt,
   source: {
     refresh: "archil_refresh_full20261215T0416Z",
     protocol: "recrawl-v1",
@@ -203,18 +135,18 @@ const payload = {
     caveat: "Operational fetch evidence only; not proof of intent, permanence, removal, or wrongdoing.",
   },
   totals: {
-    uniqueUrls: totalRows,
-    subjectRows: totalSubjects,
+    uniqueUrls: refresh.uniqueUrls,
+    subjectRows: refresh.subjectRows,
     changedRows: rows.length,
-    statusCounts,
-    transitionCounts,
+    statusCounts: refresh.statusCounts,
+    transitionCounts: refresh.transitionCounts,
     classCounts,
   },
   rows,
 };
 
 mkdirSync(path.dirname(dataOut), { recursive: true });
-writeFileSync(dataOut, JSON.stringify(payload));
+writeFileSync(dataOut, `${JSON.stringify(payload)}\n`);
 mkdirSync(fnOutDir, { recursive: true });
 writeFileSync(fnOut, `// Generated by scripts/build-morning-ledger.mjs. Do not edit by hand.\nexport default ${JSON.stringify(payload)};\n`);
 
@@ -325,5 +257,5 @@ ON CONFLICT (row_key) DO UPDATE SET
   reasons = EXCLUDED.reasons;
 `);
 
-console.log(`Wrote ${rows.length} changed rows (${totalRows} unique URLs, ${totalSubjects} subject rows)`);
+console.log(`Wrote ${rows.length} changed rows (${refresh.uniqueUrls} unique URLs, ${refresh.subjectRows} subject rows)`);
 console.log(`Artifacts: ${path.relative(frontend, dataOut)}, ${path.relative(frontend, fnOut)}, ${path.relative(frontend, sqlOut)}`);

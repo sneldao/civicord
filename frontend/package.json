@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/build-data.mjs && node scripts/build-map.mjs && node scripts/build-og.mjs && node scripts/build-search.mjs && node scripts/build-morning-ledger.mjs",
+    "predev": "node scripts/build-data.mjs && node scripts/build-map.mjs && node scripts/build-og.mjs && node scripts/build-search.mjs && node scripts/build-morning-ledger.mjs && node scripts/build-evidence-refresh-snapshot.mjs",
     "dev": "astro dev",
-    "prebuild": "node scripts/build-data.mjs && node scripts/build-map.mjs && node scripts/build-og.mjs && node scripts/build-search.mjs && node scripts/build-morning-ledger.mjs",
+    "prebuild": "node scripts/build-data.mjs && node scripts/build-map.mjs && node scripts/build-og.mjs && node scripts/build-search.mjs && node scripts/build-morning-ledger.mjs && node scripts/build-evidence-refresh-snapshot.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",

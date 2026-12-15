@@ -1,17 +1,15 @@
 # Hackathon entries
 
-> **Current opportunity stack, 2026-12-15:** the active same-day build is
-> **Netlify Unwrapped Week 2 — Civicord Morning Ledger**, a narrow work-tool
-> surface over the fresh evidence-refresh dataset. Canonical plan and boundary:
-> [netlify-unwrapped-week2.md](netlify-unwrapped-week2.md). The **Archil
-> Holiday Hackathon** worker that made that dataset useful is now complete;
-> its submission state remains an owner decision rather than a reason to keep
-> expanding scope. TapeOut Accelerate's window has passed; the larger strategic
-> opportunity remains the submitted NLnet grant. Amazon's submission window has
-> passed; HackerNoon Round 2 remains open as a writing deadline; Anna remains
-> an uncommitted strategic question. Separately — not a hackathon — Zapier
-> Build Week's free-call window (250 MCP calls/day until 5 Jan 2027) is a
-> zero-cost prototype rail for the journalist digest the outreach strategy
+> **Current opportunity stack, 2026-12-15:** both same-day build entries are
+> now submitted: **Netlify Unwrapped Week 2 — Civicord Morning Ledger** (plan
+> and boundary: [netlify-unwrapped-week2.md](netlify-unwrapped-week2.md)) and
+> the **Archil Holiday Hackathon** evidence-refresh worker. Neither entry is a
+> reason to keep expanding scope. TapeOut Accelerate's window has passed; the
+> larger strategic opportunity remains the submitted NLnet grant. Amazon's
+> submission window has passed; HackerNoon Round 2 remains open as a writing
+> deadline; Anna remains an uncommitted strategic question. Separately — not a
+> hackathon — Zapier Build Week's free-call window (250 MCP calls/day until
+> 5 Jan 2027) is a zero-cost prototype rail for the journalist digest the outreach strategy
 > needs: see [zapier-build-week.md](zapier-build-week.md).
 
 Dates and rule text below were read off the organisers' own pages on the
@@ -53,7 +51,7 @@ canonical Civicord roadmap.
 | Existing projects | New work must be built during the hackathon; libraries, templates and existing tools may be reused |
 | Requirements | Archil usage, public GitHub repo with README, public/unlisted YouTube demo, and an X post tagging `@archildata` with `#ArchilHolidayHack` |
 | Fit | Strong if and only if it stays a reusable evidence-refresh worker: host-aware sharded website re-checks writing durable artifacts to an Archil disk |
-| Status | **Build and full roster run complete; demo video unlisted at <https://youtu.be/zQ9zKHrj-Zc>; X entry pending.** Canonical operating plan, abort gates and non-goals: [archil-holiday-hackathon.md](archil-holiday-hackathon.md) |
+| Status | **Submitted before the deadline; demo video at <https://youtu.be/zQ9zKHrj-Zc>; X entry at <https://x.com/thisyearnofear/status/2132707119577313620>.** Canonical operating plan, abort gates and non-goals: [archil-holiday-hackathon.md](archil-holiday-hackathon.md) |
 
 This is not a canonical-storage migration and not an archival-permanence claim.
 The entry is the hackathon-new orchestration around Civicord's existing
