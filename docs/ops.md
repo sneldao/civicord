@@ -4,12 +4,17 @@ Infrastructure and deployment notes for Civicord. This doc is **internal** —
 it's safe to commit (no secrets), but unlike `architecture.md` /
 `onchain-plan.md` it documents *how we run* the project rather than what it is.
 
-Last updated: 2026-12-14 UTC — reviewed; **production is still the
-2026-11-30 deployment below** (`8c1e26c8`): steward JSON hydration
-(`1f33273`) and the `/claim` page + claim-CTA promotion (`3f61efc`) are
-committed locally but **not deployed** — deploy (`wrangler pages deploy
-dist` after a frontend build) before showing `/claim` or the hydrated
-`/steward` on the production URL, or demo from a local preview.
+Last updated: 2026-12-15 UTC — **Watchroom production deployed**. Canonical
+Cloudflare Pages deployment `d4dcf52d.civicord.pages.dev` was built in Daytona
+with `PUBLIC_CONVEX_URL=https://fleet-barracuda-329.convex.cloud` and deployed
+manually with wrangler 4.172.1; live verification returned 200 for `/`,
+`/morning`, `/watch` and `/steward`. `/watch` connected to production Convex,
+showed `live Convex index · artifact hash verified`, paginated 60 → 120 rows,
+filtered the 34-row domain-signal class, returned the Ammar Waraich search row,
+and had no desktop/mobile horizontal overflow. Production Convex imported the
+same immutable 598-row snapshot; repeat import skipped all 598 with zero
+conflicts.
+
 Prior: 2026-11-30 UTC — campaign lens + claim acceptance flow deployed
 (`8c1e26c8`, manual `wrangler pages deploy dist` after `8d09c17`/`276a56f`;
 verified live: `campaign-lens` on seat pages, `?personId=` filter on
@@ -98,6 +103,10 @@ REST listings of the e738 bucket. Verified with round-trip probes.
 
 **Rules:**
 
+0. Before any Pages deploy, run `wrangler whoami`. If it shows any account other
+   than `ungethe@gmail.com` / `e7383c0c7474c8f61cc06598eeb134a0` — for example
+   the `thepapajams` / `e429caf3…` account seen on 2026-12-15 — stop and
+   re-login. Do not attempt the deploy “to see what happens”.
 1. **Do not use `wrangler r2 object put/get/delete` for snapshot uploads.**
    Use `scripts/upload_snapshot.sh` (REST API with wrangler's OAuth token —
    verified correct end-to-end against the live worker):
@@ -244,6 +253,43 @@ env -u CLOUDFLARE_API_KEY -u CLOUDFLARE_ACCOUNT_ID -u CLOUDFLARE_BASE_URL \
 `wrangler` will open a browser for OAuth on first use, or you can authenticate
 ahead of time with `npx wrangler login` (ensure it targets the `e7383c0c…`
 account that owns the Pages project).
+
+### Watchroom production build + Convex verification (2026-12-15)
+
+The full Astro build is intentionally runnable in Daytona rather than on the
+operator Mac. From `frontend/`:
+
+```bash
+# verify only; creates a restricted-egress ephemeral node22 sandbox
+npm run verify:daytona
+
+# verify, build and download frontend/dist back to this checkout
+PUBLIC_CONVEX_URL=https://fleet-barracuda-329.convex.cloud npm run build:daytona
+
+# optional temporary private preview; the signed URL expires and the sandbox
+# has lifecycle deletion even if the script is interrupted
+PUBLIC_CONVEX_URL=https://fleet-barracuda-329.convex.cloud npm run preview:daytona
+```
+
+The runner excludes `node_modules`, `dist`, local env files and pipeline bulk
+before copying the workspace. It labels sandboxes, uses spot capacity when
+available, applies lifecycle deletion policies, and prints a JSON verification
+report. Do not commit signed preview URLs.
+
+Convex production deployment/import, from `frontend/`:
+
+```bash
+# deploy functions/schema to the project's default production deployment
+npx convex deploy --typecheck enable
+
+# import the immutable Morning Ledger snapshot into production
+npm run convex:import-evidence -- --prod
+```
+
+Production Watchroom deployment currently means
+`PUBLIC_CONVEX_URL=https://fleet-barracuda-329.convex.cloud`. Convex is only
+the derived operational index; `frontend/src/data/morning-ledger.json` remains
+canonical. Do not put production deploy keys in the repo or shell history.
 
 **Always rebuild before deploying.** `dist/` is a build artifact; if the
 pipeline outputs (`data/out/*.csv`, `data/boundaries/ak-v5.geojson`) have

@@ -10,9 +10,10 @@
 > deadline; Anna remains an uncommitted strategic question. Separately — not a
 > hackathon — Zapier Build Week's free-call window (250 MCP calls/day until
 > 5 Jan 2027) is a zero-cost prototype rail for the journalist digest the outreach strategy
-> needs: see [zapier-build-week.md](zapier-build-week.md). Build Break is a
-> watch-the-weeks conditional opportunity, not active work; decision gates and
-> partner-alignment review: [buildbreak.md](buildbreak.md).
+> needs: see [zapier-build-week.md](zapier-build-week.md). Build Break Week 1
+> is now an active bounded Watchroom submission using Convex + Daytona; scope,
+> evidence and remaining checklist: [buildbreak.md](buildbreak.md) and
+> [../hackathon.md](../hackathon.md).
 
 Dates and rule text below were read off the organisers' own pages on the
 stated dates, not from search snippets — the eligibility lines are quoted

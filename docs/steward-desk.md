@@ -4,19 +4,22 @@
 > Start with backend-independent evidence operations and a read-only Watchroom.
 > Convex is a derived operational layer — never the canonical evidence store.
 >
-> Implementation state: the first backend-independent `/watch` prototype now
-> renders the immutable December evidence events, default triage states and
-> explicit operational boundaries. It is still read-only; no shared review
-> writes or notifications exist yet.
+> Implementation state: `/watch` is now a live-readonly Watchroom. It renders
+> the committed static evidence rows first, then progressively upgrades to the
+> derived Convex index for provenance, class counts, full-text search and
+> reactive pagination. If Convex is missing, unreachable or slow, the static
+> snapshot remains usable. Shared review writes and notifications still do not
+> exist.
 >
 > Convex state: the owner has confirmed `thepapajams@gmail.com` as the intended
 > account and team `papa-jams-17d93` as the Civicord boundary. Project
-> `civicord` now has a cloud development deployment with the initial immutable
-> `importRuns` / `evidenceEvents` schema deployed. The December snapshot was
-> imported idempotently: 598 evidence events, with repeat import producing 598
-> skips and 0 conflicts. Local deployment selection lives only in the ignored
-> `frontend/.env.local`; no tokens, admin keys or production deployment are
-> committed. The public frontend does not depend on Convex yet.
+> `civicord` has both a cloud development deployment and production deployment
+> `fleet-barracuda-329` at `https://fleet-barracuda-329.convex.cloud`. The same
+> immutable December snapshot was imported into production: 598 evidence
+> events, with production class totals and full-text search smoke-tested.
+> Convex remains a disposable derived index; `frontend/src/data/morning-ledger.json`
+> remains canonical. Local development selection lives only in ignored env
+> files; no tokens or admin keys are committed.
 
 ## The missing loop
 
