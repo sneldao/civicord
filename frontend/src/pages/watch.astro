@@ -1,0 +1,776 @@
+---
+import "../styles/global.css";
+import ledger from "../data/morning-ledger.json";
+import manifest from "../data/evidence-ops-manifest.json";
+import {
+  REVIEW_CLASS_LABELS,
+  WORKFLOW_LABELS,
+  DISPOSITION_LABELS,
+  FOLLOW_UP_LABELS,
+  defaultOperationalState,
+} from "../lib/evidence-ops";
+
+const classOrder = [
+  "newly-unreachable",
+  "domain-signal",
+  "restored-or-repointed",
+  "access-blocked",
+  "redirect-shift",
+  "status-shift",
+  "attestation-shift",
+];
+const rows = ledger.rows.map((row) => ({
+  key: row.key,
+  personId: row.personId,
+  name: row.name,
+  party: row.party,
+  post: row.post,
+  url: row.url,
+  finalUrl: row.finalUrl,
+  sourceHost: row.sourceHost,
+  currentHost: row.currentHost,
+  priorStatus: row.priorStatus,
+  currentStatus: row.currentStatus,
+  priorFinalUrl: row.priorFinalUrl,
+  priorRedirected: row.priorRedirected,
+  currentRedirected: row.currentRedirected,
+  priorNameFound: row.priorNameFound,
+  currentNameFound: row.currentNameFound,
+  transition: row.transition,
+  reviewClass: row.reviewClass,
+  score: row.score,
+  checkedAt: row.checkedAt,
+  statusCode: row.statusCode,
+  charCount: row.charCount,
+  elapsedMs: row.elapsedMs,
+  error: row.error,
+  hostChanged: row.hostChanged,
+  finalChanged: row.finalChanged,
+  redirectChanged: row.redirectChanged,
+  reasons: row.reasons,
+  ops: defaultOperationalState(row.reviewClass),
+}));
+const totals = ledger.totals;
+const maxClassCount = Math.max(...classOrder.map((key) => totals.classCounts[key] ?? 0), 1);
+const checkedDate = new Date(`${ledger.source.checkedAt}T00:00:00Z`).toLocaleDateString("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const importedAt = new Date(manifest.importedAt).toLocaleString("en-GB", {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "UTC",
+  timeZoneName: "short",
+});
+const artifactShortHash = manifest.artifactHash.replace("sha256:", "").slice(0, 12);
+---
+
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Civicord Watchroom is the public operational layer over evidence refreshes: immutable events first, human triage second, canonical evidence untouched."
+    />
+    <meta property="og:title" content="Civicord Watchroom" />
+    <meta
+      property="og:description"
+      content="Immutable campaign-web evidence events, review progress and triage memory — with operational judgement clearly separated from fetch evidence."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Civicord Watchroom — evidence operations</title>
+  </head>
+  <body class="watch-body">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="watch-hero">
+      <nav class="watch-nav" aria-label="Civicord">
+        <a class="watch-brand" href="/">Civicord<span>.</span></a>
+        <div class="watch-links">
+          <a href="/steward">Roster digest</a>
+          <a href="/morning">Morning Ledger</a>
+          <a href="/browse">Ledger</a>
+          <a href="/methodology">Methodology</a>
+        </div>
+      </nav>
+
+      <div class="watch-hero-grid">
+        <section class="watch-copy" aria-labelledby="page-title">
+          <p class="watch-kicker">Watchroom prototype · {checkedDate}</p>
+          <h1 id="page-title">Evidence first. Judgement second. Memory next.</h1>
+          <p class="watch-lede">
+            This is the operational layer over the December refresh: immutable evidence events,
+            a public view of review progress, and a future steward queue that never rewrites the record.
+          </p>
+          <div class="watch-actions" role="group" aria-label="Primary actions">
+            <a class="btn-primary" href="#queue">Open the evidence queue</a>
+            <a class="btn-ghost" href="#operating-model">See the operating model</a>
+          </div>
+          <p class="watch-caveat">
+            Operational fetch evidence only — not proof of intent, permanence, removal, or wrongdoing.
+          </p>
+        </section>
+
+        <aside class="import-card" aria-label="Immutable import provenance">
+          <div class="import-topline">
+            <span>Immutable import</span>
+            <b>canonical evidence untouched</b>
+          </div>
+          <div class="import-big">
+            <strong>{manifest.rowCount}</strong>
+            <span>evidence events</span>
+          </div>
+          <dl class="import-facts">
+            <div><dt>Source run</dt><dd>{manifest.sourceRunId}</dd></div>
+            <div><dt>Artifact hash</dt><dd><code>{artifactShortHash}…</code></dd></div>
+            <div><dt>Imported</dt><dd>{importedAt}</dd></div>
+            <div><dt>Review state</dt><dd>not connected yet</dd></div>
+          </dl>
+          <p class="import-note">The hashed snapshot is the evidence boundary. Future triage state is downstream, mutable and separately labelled.</p>
+        </aside>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="ops-flow" id="operating-model" aria-labelledby="flow-title">
+        <div class="flow-head">
+          <p class="section-kicker">Operating model</p>
+          <h2 id="flow-title">One loop. Three kinds of truth kept apart.</h2>
+        </div>
+        <div class="flow-grid">
+          <article>
+            <span>01</span>
+            <h3>Artifact</h3>
+            <p>Refresh output stays immutable, hashed and reproducible.</p>
+            <b>evidence fact</b>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>Events</h3>
+            <p>Changed rows become append-only operational leads.</p>
+            <b>evidence fact</b>
+          </article>
+          <article class="is-pending">
+            <span>03</span>
+            <h3>Triage</h3>
+            <p>Stewards record uncertainty, routine movement, false positives and leads.</p>
+            <b>mutable judgement · pending backend</b>
+          </article>
+          <article>
+            <span>04</span>
+            <h3>Action</h3>
+            <p>Rechecks, corrections, exports and journalist exhibits are derived outputs.</p>
+            <b>derived action</b>
+          </article>
+        </div>
+      </section>
+
+      <section class="class-board" aria-label="Review classes">
+        {classOrder.filter((key) => totals.classCounts[key]).map((key) => (
+          <button type="button" class="class-tile" data-class-filter={key} style={`--class-w:${Math.round(((totals.classCounts[key] ?? 0) / maxClassCount) * 100)}%`}>
+            <span>{REVIEW_CLASS_LABELS[key]}</span>
+            <b>{totals.classCounts[key]}</b>
+            <small>0 reviewed · shared state pending</small>
+          </button>
+        ))}
+      </section>
+
+      <section class="queue-section" id="queue" aria-labelledby="queue-title">
+        <div class="queue-head">
+          <div>
+            <p class="section-kicker">Evidence queue</p>
+            <h2 id="queue-title">Leads awaiting steward judgement</h2>
+            <p class="muted">
+              Every row starts as <b>{WORKFLOW_LABELS.unreviewed}</b> / <b>{DISPOSITION_LABELS.uncertain}</b>.
+              The follow-up shown is only the recommended first inspection step.
+            </p>
+          </div>
+          <label class="queue-search">
+            <span class="visually-hidden">Search candidates, parties, seats or hosts</span>
+            <input id="queue-q" type="search" placeholder="Search candidate, party, seat or host…" autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="queue-grid">
+          <div class="queue-panel" aria-live="polite">
+            <div class="queue-meta">
+              <span id="queue-count">Loading evidence events…</span>
+              <button type="button" id="clear-class">all classes</button>
+            </div>
+            <div id="queue-list" class="queue-list"></div>
+          </div>
+
+          <aside class="event-panel" aria-labelledby="event-title">
+            <div id="event-empty" class="event-empty">
+              <p class="section-kicker">Evidence packet</p>
+              <h3>Select an event to inspect the immutable row.</h3>
+              <p>The review controls are deliberately absent until shared operational state is connected.</p>
+            </div>
+            <div id="event-detail" hidden>
+              <div class="event-detail-head">
+                <p class="section-kicker" id="event-class">Evidence event</p>
+                <h3 id="event-title">Candidate</h3>
+                <p id="event-subtitle" class="muted"></p>
+              </div>
+
+              <div class="ops-state-card" aria-label="Operational state">
+                <div>
+                  <span>workflow</span>
+                  <b id="event-workflow"></b>
+                </div>
+                <div>
+                  <span>disposition</span>
+                  <b id="event-disposition"></b>
+                </div>
+                <div>
+                  <span>first follow-up</span>
+                  <b id="event-followup"></b>
+                </div>
+              </div>
+
+              <div class="transition-card">
+                <span id="event-before"></span>
+                <i aria-hidden="true">→</i>
+                <span id="event-after"></span>
+              </div>
+
+              <dl class="evidence-list" id="event-evidence"></dl>
+              <div class="event-actions">
+                <a href="#" id="event-record" class="btn-primary">Open public record</a>
+                <a href="#" id="event-final" class="btn-ghost" target="_blank" rel="noreferrer">Inspect final URL</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="boundary-note" aria-labelledby="boundary-title">
+        <div>
+          <p class="section-kicker">Boundary</p>
+          <h2 id="boundary-title">What this page does not yet do</h2>
+        </div>
+        <div class="boundary-grid">
+          <div><b>No shared writes yet</b><span>Review state is a typed placeholder until the intended backend account is connected.</span></div>
+          <div><b>No notifications</b><span>Digest and alert design comes after triage precision is known.</span></div>
+          <div><b>No canonical edits</b><span>Evidence rows stay append-only; operational judgement is downstream.</span></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="watch-footer">
+      <p>
+        Civicord Watchroom is the first backend-independent step toward Steward Desk:
+        immutable import, public queue shape, explicit evidence boundaries.
+      </p>
+      <a href="/steward">Open the roster digest</a>
+    </footer>
+
+    <script define:vars={{ bootRows: rows, classLabels: REVIEW_CLASS_LABELS, workflowLabels: WORKFLOW_LABELS, dispositionLabels: DISPOSITION_LABELS, followUpLabels: FOLLOW_UP_LABELS }}>
+      const ROWS = bootRows;
+      const MAX_RENDERED = 180;
+      let activeClass = "all";
+      let selectedKey = null;
+      const $ = (id) => document.getElementById(id);
+      const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
+      }[ch]));
+      const yesno = (value) => value === true ? "yes" : value === false ? "no" : "not recorded";
+      const classLabel = (key) => classLabels[key] || key.replaceAll("-", " ");
+
+      function filteredRows() {
+        const q = $("queue-q").value.trim().toLowerCase();
+        return ROWS.filter((row) => {
+          if (activeClass !== "all" && row.reviewClass !== activeClass) return false;
+          if (!q) return true;
+          return [row.name, row.party, row.post, row.url, row.finalUrl, row.sourceHost, row.currentHost]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase()
+            .includes(q);
+        });
+      }
+
+      function rowHtml(row) {
+        const ops = row.ops;
+        return `
+          <button type="button" class="queue-row ${selectedKey === row.key ? "is-selected" : ""}" data-row-key="${esc(row.key)}">
+            <span class="queue-row-top">
+              <span class="queue-row-main">
+                <b>${esc(row.name)}</b>
+                <small>${esc(row.party)} · ${esc(row.post)}</small>
+              </span>
+              <span class="queue-row-transition"><b>${esc(row.priorStatus)}</b><i>→</i><b>${esc(row.currentStatus)}</b></span>
+            </span>
+            <span class="queue-row-bottom">
+              <span class="queue-row-state">
+                <b>${esc(workflowLabels[ops.workflowStatus])}</b>
+                <small>${esc(followUpLabels[ops.followUpKind])}</small>
+              </span>
+              <span class="queue-row-class">${esc(classLabel(row.reviewClass))}</span>
+            </span>
+          </button>
+        `;
+      }
+
+      function renderRows() {
+        const rows = filteredRows();
+        const rendered = rows.slice(0, MAX_RENDERED);
+        const scope = activeClass === "all" ? "all review classes" : classLabel(activeClass);
+        const truncated = rows.length > rendered.length ? ` · first ${rendered.length} rendered` : "";
+        $("queue-count").textContent = `${rows.length.toLocaleString("en-GB")} events · ${scope}${truncated}`;
+        if (!rendered.length) {
+          $("queue-list").innerHTML = `<div class="empty-state"><b>No evidence events match.</b><span>Clear the search or choose a broader review class.</span></div>`;
+          $("event-detail").hidden = true;
+          $("event-empty").hidden = false;
+          return;
+        }
+        $("queue-list").innerHTML = rendered.map(rowHtml).join("");
+        if (!selectedKey && rendered[0]) selectRow(rendered[0].key, false);
+      }
+
+      function evidenceRows(row) {
+        return [
+          ["Original URL", `<a href="${esc(row.url)}" target="_blank" rel="noreferrer">${esc(row.url)}</a>`],
+          ["Prior final URL", esc(row.priorFinalUrl || "not recorded")],
+          ["Current final URL", `<a href="${esc(row.finalUrl)}" target="_blank" rel="noreferrer">${esc(row.finalUrl || "not recorded")}</a>`],
+          ["Host movement", esc(`${row.sourceHost || "unknown"} → ${row.currentHost || "unknown"}`)],
+          ["HTTP result", esc(row.statusCode ? `HTTP ${row.statusCode}` : row.error || "not recorded")],
+          ["Redirect state", esc(`${yesno(row.priorRedirected)} → ${yesno(row.currentRedirected)}`)],
+          ["Name attestation", esc(`${yesno(row.priorNameFound)} → ${yesno(row.currentNameFound)}`)],
+          ["Fetch detail", esc(`${row.charCount ?? 0} normalized chars · ${row.elapsedMs ?? "unknown"} ms`)],
+          ["Evidence event", `<code>${esc(`evidence:${row.key}`)}</code>`],
+        ];
+      }
+
+      function selectRow(key, scroll = true) {
+        const row = ROWS.find((item) => item.key === key);
+        if (!row) return;
+        selectedKey = key;
+        document.querySelectorAll(".queue-row").forEach((el) => {
+          el.classList.toggle("is-selected", el.getAttribute("data-row-key") === key);
+        });
+        $("event-empty").hidden = true;
+        $("event-detail").hidden = false;
+        $("event-class").textContent = `${classLabel(row.reviewClass)} · immutable evidence event`;
+        $("event-title").textContent = row.name;
+        $("event-subtitle").textContent = `${row.party} · ${row.post}`;
+        $("event-workflow").textContent = workflowLabels[row.ops.workflowStatus];
+        $("event-disposition").textContent = dispositionLabels[row.ops.disposition];
+        $("event-followup").textContent = followUpLabels[row.ops.followUpKind];
+        $("event-before").textContent = row.priorStatus;
+        $("event-after").textContent = row.currentStatus;
+        $("event-evidence").innerHTML = evidenceRows(row).map(([label, value]) => `
+          <div><dt>${esc(label)}</dt><dd>${value}</dd></div>
+        `).join("") + (row.reasons?.length ? `<div><dt>Why queued</dt><dd>${esc(row.reasons.join("; "))}</dd></div>` : "");
+        $("event-record").href = `/candidates/${encodeURIComponent(row.personId)}`;
+        $("event-final").href = row.finalUrl || row.url;
+        if (scroll) $("event-detail").scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+
+      document.querySelectorAll("[data-class-filter]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const key = button.getAttribute("data-class-filter");
+          activeClass = activeClass === key ? "all" : key;
+          document.querySelectorAll("[data-class-filter]").forEach((el) => {
+            el.classList.toggle("is-active", el.getAttribute("data-class-filter") === activeClass);
+          });
+          selectedKey = null;
+          renderRows();
+        });
+      });
+      $("clear-class").addEventListener("click", () => {
+        activeClass = "all";
+        selectedKey = null;
+        document.querySelectorAll("[data-class-filter]").forEach((el) => el.classList.remove("is-active"));
+        renderRows();
+      });
+      $("queue-list").addEventListener("click", (event) => {
+        const row = event.target.closest("[data-row-key]");
+        if (row) selectRow(row.getAttribute("data-row-key"));
+      });
+      $("queue-q").addEventListener("input", () => {
+        selectedKey = null;
+        renderRows();
+      });
+      renderRows();
+    </script>
+
+    <style>
+      .watch-body {
+        margin: 0;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 12% 8%, rgba(199, 58, 29, 0.09), transparent 32rem),
+          linear-gradient(180deg, #f8f3e8 0%, #f4efe4 48%, #eee7d7 100%);
+      }
+      .watch-body a { color: inherit; }
+      .watch-nav {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 1.2rem 1.2rem 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .watch-brand {
+        font-family: var(--serif);
+        font-size: 1.35rem;
+        font-weight: 900;
+        text-decoration: none;
+      }
+      .watch-brand span { color: var(--accent); }
+      .watch-links { display: flex; flex-wrap: wrap; gap: 0.8rem; font-size: 0.82rem; font-weight: 800; }
+      .watch-links a { text-decoration: none; opacity: 0.78; }
+      .watch-links a:hover { opacity: 1; color: var(--accent); }
+      .watch-hero-grid {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 4.2rem 1.2rem 2.3rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.72fr);
+        gap: 2rem;
+        align-items: end;
+      }
+      .watch-kicker, .section-kicker {
+        margin: 0 0 0.55rem;
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .watch-copy h1 {
+        max-width: 12ch;
+        margin: 0;
+        font-family: var(--serif);
+        font-size: clamp(3rem, 7.4vw, 6rem);
+        line-height: 0.92;
+        letter-spacing: -0.06em;
+      }
+      .watch-lede {
+        max-width: 45rem;
+        margin: 1.15rem 0 0;
+        font-size: clamp(1rem, 1.55vw, 1.25rem);
+        line-height: 1.45;
+      }
+      .watch-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.35rem; }
+      .btn-primary, .btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 5px;
+        padding: 0.68rem 0.95rem;
+        font-weight: 900;
+        font-size: 0.84rem;
+        text-decoration: none;
+      }
+      .btn-primary { background: var(--ink); color: #fff; border: 1px solid var(--ink); }
+      .watch-body .btn-primary { color: #fff; }
+      .watch-body .btn-primary:hover { color: #fff; }
+      .btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+      .watch-caveat {
+        max-width: 36rem;
+        margin: 0.85rem 0 0;
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        font-weight: 800;
+      }
+      .import-card, .queue-panel, .event-panel, .flow-grid article, .boundary-grid > div {
+        border: 1.5px solid var(--ink);
+        border-radius: 8px;
+        background: rgba(255, 252, 246, 0.84);
+        box-shadow: 0 14px 36px rgba(28, 36, 52, 0.07);
+      }
+      .import-card { padding: 1rem; }
+      .import-topline {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+      .import-topline b { color: var(--accent); text-align: right; }
+      .import-big { display: flex; align-items: end; gap: 0.55rem; margin: 0.8rem 0; }
+      .import-big strong { font-family: var(--serif); font-size: 4rem; line-height: 0.85; letter-spacing: -0.05em; }
+      .import-big span { max-width: 8rem; color: var(--muted); font-weight: 800; }
+      .import-facts { margin: 0; border-top: 1px solid var(--rule); }
+      .import-facts div {
+        display: grid;
+        grid-template-columns: 7rem 1fr;
+        gap: 0.8rem;
+        padding: 0.48rem 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      .import-facts dt { color: var(--muted); font-size: 0.72rem; font-weight: 800; }
+      .import-facts dd { margin: 0; font-family: var(--mono); font-size: 0.72rem; overflow-wrap: anywhere; }
+      .import-note { margin: 0.7rem 0 0; color: var(--muted); font-size: 0.78rem; line-height: 1.4; }
+      main { max-width: 1200px; margin: 0 auto; padding: 0 1.2rem 2rem; }
+      .ops-flow { margin: 0.8rem 0 1.2rem; }
+      .flow-head h2, .queue-head h2, .boundary-note h2 {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: clamp(1.8rem, 3vw, 2.6rem);
+        letter-spacing: -0.03em;
+      }
+      .flow-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.8rem;
+        margin-top: 0.9rem;
+      }
+      .flow-grid article { position: relative; padding: 0.9rem; overflow: hidden; }
+      .flow-grid article::after {
+        content: "→";
+        position: absolute;
+        right: 0.75rem;
+        top: 0.65rem;
+        color: var(--accent);
+        font-weight: 900;
+      }
+      .flow-grid article:last-child::after { content: ""; }
+      .flow-grid span {
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 0.7rem;
+        font-weight: 900;
+      }
+      .flow-grid h3 { margin: 0.35rem 0 0.3rem; font-family: var(--serif); font-size: 1.35rem; }
+      .flow-grid p { min-height: 3.4rem; margin: 0; color: var(--muted); font-size: 0.8rem; line-height: 1.4; }
+      .flow-grid b { display: block; margin-top: 0.6rem; font-family: var(--mono); font-size: 0.66rem; text-transform: uppercase; }
+      .flow-grid .is-pending { background: rgba(255, 247, 228, 0.92); border-color: var(--accent); }
+      .flow-grid .is-pending b { color: var(--accent); }
+      .class-board {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+        gap: 0.55rem;
+        margin: 1.2rem 0 1.7rem;
+      }
+      .class-tile {
+        position: relative;
+        overflow: hidden;
+        min-height: 6.3rem;
+        padding: 0.75rem;
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+        background: rgba(255, 252, 246, 0.74);
+        color: var(--ink);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .class-tile::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: var(--class-w);
+        height: 4px;
+        background: var(--accent);
+      }
+      .class-tile span, .class-tile small { display: block; color: var(--muted); font-size: 0.72rem; font-weight: 800; }
+      .class-tile b { display: block; margin: 0.18rem 0; font-family: var(--serif); font-size: 2rem; line-height: 1; }
+      .class-tile small { font-size: 0.64rem; font-weight: 600; }
+      .class-tile.is-active, .class-tile:hover { border-color: var(--accent); background: #fffaf1; }
+      .queue-section, .boundary-note { border-top: 3px solid var(--ink); padding-top: 1rem; }
+      .queue-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 1.5rem;
+        margin-bottom: 0.9rem;
+      }
+      .queue-head .muted { max-width: 47rem; margin: 0.45rem 0 0; }
+      .queue-search input {
+        width: min(24rem, 100%);
+        border: 1.5px solid var(--ink);
+        border-radius: 5px;
+        background: rgba(255, 252, 246, 0.9);
+        padding: 0.7rem 0.8rem;
+        font: inherit;
+      }
+      .queue-grid {
+        display: grid;
+        grid-template-columns: minmax(320px, 0.92fr) minmax(360px, 1.08fr);
+        gap: 1rem;
+        align-items: start;
+      }
+      .queue-panel, .event-panel { min-width: 0; }
+      .queue-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.7rem 0.8rem;
+        border-bottom: 1px solid var(--rule);
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+      .queue-meta button {
+        border: 0;
+        background: transparent;
+        color: var(--accent);
+        font: inherit;
+        cursor: pointer;
+      }
+      .queue-list { max-height: 44rem; overflow: auto; }
+      :global(.queue-row) {
+        display: block;
+        width: 100%;
+        padding: 0.78rem 0.85rem;
+        border: 0;
+        border-bottom: 1px solid var(--rule);
+        border-left: 4px solid transparent;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      :global(.queue-row-top), :global(.queue-row-bottom) {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.8rem;
+      }
+      :global(.queue-row-bottom) { align-items: flex-end; margin-top: 0.45rem; }
+      :global(.queue-row:hover), :global(.queue-row.is-selected) { background: rgba(255, 247, 228, 0.78); }
+      :global(.queue-row.is-selected) { border-left-color: var(--accent); }
+      :global(.queue-row-main) b, :global(.queue-row-main) small { display: block; }
+      :global(.queue-row-main) small, :global(.queue-row-state) small { color: var(--muted); font-size: 0.71rem; }
+      :global(.queue-row-transition) {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+      }
+      :global(.queue-row-transition) i { color: var(--accent); font-style: normal; }
+      :global(.queue-row-state) b, :global(.queue-row-state) small { display: block; font-size: 0.72rem; }
+      :global(.queue-row-class) {
+        flex: none;
+        padding: 0.12rem 0.45rem;
+        border: 1px solid var(--accent);
+        border-radius: 999px;
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 0.64rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+      :global(.empty-state) {
+        display: grid;
+        gap: 0.25rem;
+        padding: 1.2rem 0.9rem;
+        color: var(--muted);
+        text-align: left;
+      }
+      :global(.empty-state) b { color: var(--ink); }
+      :global(.empty-state) span { font-size: 0.78rem; }
+      .event-panel { position: sticky; top: 1rem; padding: 1rem; }
+      .event-empty { padding: 1.5rem 0.5rem; color: var(--muted); }
+      .event-detail-head h3, .event-empty h3 {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 1.9rem;
+        letter-spacing: -0.03em;
+      }
+      .event-detail-head p { margin: 0.35rem 0 0; }
+      .ops-state-card {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.45rem;
+        margin: 0.9rem 0;
+      }
+      .ops-state-card div {
+        padding: 0.6rem;
+        border: 1px solid var(--rule);
+        border-radius: 5px;
+        background: rgba(250, 247, 240, 0.85);
+      }
+      .ops-state-card span, .ops-state-card b { display: block; }
+      .ops-state-card span { color: var(--muted); font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; }
+      .ops-state-card b { margin-top: 0.25rem; font-size: 0.76rem; }
+      .transition-card {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+        margin: 0.8rem 0;
+        padding: 0.8rem;
+        border: 1px solid var(--rule);
+        border-radius: 5px;
+        background: rgba(28, 36, 52, 0.06);
+        font-family: var(--mono);
+        font-weight: 900;
+      }
+      .transition-card i { color: var(--accent); font-style: normal; }
+      .evidence-list { margin: 0; }
+      :global(.evidence-list div) {
+        display: grid;
+        grid-template-columns: 9rem 1fr;
+        gap: 0.8rem;
+        padding: 0.52rem 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      :global(.evidence-list dt) { color: var(--muted); font-size: 0.72rem; font-weight: 800; }
+      :global(.evidence-list dd) { margin: 0; font-family: var(--mono); font-size: 0.72rem; overflow-wrap: anywhere; }
+      .event-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.9rem; }
+      .boundary-note { margin-top: 1.7rem; }
+      .boundary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.7rem;
+        margin-top: 0.85rem;
+      }
+      .boundary-grid > div { padding: 0.85rem; }
+      .boundary-grid b, .boundary-grid span { display: block; }
+      .boundary-grid span { margin-top: 0.3rem; color: var(--muted); font-size: 0.8rem; line-height: 1.4; }
+      .watch-footer {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 1.2rem;
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        color: var(--muted);
+        font-size: 0.78rem;
+      }
+      .watch-footer p { max-width: 46rem; margin: 0; }
+      .watch-footer a { font-weight: 900; }
+      @media (max-width: 900px) {
+        .watch-hero-grid, .queue-grid { grid-template-columns: 1fr; }
+        .flow-grid, .boundary-grid { grid-template-columns: 1fr 1fr; }
+        .event-panel { position: static; }
+      }
+      @media (max-width: 620px) {
+        .watch-nav { align-items: flex-start; flex-direction: column; }
+        .watch-hero-grid { padding-top: 2.5rem; }
+        .watch-copy h1 { font-size: clamp(2.6rem, 15vw, 4rem); }
+        .flow-grid, .boundary-grid { grid-template-columns: 1fr; }
+        .queue-head { align-items: stretch; flex-direction: column; }
+        .queue-search input { width: 100%; box-sizing: border-box; }
+        :global(.queue-row-top), :global(.queue-row-bottom) { align-items: flex-start; flex-direction: column; gap: 0.3rem; }
+        :global(.queue-row-bottom) { margin-top: 0.35rem; }
+        .ops-state-card { grid-template-columns: 1fr; }
+        :global(.evidence-list div) { grid-template-columns: 1fr; gap: 0.2rem; }
+        .watch-footer { flex-direction: column; }
+      }
+    </style>
+  </body>
+</html>

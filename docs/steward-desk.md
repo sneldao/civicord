@@ -5,6 +5,11 @@
 > Do not connect Civicord to Convex until the owner has signed the CLI into the
 > intended Convex account. Convex, if used, is a derived operational layer —
 > never the canonical evidence store.
+>
+> Implementation state: the first backend-independent `/watch` prototype now
+> renders the immutable December evidence events, default triage states and
+> explicit operational boundaries. It is still read-only; no shared review
+> writes or notifications exist yet.
 
 ## The missing loop
 

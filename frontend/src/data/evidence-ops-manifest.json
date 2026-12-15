@@ -1,0 +1,14 @@
+{
+  "schema": "civicord.evidence-ops-manifest/v0",
+  "importRunId": "archil_refresh_full20261215T0416Z:2026-12-15T04:33:50.060Z",
+  "sourceRunId": "archil_refresh_full20261215T0416Z",
+  "artifactUri": "frontend/src/data/morning-ledger.json",
+  "artifactHash": "sha256:168a7a433ef1fb7df4d84636b2e7c46b098e151a3288aec04dfdb41bdd30f610",
+  "artifactGeneratedAt": "2026-12-15T04:33:50.060Z",
+  "importedAt": "2026-12-15T04:33:50.060Z",
+  "rowCount": 598,
+  "changedRowCount": 598,
+  "importerVersion": "evidence-ops-v0",
+  "canonical": false,
+  "note": "Derived operational import manifest. The hashed Morning Ledger artifact remains the canonical evidence snapshot; mutable review state must live downstream and append-only."
+}
