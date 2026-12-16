@@ -331,3 +331,82 @@ $("queue-q").addEventListener("input", () => {
   searchTimer = setTimeout(() => subscribeLivePage(convexClient), 180);
 });
 renderStaticRows();
+
+
+// ---------------------------------------------------------------------------
+// Steward authentication — WorkOS AuthKit session via the Pages worker.
+// Signed-out visitors keep the full public read-only Watchroom; signing in
+// only unlocks steward capabilities and never gates public evidence.
+// ---------------------------------------------------------------------------
+
+type AuthSession = {
+  authenticated: boolean;
+  user?: { id: string | null; email: string | null; name: string | null };
+};
+
+function authControl(): HTMLElement | null {
+  return document.getElementById("auth-control");
+}
+
+function renderSignedOut() {
+  const control = authControl();
+  if (!control) return;
+  const returnTo = encodeURIComponent(window.location.pathname + window.location.hash);
+  control.innerHTML = `<a class="auth-signin" href="/api/auth/login?return=${returnTo}">Steward sign in</a>`;
+}
+
+async function fetchWorkosToken(): Promise<string | null> {
+  try {
+    const res = await fetch("/api/auth/token", { credentials: "same-origin", cache: "no-store" });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { accessToken?: string };
+    return data.accessToken ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function initStewardAuth(client: ConvexClient | null) {
+  const control = authControl();
+  if (!control) return;
+  let session: AuthSession | null = null;
+  try {
+    const res = await fetch("/api/auth/session", { credentials: "same-origin", cache: "no-store" });
+    if (res.ok) session = (await res.json()) as AuthSession;
+  } catch {
+    session = null;
+  }
+  if (!session || !session.authenticated) {
+    renderSignedOut();
+    return;
+  }
+  const label = session.user?.name || session.user?.email || "signed in";
+  if (!client) {
+    control.innerHTML = `<span class="auth-label">${esc(label)}</span> <a class="auth-signout" href="/api/auth/logout">sign out</a>`;
+    return;
+  }
+  client.setAuth(async () => fetchWorkosToken());
+  // Claim a maintainer-seeded steward seat on first sign-in, if one is
+  // waiting for this identity's email. No-ops harmlessly otherwise.
+  try {
+    await client.mutation(api.stewards.claimStewardSeat, {});
+  } catch {
+    // Seat claiming is best-effort; getMySteward below reflects the truth.
+  }
+  client.onUpdate(
+    api.stewards.getMySteward,
+    {},
+    (steward: { displayLabel: string; role: string } | null) => {
+      if (steward) {
+        control.innerHTML = `<span class="auth-label auth-label-steward">${esc(steward.displayLabel)} · steward</span> <a class="auth-signout" href="/api/auth/logout">sign out</a>`;
+      } else {
+        control.innerHTML = `<span class="auth-label">${esc(label)} · not a steward</span> <a class="auth-signout" href="/api/auth/logout">sign out</a>`;
+      }
+    },
+    () => {
+      control.innerHTML = `<span class="auth-label">${esc(label)}</span> <a class="auth-signout" href="/api/auth/logout">sign out</a>`;
+    },
+  );
+}
+
+initStewardAuth(convexClient);

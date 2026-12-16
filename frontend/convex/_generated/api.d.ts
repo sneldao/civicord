@@ -9,6 +9,8 @@
  */
 
 import type * as evidenceOps from "../evidenceOps.js";
+import type * as reviewOps from "../reviewOps.js";
+import type * as stewards from "../stewards.js";
 
 import type {
   ApiFromModules,
@@ -18,6 +20,8 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   evidenceOps: typeof evidenceOps;
+  reviewOps: typeof reviewOps;
+  stewards: typeof stewards;
 }>;
 
 /**

@@ -102,6 +102,7 @@ const bootJson = JSON.stringify({
           <a href="/morning">Morning Ledger</a>
           <a href="/browse">Ledger</a>
           <a href="/methodology">Methodology</a>
+          <span id="auth-control" class="auth-control"></span>
         </div>
       </nav>
 
@@ -310,6 +311,26 @@ const bootJson = JSON.stringify({
       }
       .watch-brand span { color: var(--accent); }
       .watch-links { display: flex; flex-wrap: wrap; gap: 0.8rem; font-size: 0.82rem; font-weight: 800; }
+
+      .auth-control {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.82rem;
+      }
+      .auth-signin, .auth-signout {
+        border: 1px solid currentColor;
+        border-radius: 999px;
+        padding: 0.2rem 0.7rem;
+        text-decoration: none;
+      }
+      .auth-label {
+        opacity: 0.85;
+      }
+      .auth-label-steward {
+        font-weight: 600;
+      }
       .watch-links a { text-decoration: none; opacity: 0.78; }
       .watch-links a:hover { opacity: 1; color: var(--accent); }
       .watch-hero-grid {

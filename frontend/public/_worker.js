@@ -26,6 +26,14 @@ import {
   validateDecision,
 } from "./corrections-rules.mjs";
 
+import {
+  handleAuthCallback,
+  handleAuthLogin,
+  handleAuthLogout,
+  handleAuthSession,
+  handleAuthToken,
+} from "./auth-workos.mjs";
+
 const SUBGRAPH_STUDIO =
   "https://api.studio.thegraph.com/query/101650/civicord/v0.0.5";
 
@@ -1100,6 +1108,23 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     let pathname = url.pathname;
+
+    // Steward auth — WorkOS AuthKit OAuth flow (see auth-workos.mjs).
+    if (pathname === "/api/auth/login" || pathname === "/api/auth/login/") {
+      return handleAuthLogin(request, env, url);
+    }
+    if (pathname === "/api/auth/callback" || pathname === "/api/auth/callback/") {
+      return handleAuthCallback(request, env, url);
+    }
+    if (pathname === "/api/auth/token" || pathname === "/api/auth/token/") {
+      return handleAuthToken(request, env);
+    }
+    if (pathname === "/api/auth/session" || pathname === "/api/auth/session/") {
+      return handleAuthSession(request, env);
+    }
+    if (pathname === "/api/auth/logout" || pathname === "/api/auth/logout/") {
+      return handleAuthLogout(request, env);
+    }
 
     if (pathname === "/api/corrections/decide" || pathname === "/api/corrections/decide/") {
       return handleDecide(request, env);

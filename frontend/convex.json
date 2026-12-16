@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/convex/schemas/convex.schema.json",
+  "authKit": {
+    "dev": {
+      "configure": {
+        "redirectUris": [
+          "http://localhost:8788/api/auth/callback",
+          "http://localhost:4321/api/auth/callback"
+        ],
+        "appHomepageUrl": "http://localhost:8788",
+        "corsOrigins": ["http://localhost:8788", "http://localhost:4321"]
+      },
+      "localEnvVars": {
+        "PUBLIC_WORKOS_CLIENT_ID": "${authEnv.WORKOS_CLIENT_ID}"
+      }
+    },
+    "prod": {
+      "environmentType": "production",
+      "configure": {
+        "redirectUris": ["https://civicord.pages.dev/api/auth/callback"],
+        "appHomepageUrl": "https://civicord.pages.dev",
+        "corsOrigins": ["https://civicord.pages.dev"]
+      },
+      "localEnvVars": false
+    }
+  }
+}
