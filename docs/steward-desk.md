@@ -1,7 +1,9 @@
 # Steward Desk and Watchroom — operational layer plan
 
-> Status 2026-12-15: **approved as the next bounded product exploration**.
-> Start with backend-independent evidence operations and a read-only Watchroom.
+> Status 2026-12-16: **Phase 2 accelerated into the Build Break Week 1
+> sprint**. The read-only Watchroom is live in production; the write path
+> (WorkOS steward auth, triage mutations, presence) is now in active
+> development per the sprint plan in [buildbreak.md](buildbreak.md).
 > Convex is a derived operational layer — never the canonical evidence store.
 >
 > Implementation state: `/watch` is now a live-readonly Watchroom. It renders
@@ -238,8 +240,11 @@ npm run convex:import-evidence  # idempotent December snapshot import
 
 The canonical artifact remains `frontend/src/data/morning-ledger.json` plus its
 hash in `frontend/src/data/evidence-ops-manifest.json`. Convex is a disposable
-derived index. Do not deploy or wire a production Convex deployment until the
-public read-path boundary and build/runtime configuration have been reviewed.
+derived index. Production deployment `fleet-barracuda-329` is live and imported;
+the read-path boundary was reviewed and holds: imports are internal-only,
+evidence reads are public, and the static fallback renders without Convex.
+Write-path additions must preserve the same boundary — review writes never
+touch `evidenceEvents`.
 
 ## Conceptual data model
 
@@ -318,6 +323,198 @@ createdAt
 Use these only when alerts are independently justified. Start with batched
 digests, not realtime notifications.
 
+## Write-path technical design (Week 1 acceleration)
+
+Design research 2026-12-16. This section specifies the accelerated Phase 2
+implementation. It deliberately reorders the original phasing: Phase 0
+taxonomy validation continues in parallel but no longer gates the minimal
+write model, because `workflowStatus + disposition + publicNote` is useful
+however the vocabulary evolves.
+
+### Authentication: WorkOS AuthKit on an Astro/static frontend
+
+Convex has a first-class WorkOS AuthKit integration, but the official client
+SDKs (`@workos-inc/authkit-react`, authkit-nextjs, TanStack) assume React
+frameworks. Civicord's frontend is Astro/static on Cloudflare Pages, so the
+OAuth flow is implemented manually in Pages Functions. The server-side half
+is framework-agnostic.
+
+Server configuration:
+
+- `convex/auth.config.ts` declares two `customJwt` providers exactly per the
+  Convex AuthKit docs: issuers `https://api.workos.com/` (with
+  `applicationID` = client ID) and `https://api.workos.com/user_management/<clientId>`,
+  JWKS `https://api.workos.com/sso/jwks/<clientId>`, RS256.
+- `convex.json` gains an `authKit` section so the Convex CLI auto-provisions
+  a Convex-managed WorkOS team/environment. The documented templates are
+  Vercel-oriented; production redirect URIs for `civicord.pages.dev` may
+  need manual WorkOS dashboard configuration. Production environment
+  provisioning requires Convex team admin (available).
+- `WORKOS_API_KEY` is a server secret only (Convex env + Cloudflare Pages
+  secret). `WORKOS_CLIENT_ID` is safe to expose publicly.
+
+Client flow — routes inside the existing advanced-mode Pages worker
+(`frontend/public/_worker.js`, which already terminates `/api/*`; auth logic
+lives in an imported `auth-workos.mjs` sibling module, same pattern as
+`corrections-rules.mjs`):
+
+```text
+sign-in button
+  → GET /api/auth/login        302 to WorkOS authorize URL (client_id,
+                               redirect_uri, response_type=code)
+  → WorkOS hosted AuthKit UI
+  → GET /api/auth/callback     exchanges the code by plain REST POST
+                               (user_management/authenticate); seals the
+                               refresh token into an httpOnly,
+                               Secure, SameSite=Lax cookie (AES-GCM keyed by
+                               a WORKOS_COOKIE_PASSWORD-style Pages secret)
+  → client boot                ConvexClient.setAuth(tokenFetcher), where the
+                               fetcher calls GET /api/auth/token, which
+                               refreshes via authenticateWithRefreshToken
+                               when expired and returns the short-lived
+                               WorkOS access token
+  → /api/auth/logout           clears the cookie
+```
+
+Spike results (verified 2026-12-16, all three items de-risked):
+
+1. **Vanilla `ConvexClient.setAuth` — confirmed supported.** In convex
+   1.51.x the browser `ConvexClient` exposes
+   `setAuth(fetchToken, onChange)` where the fetcher is
+   `(args: { forceRefreshToken }) => Promise<string | null | undefined>`.
+   The client schedules automatic refetches from the token's `exp` (with a
+   leeway) and refetches when the server rejects a token. No React
+   involved. Our integration is therefore a thin fetcher that calls
+   `/api/auth/token` and returns the access token or null. Mutations and
+   actions are available on the same vanilla client.
+2. **WorkOS token exchange is plain REST — no SDK needed in the worker.**
+   `POST https://api.workos.com/user_management/authenticate` with JSON
+   `{ client_id, client_secret, grant_type: "authorization_code", code }`
+   returns `{ user, access_token, refresh_token }`; refresh is the same
+   endpoint with `grant_type: "refresh_token"` and the refresh token.
+   Both are fetch-shaped and trivially run in the Pages worker. Decision:
+   hand-roll the exchange; still add `@workos-inc/node` as a dependency
+   only if a real call uses it, since the checked-in integration source
+   already satisfies the Build Break partner-evidence format.
+   Exact authorize-URL parameters for the hosted AuthKit UI are the only
+   remaining trivial lookup at implementation time.
+3. **Presence vanilla contract — confirmed replicable.** Reading
+   `@convex-dev/presence@0.4.1` source: the component is server-side; the
+   React hook is only a convenience wrapper around a simple protocol —
+   `sessionId = JSON.stringify([crypto.randomUUID(), roomId, userId])`;
+   call the `heartbeat` mutation once immediately then every `interval`
+   ms (default 10000); heartbeat returns `{ roomToken, sessionToken }`;
+   subscribe to `list` with the `roomToken`; on `visibilitychange` hidden,
+   disconnect and pause heartbeats (resume on visible); on `beforeunload`,
+   `navigator.sendBeacon` a disconnect mutation to
+   `${convexUrl}/api/mutation`. Replication is ~60 lines of vanilla TS in
+   the existing watchroom script. Cookie sealing remains as planned:
+   minimal AES-GCM via WebCrypto, no iron-session.
+
+Steward provisioning and authorization:
+
+- `stewards` table: `workosUserId` (from the Convex identity subject),
+  `email`, `displayLabel`, `role` (`maintainer` / `steward`), `active`,
+  seeded by an internal CLI-run mutation. No self-service signup carries
+  write power: writes require an active steward row.
+- Every write mutation loads `ctx.auth.getUserIdentity()`, rejects
+  unauthenticated callers, and rejects authenticated non-stewards.
+- Public read access is unchanged: review states and history are world-
+  readable. Sunlight is the default, not a configuration.
+
+### Schema additions
+
+```text
+stewards
+  workosUserId    string (indexed)
+  email           string
+  displayLabel    string
+  role            "maintainer" | "steward"
+  active          boolean
+  createdAt / updatedAt
+
+reviewStates                         one per evidence event (unique eventId)
+  eventId           id of evidenceEvents (indexed, unique)
+  workflowStatus    unreviewed | in-review | waiting-recheck |
+                    waiting-correction | closed
+  disposition       uncertain | routine-or-benign | access-or-vantage-artifact |
+                    evidence-lead | exhibit-candidate | correction-needed |
+                    false-positive | no-action-useful
+  publicNote        optional string, length-capped
+  followUpKind      repeat-fetch | manual-browser-inspection | archive-comparison |
+                    candidate-correction | roster-steward-review |
+                    journalist-review | no-follow-up
+  stewardId         id of stewards
+  updatedAt         number
+  revision          number (starts 1, increments per write)
+
+reviewStateHistory                   append-only, never patched
+  eventId           id of evidenceEvents (indexed)
+  previous          object snapshot or null (first write)
+  next              object snapshot
+  publicNote        string
+  stewardId         id of stewards
+  stewardLabel      string (denormalised for public display)
+  createdAt         number (indexed)
+```
+
+### Mutations and queries
+
+- `setReviewState` — public mutation, internally gated: validates enum
+  values with `v` validators, enforces the steward allowlist, performs
+  optimistic-concurrency checking via `expectedRevision`, and writes the
+  state patch plus history insert in the same transaction. First write on
+  an event may omit `expectedRevision`.
+- `getReviewState(eventId)`, `listReviewStates(filter)` and
+  `reviewProgress()` — public queries powering the UI. `reviewProgress`
+  returns counts by workflow status and disposition for the queue header.
+- `listRecentReviewActivity(limit)` — public query over
+  `reviewStateHistory` for the sunlight feed, newest first.
+
+### Presence
+
+- `@convex-dev/presence` component installed into `convex.config.ts`,
+  wrapped by project-level `heartbeat` / `list` / `disconnect` functions in
+  `convex/presence.ts` with auth optional (anonymous viewers may appear as
+  counts; signed-in stewards appear with labels).
+- The documented client path is the React `usePresence` hook, which we do
+  not have. **Day-0 spike:** implement the protocol manually in vanilla TS
+  — interval heartbeats, subscribe to `list`, disconnect on
+  `beforeunload` — reading the component source for the roomToken/sessionId
+  contract. Fallback if the component does not fit vanilla usage: a
+  hand-rolled `presenceSessions` table with a cron reaper; the realtime
+  showcase value is identical, the component-evidence value is lost.
+- Room design: one `watchroom` room for the public page. UI shows a count
+  plus steward labels ("2 stewards reviewing") in the header.
+
+### UI changes
+
+`/watch`:
+
+- header gains a steward sign-in/out control and the presence indicator;
+- signed-in stewards see disposition controls in the evidence detail panel:
+  workflow status select, disposition select, public note input, follow-up
+  kind, optimistic-concurrency error surfacing ("someone else updated this
+  row — refresh");
+- queue gains workflow-status filter chips and a progress header
+  ("147 of 598 reviewed · 23 evidence leads · 61 routine");
+- signed-out visitors see the same states read-only — dispositions are
+  public judgement, labelled as judgement, never merged into evidence rows.
+
+`/steward` (second priority, first cut line):
+
+- queue progress overview, unreviewed counts by class;
+- live recent-activity feed from `reviewStateHistory`;
+- entry points into pre-filtered `/watch` queues.
+
+### What stays true regardless
+
+- Review writes never modify `evidenceEvents` or the canonical artifact.
+- Review states are disposable derived operational state: exportable,
+  rebuildable, and clearly labelled as human judgement in UI and exports.
+- No notifications, contact collection, private notes or multi-organisation
+  workspaces in Week 1.
+
 ## Phases
 
 ### Phase 0 — validate evidence semantics
@@ -349,9 +546,10 @@ and can start before Convex is connected.
 
 ### Phase 2 — maintainer-only Steward Desk
 
-Add write-gated review states, dispositions, public notes, filters, progress,
-and export. Start maintainer-only. Do not begin with multi-organisation
-account complexity.
+**Accelerated into the Build Break Week 1 sprint** — see the write-path
+technical design above. Add write-gated review states, dispositions, public
+notes, filters, progress, and export. Start maintainer-only. Do not begin
+with multi-organisation account complexity.
 
 This is the first phase where Convex becomes genuinely useful: shared mutable
 queue state, live updates, server-side transition validation and operational
@@ -417,7 +615,7 @@ removed, the project loses operational convenience, not civic evidence.
    the first version.
 3. Build the layer as product infrastructure first. Build Break is a possible
    bonus/deadline, not the reason for the architecture.
-4. Do not connect Convex until the intended account is selected. The owner
-   wants to use a different Convex account from the one currently signed into
-   the CLI. Authentication handoff: the owner chooses/approves the account;
-   the repository records only non-secret team/project slugs, never tokens.
+4. Convex account selection is settled: `thepapajams@gmail.com`, team
+   `papa-jams-17d93`. Steward authentication uses WorkOS AuthKit with a
+   maintainer-controlled allowlist; the repository records only non-secret
+   team/project slugs and client IDs, never tokens or API keys.
