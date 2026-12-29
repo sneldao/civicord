@@ -238,13 +238,20 @@ export class KenyaMap {
     this.draw();
   }
 
+  /** fit the whole map inside the frame's parent box — letterboxed, never cropped */
   resize() {
-    const w = this.canvas.clientWidth || this.canvas.parentElement?.clientWidth || 300;
-    const h = (w * this.data.viewBox[1]) / this.data.viewBox[0];
+    const host = this.frame.parentElement;
+    const pw = host?.clientWidth || this.frame.clientWidth || 300;
+    const ph = host?.clientHeight || (pw * this.data.viewBox[1]) / this.data.viewBox[0];
+    const [vw, vh] = this.data.viewBox;
+    const scale = Math.min(pw / vw, ph / vh);
+    const w = vw * scale;
+    const h = vh * scale;
+    this.frame.style.width = `${w}px`;
+    this.frame.style.height = `${h}px`;
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
     this.canvas.width = Math.round(w * this.dpr);
     this.canvas.height = Math.round(h * this.dpr);
-    this.canvas.style.height = `${h}px`;
     this.draw();
   }
 
