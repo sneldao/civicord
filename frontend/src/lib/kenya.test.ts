@@ -9,6 +9,7 @@ import {
   checkMessage,
   extractHosts,
   editDistance,
+  alignDiff,
   type Aspirant,
 } from "./kenya.ts";
 
@@ -145,4 +146,56 @@ test("checkMessage with no extractable address returns one invalid verdict", () 
   assert.equal(r.length, 1);
   assert.equal(r[0].state, "invalid");
   assert.deepEqual(checkMessage("", aspirants), []);
+});
+
+// ── visual diff ─────────────────────────────────────────────────────────
+
+const flat = (runs: { text: string; op: string }[]) =>
+  runs.map((r) => `${r.op}:${r.text}`).join("|");
+
+test("alignDiff: inserted character", () => {
+  const d = alignDiff("aminna2027", "amina2027");
+  assert.deepEqual(
+    d.a.filter((r) => r.op === "extra").map((r) => r.text).join(""),
+    "n"
+  );
+  assert.equal(d.b.every((r) => r.op !== "missing"), true);
+});
+
+test("alignDiff: deleted character", () => {
+  const d = alignDiff("davidmarga", "davidmaraga");
+  assert.deepEqual(
+    d.b.filter((r) => r.op === "missing").map((r) => r.text).join(""),
+    "a"
+  );
+});
+
+test("alignDiff: substituted character lines up", () => {
+  const d = alignDiff("udb", "uda");
+  assert.deepEqual(
+    d.a.filter((r) => r.op === "extra").map((r) => r.text).join(""),
+    "b"
+  );
+  assert.deepEqual(
+    d.b.filter((r) => r.op === "missing").map((r) => r.text).join(""),
+    "a"
+  );
+});
+
+test("alignDiff: different suffix highlights the suffix", () => {
+  const d = alignDiff("davidmaraga.org", "davidmaraga.com");
+  assert.ok(flat(d.a).includes("extra:o") || flat(d.a).includes("extra:org"));
+  assert.ok(flat(d.b).includes("missing:c") || flat(d.b).includes("missing:com"));
+});
+
+test("alignDiff: nested host highlights the extra labels", () => {
+  const d = alignDiff("davidmaraga.com.evil.com", "davidmaraga.com");
+  // Minimal-cost alignment keeps the trailing ".com" equal: "davidmaraga"
+  // same, ".com.evil" extra, ".com" same — the inserted middle labels read as
+  // the nested part.
+  assert.deepEqual(
+    d.a.filter((r) => r.op === "extra").map((r) => r.text).join(""),
+    ".com.evil"
+  );
+  assert.equal(d.b.every((r) => r.op !== "missing"), true);
 });

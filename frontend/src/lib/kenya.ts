@@ -227,3 +227,72 @@ export function checkAddress(input: string, aspirants: Aspirant[]): CheckResult 
   }
   return checkHost(host, aspirants);
 }
+
+// ── visual diff ──────────────────────────────────────────────────────────
+
+export type DiffOp = "same" | "extra" | "missing";
+
+export interface DiffRun {
+  text: string;
+  op: DiffOp;
+}
+
+export interface AlignedDiff {
+  /** Runs covering every character of `a` in order. "extra" = in `a` only. */
+  a: DiffRun[];
+  /** Runs covering every character of `b` in order. "missing" = in `b` only. */
+  b: DiffRun[];
+}
+
+/**
+ * Align two strings by Levenshtein backtrace and return runs of matching and
+ * differing characters, for showing "you got" vs "confirmed" side by side.
+ * Substitutions appear as an "extra" run on `a` paired with a "missing" run on
+ * `b`. Backtrace prefers substitute over delete+insert at equal cost so a
+ * one-letter change lines up vertically rather than shifting everything.
+ */
+export function alignDiff(a: string, b: string): AlignedDiff {
+  const m = a.length;
+  const n = b.length;
+  const d: number[][] = Array.from({ length: m + 1 }, (_, i) =>
+    Array.from({ length: n + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0))
+  );
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+    }
+  }
+
+  const aOps: { ch: string; op: DiffOp }[] = [];
+  const bOps: { ch: string; op: DiffOp }[] = [];
+  let i = m;
+  let j = n;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && a[i - 1] === b[j - 1] && d[i][j] === d[i - 1][j - 1]) {
+      aOps.unshift({ ch: a[i - 1], op: "same" });
+      bOps.unshift({ ch: b[j - 1], op: "same" });
+      i--; j--;
+    } else if (i > 0 && j > 0 && d[i][j] === d[i - 1][j - 1] + 1) {
+      aOps.unshift({ ch: a[i - 1], op: "extra" });
+      bOps.unshift({ ch: b[j - 1], op: "missing" });
+      i--; j--;
+    } else if (i > 0 && d[i][j] === d[i - 1][j] + 1) {
+      aOps.unshift({ ch: a[i - 1], op: "extra" });
+      i--;
+    } else {
+      bOps.unshift({ ch: b[j - 1], op: "missing" });
+      j--;
+    }
+  }
+
+  const runs = (ops: { ch: string; op: DiffOp }[]): DiffRun[] => {
+    const out: DiffRun[] = [];
+    for (const { ch, op } of ops) {
+      if (out.length && out[out.length - 1].op === op) out[out.length - 1].text += ch;
+      else out.push({ text: ch, op });
+    }
+    return out;
+  };
+  return { a: runs(aOps), b: runs(bOps) };
+}
