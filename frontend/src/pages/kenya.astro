@@ -1,10 +1,12 @@
 ---
 import { ClientRouter } from "astro:transitions";
 import CommandPalette from "../components/CommandPalette.astro";
+import EvidenceMotion from "../components/EvidenceMotion.astro";
 import RegionPicker from "../components/RegionPicker.astro";
 import "../styles/global.css";
 import seedRaw from "../data/kenya-seed.json";
 import capturesRaw from "../data/kenya-captures.json";
+import countiesRaw from "../data/kenya-counties.json";
 
 const seed: any = seedRaw as any;
 const runs: any[] = (capturesRaw as any)?.runs ?? [];
@@ -58,8 +60,7 @@ function initials(name: string): string {
 const hostOf = (url: string) => url.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
 const thumbFor = (url: string) => `/kenya/${hostOf(url).split(".")[0]}.webp`;
 
-// Per-aspirant data for the in-page check, the gallery cards and the sheets.
-const withSites = seed.aspirants.filter((p: any) => p.sites.length > 0);
+// Per-aspirant data for the in-page check and the sheets.
 const withoutSites = seed.aspirants.filter((p: any) => p.sites.length === 0);
 
 const checkData = seed.aspirants.map((p: any) => ({
@@ -88,13 +89,40 @@ for (const p of seed.aspirants) {
         evidence: s.evidence,
         copied: fmtDay(first?.fetchedAt) || null,
         citation: citation(p, s, first),
+        thumb: thumbFor(s.url),
       };
     }),
   };
 }
 
-const checkedLabel = fmtDay(latest.finishedAt ?? latest.startedAt);
 const daysToVote = Math.ceil((Date.parse("2027-08-10T00:00:00Z") - Date.now()) / 86400000);
+
+// ── map data ──────────────────────────────────────────────────────────
+const counties: any = countiesRaw as any;
+const mapData = {
+  dotSpacing: counties.dotSpacing,
+  viewBox: counties.viewBox,
+  national: counties.national,
+  registration: counties.registration,
+  counties: counties.counties,
+};
+const nat = counties.national;
+const addedSince2022 =
+  nat.countyRegistered2026 -
+  counties.counties.reduce((s: number, c: any) => s + c.registered2022, 0);
+
+// Aspirant counts for the drawn fork — computed, not hardcoded.
+const namedCount = seed.aspirants.filter((p: any) => p.sites.some((s: any) => s.basis === "named")).length;
+const wikiCount = seed.aspirants.filter(
+  (p: any) => p.sites.length > 0 && !p.sites.some((s: any) => s.basis === "named"),
+).length;
+const noneCount = withoutSites.length;
+
+const hexState = (p: any) =>
+  p.sites.length === 0 ? "none" : p.sites.some((s: any) => s.basis === "named") ? "named" : "wiki";
+
+const fmtM = (n: number) => `${(n / 1e6).toFixed(1)}M`;
+
 const title = "Kenya 2027 — Civicord";
 const description =
   "Kenya votes on 10 August 2027. Check a campaign link, and see which 2027 campaign addresses are confirmed.";
@@ -130,11 +158,102 @@ const description =
     </header>
 
     <main id="main" tabindex="-1">
-      <section class="ke-hero">
-        <h1>Got a campaign link?</h1>
+      <section class="ke-map-hero">
+        <p class="ke-kicker">Kenya · 2027</p>
+        <div class="ke-margin-line">
+          <div class="ke-margin-num">
+            <b>233,211</b>
+            <span class="ke-margin-dots" aria-hidden="true">
+              {Array.from({ length: 47 }).map(() => <i />)}
+            </span>
+          </div>
+          <h1>votes separated first and second in 2022.</h1>
+        </div>
+        <p class="ke-lede"><b>7.8 million</b> registered voters didn't vote.</p>
+      </section>
+
+      <section class="ke-map" id="ke-map" aria-label="Map of Kenya by voters">
+        <div class="ke-map-frame" id="ke-map-frame">
+          <svg
+            class="ke-shapes"
+            viewBox={`0 0 ${counties.viewBox[0]} ${counties.viewBox[1]}`}
+            aria-hidden="true"
+          >
+            {counties.counties.map((c: any) => (
+              <path class="ke-shape" data-slug={c.slug} d={c.path} />
+            ))}
+          </svg>
+          <canvas
+            id="ke-canvas"
+            role="img"
+            aria-label="Map of Kenya. Each dot is about 5,000 registered voters."
+          ></canvas>
+        </div>
+        <p class="ke-map-cap muted">Land doesn't vote. People do.</p>
+        <div class="ke-map-controls">
+          <div class="ke-view-toggle" role="group" aria-label="Map view">
+            <button type="button" id="ke-view-land" class="is-on" aria-pressed="true">Land</button>
+            <button type="button" id="ke-view-people" aria-pressed="false">People</button>
+          </div>
+          <p class="ke-map-legend" id="ke-map-legend">1 dot = 5,000 voters</p>
+        </div>
+        <div class="ke-lenses" role="group" aria-label="Map data">
+          <button type="button" class="ke-lens is-on" data-lens="l2022" aria-pressed="true">
+            <span>Didn't vote 2022</span><b>{fmtM(nat.didNotVote2022)}</b>
+          </button>
+          <button type="button" class="ke-lens" data-lens="today" aria-pressed="false">
+            <span>Added since 2022</span><b>{fmtM(addedSince2022)}</b>
+          </button>
+          <button type="button" class="ke-lens" data-lens="young" aria-pressed="false">
+            <span>Under 36</span><b>{fmtM(nat.young2026)}</b>
+          </button>
+          <button type="button" class="ke-lens" data-lens="new" aria-pressed="false">
+            <span>April 2026 drive</span><b>{fmtM(nat.new2026)}</b>
+          </button>
+          <button type="button" class="ke-lens" data-lens="online" aria-pressed="false">
+            <span>Online 2019</span><b>{nat.internet2019}%</b>
+          </button>
+        </div>
+        <p class="ke-lens-cap" id="ke-lens-cap" aria-live="polite">red = registered but didn't vote</p>
+        <div class="ke-county-pick">
+          <label for="ke-county-select">Find your county</label>
+          <select id="ke-county-select">
+            <option value="">All 47 counties…</option>
+            {counties.counties.map((c: any) => <option value={c.slug}>{c.name}</option>)}
+          </select>
+        </div>
+      </section>
+
+      <article class="ke-county-card" id="ke-county-card" hidden></article>
+
+      <section class="ke-register" id="ke-register" aria-label="Voter registration">
+        <p class="ke-kicker">Register to vote</p>
+        <h2>Register <b>11 Jan – 9 Feb</b></h2>
+        <p class="ke-reg-state" id="ke-reg-state">Opens 11 January 2027.</p>
+        <p class="ke-reg-needs">18+, {counties.registration.needs.replace("a Kenyan national ID or passport, and to be 18 or older", "national ID or passport")}.</p>
+        <p class="ke-reg-actions">
+          <button type="button" class="btn-primary btn-sm" id="ke-reg-ics">Add to calendar</button>
+          <button type="button" class="btn-ghost btn-sm" id="ke-reg-share">Share</button>
+          <span class="ke-act-status muted" id="ke-reg-status" role="status"></span>
+        </p>
+        <p class="ke-reg-src muted">
+          <a href={counties.registration.source} rel="noopener noreferrer">{counties.registration.sourceLabel}</a>
+        </p>
+        <div class="ke-reg-bar" role="img" aria-label={`${fmtM(nat.countyRegistered2026)} registered of the ${fmtM(nat.projected2027)} IEBC projects by election day`}>
+          <i style={`width:${(nat.countyRegistered2026 / nat.projected2027) * 100}%`}></i>
+        </div>
+        <p class="ke-reg-bar-cap muted">
+          {fmtM(nat.countyRegistered2026)} of the {fmtM(nat.projected2027)} IEBC projects by election day —
+          <b>{fmtM(nat.projected2027 - nat.countyRegistered2026)} to go</b>.
+        </p>
+        <p class="ke-dates muted">Campaigns open 29 May · Vote 10 Aug · <span id="ke-days">{daysToVote.toLocaleString("en-GB")} days to the vote</span></p>
+      </section>
+
+      <section class="ke-check" id="ke-check" aria-label="Check a campaign link">
+        <p class="ke-kicker">Link check</p>
+        <h2>Got a campaign link?</h2>
         <p class="ke-sub">Paste it. We check the address.</p>
 
-        <noscript><p><a href="#the-real-ones">See the confirmed addresses →</a></p></noscript>
         <form id="ke-check-form" role="search" hidden>
           <div class="ke-composer">
             <input
@@ -167,67 +286,74 @@ const description =
       </section>
 
       <section id="the-real-ones" aria-label="Confirmed campaign addresses">
-        <h2>The real ones</h2>
-        <p class="muted ke-cap">Homepages, {checkedLabel}.</p>
-        <div class="ke-gallery">
-          {withSites.map((p: any) => (
-            p.sites.map((s: any) => (
-              <a
-                class="ke-card"
-                id={`asp-${slug(p.name)}`}
-                href={s.url}
-                rel="noopener noreferrer"
-                data-sheet={slug(p.name)}
-              >
-                <img
-                  src={thumbFor(s.url)}
-                  width="360"
-                  height="360"
-                  loading="lazy"
-                  decoding="async"
-                  alt=""
-                />
-                <b>{p.name}</b>
-                <code>{hostOf(s.url)}</code>
-                {s.kind !== "campaign" && (
-                  <span class="ke-kind">{s.kind === "party" ? "party site" : "movement site"}</span>
-                )}
-              </a>
-            ))
-          ))}
-        </div>
-        <div class="ke-nosites">
-          <p class="ke-nosites-label muted">No confirmed site yet</p>
-          <div class="ke-mono-row">
-            {withoutSites.map((p: any) => (
-              <a
-                class="ke-mono-card"
-                id={`asp-${slug(p.name)}`}
-                href={`${ISSUE_NEW}?title=${encodeURIComponent(`Kenya: ${p.name}`)}`}
-                rel="noopener noreferrer"
-                data-sheet={slug(p.name)}
-                aria-label={`${p.name}: no confirmed site yet`}
-              >
-                <span class="ke-mono" aria-hidden="true">{initials(p.name)}</span>
-                <span class="ke-mono-name">{p.name}</span>
-              </a>
-            ))}
+        <p class="ke-kicker">The real ones</p>
+        <h2>One hex, one aspirant</h2>
+        <div class="ke-fork" id="ke-fork" data-motion-evidence>
+          <div class="ke-fork-row">
+            <div class="ke-fork-origin">
+              <b>{seed.aspirants.length}</b><span>declared aspirants</span>
+            </div>
+            <svg class="ke-fork-lines" viewBox="0 0 60 60" aria-hidden="true">
+              <path class="ke-fork-path" d="M 4 30 C 28 30 32 10 56 10" />
+              <path class="ke-fork-path ke-fork-path--diff" d="M 4 30 C 28 30 32 50 56 50" />
+            </svg>
+            <div class="ke-fork-branches">
+              <div class="ke-fork-branch ke-fork-branch--same">
+                <b>{namedCount + wikiCount}</b><span>confirmed address</span>
+              </div>
+              <div class="ke-fork-branch ke-fork-branch--diff">
+                <b>{noneCount}</b><span>none yet</span>
+              </div>
+            </div>
+          </div>
+          <div class="ke-fork-row">
+            <div class="ke-fork-origin">
+              <b>{namedCount + wikiCount}</b><span>with an address</span>
+            </div>
+            <svg class="ke-fork-lines" viewBox="0 0 60 60" aria-hidden="true">
+              <path class="ke-fork-path" d="M 4 30 C 28 30 32 10 56 10" />
+              <path class="ke-fork-path ke-fork-path--diff" d="M 4 30 C 28 30 32 50 56 50" />
+            </svg>
+            <div class="ke-fork-branches">
+              <div class="ke-fork-branch ke-fork-branch--same">
+                <b>{namedCount}</b><span>named by a source</span>
+              </div>
+              <div class="ke-fork-branch ke-fork-branch--diff">
+                <b>{wikiCount}</b><span>Wikipedia only</span>
+              </div>
+            </div>
           </div>
         </div>
-      </section>
-
-      <section class="ke-timeline" aria-label="Election dates">
-        <div class="ke-track" aria-hidden="true">
-          <span class="ke-tick ke-tick-now"></span>
-          <span class="ke-tick ke-tick-open"></span>
-          <span class="ke-tick ke-tick-vote"></span>
+        <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+          <defs>
+            <pattern id="ke-hex-dots" width="9" height="9" patternUnits="userSpaceOnUse">
+              <rect width="9" height="9" fill="var(--paper)" />
+              <circle cx="4.5" cy="4.5" r="2" fill="var(--ink)" />
+            </pattern>
+          </defs>
+        </svg>
+        <div class="ke-hexes">
+          {seed.aspirants.map((p: any) => (
+            <a
+              class={`ke-hex ke-hex-${hexState(p)}`}
+              id={`asp-${slug(p.name)}`}
+              href={p.sites[0]?.url ?? `${ISSUE_NEW}?title=${encodeURIComponent(`Kenya: ${p.name}`)}`}
+              rel="noopener noreferrer"
+              data-sheet={slug(p.name)}
+            >
+              <svg viewBox="-60 -60 120 120" aria-hidden="true">
+                <polygon class="ke-hex-poly" points="52,30 0,60 -52,30 -52,-30 0,-60 52,-30" />
+                <text class="ke-hex-text" y="7" text-anchor="middle">{initials(p.name)}</text>
+              </svg>
+              <span class="ke-hex-name">{p.name}</span>
+            </a>
+          ))}
         </div>
-        <div class="ke-track-labels">
-          <span>today</span>
-          <span>Campaigns open 29 May</span>
-          <span>Vote 10 Aug</span>
-        </div>
-        <p class="ke-days muted">{daysToVote.toLocaleString("en-GB")} days to the vote</p>
+        <p class="ke-hex-legend muted">
+          <span><i class="ke-sw ke-sw-named"></i> named by a source</span>
+          <span><i class="ke-sw ke-sw-wiki"></i> Wikipedia only</span>
+          <span><i class="ke-sw ke-sw-none"></i> no confirmed site yet</span>
+        </p>
       </section>
 
       <details class="ke-about">
@@ -240,9 +366,52 @@ const description =
           <li><b>!</b><span>In June 2022 a fake coalition manifesto spread on WhatsApp on the day the real one was due — <a href="https://africacheck.org/fact-checks/spotchecks/beware-fake-and-incendiary-kenya-kwanza-coalition-manifesto" rel="noopener noreferrer">reported by Africa Check</a>.</span></li>
           <li><b>◈</b><span>Before you give money, confirm the address with the campaign itself.</span></li>
           <li><b>≡</b><span>Roster: <a href={seed.rosterSource.url} rel="noopener noreferrer">{seed.rosterSource.label}</a></span></li>
+          <li><b>▦</b><span>We don't colour the map by candidate.</span></li>
+          <li><b>▦</b><span>Dot positions don't show where people live. Some registered voters may have died or moved.</span></li>
+          <li><b>▦</b><span>Register figures are IEBC status figures, not a certified register.</span></li>
           <li><b>◍</b><span>Not covered yet: social media, rallies, races other than president, Swahili.</span></li>
+          <li><b>§</b><span>Sources: {counties.sources.map((s: any, i: number) => (<><a href={s.url} rel="noopener noreferrer">{s.label}</a>{i < counties.sources.length - 1 ? " · " : ""}</>))}</span></li>
           <li><b>⌂</b><span>Something wrong or missing? <a href={ISSUES} rel="noopener noreferrer">GitHub issues</a>.</span></li>
         </ul>
+      </details>
+
+      <details class="ke-counties">
+        <summary>All 47 counties</summary>
+        <table class="ke-county-table" id="ke-county-table">
+          <thead>
+            <tr>
+              <th data-sort="name">County</th>
+              <th data-sort="registered2022">Registered 2022</th>
+              <th data-sort="didNotVote2022">Didn't vote</th>
+              <th data-sort="turnout">Turnout</th>
+              <th data-sort="registered2026">Registered 2026</th>
+              <th data-sort="youngPct">Under 36</th>
+              <th data-sort="internet2019">Online</th>
+            </tr>
+          </thead>
+          <tbody>
+            {counties.counties.map((c: any) => (
+              <tr
+                data-slug={c.slug}
+                data-name={c.name}
+                data-registered2022={c.registered2022}
+                data-didnotvote2022={c.didNotVote2022}
+                data-turnout={((c.voted2022 / c.registered2022) * 100).toFixed(1)}
+                data-registered2026={c.registered2026}
+                data-youngpct={((c.young2026 / c.registered2026) * 100).toFixed(1)}
+                data-internet2019={c.internet2019}
+              >
+                <td><a href={`#county=${c.slug}`} class="ke-county-link" data-slug={c.slug}>{c.name}</a></td>
+                <td>{c.registered2022.toLocaleString("en-GB")}</td>
+                <td>{c.didNotVote2022.toLocaleString("en-GB")}</td>
+                <td>{((c.voted2022 / c.registered2022) * 100).toFixed(0)}%</td>
+                <td>{c.registered2026.toLocaleString("en-GB")}</td>
+                <td>{((c.young2026 / c.registered2026) * 100).toFixed(0)}%</td>
+                <td>{c.internet2019}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </details>
     </main>
 
@@ -266,10 +435,12 @@ const description =
 
     <script type="application/json" id="ke-check-data" set:html={JSON.stringify(checkData)}></script>
     <script type="application/json" id="ke-sheet-data" set:html={JSON.stringify(sheetData)}></script>
+    <script type="application/json" id="ke-map-data" set:html={JSON.stringify(mapData)}></script>
 
     <script>
       import { checkMessage, alignDiff } from "../lib/kenya";
       import { openDialog, closeDialog, bindDialogChrome } from "../lib/dialog-motion";
+      import { KenyaMap, type Lens, type MapData, type County } from "../lib/kenya-map";
 
       const hostOf = (u: string) => u.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
 
@@ -534,6 +705,15 @@ const description =
             sheetFoot.append(tell);
           } else {
             for (const s of d.sites) {
+              if (s.thumb) {
+                const img = el("img", "ke-sheet-thumb") as HTMLImageElement;
+                img.src = s.thumb;
+                img.width = 360;
+                img.height = 270;
+                img.loading = "lazy";
+                img.alt = `${d.name} homepage`;
+                sheetBody.append(img);
+              }
               const src = el("p", "ke-src-card");
               src.append(el("b", "", s.basisLabel));
               src.append(document.createTextNode(" — "));
@@ -578,9 +758,251 @@ const description =
             void closeDialog(sheetEl);
           });
         }
+
+        // ── voter map ─────────────────────────────────────────────────
+        const canvas = document.getElementById("ke-canvas") as HTMLCanvasElement | null;
+        const frameEl = document.getElementById("ke-map-frame");
+        const mapDataEl = document.getElementById("ke-map-data");
+        let md: MapData | null = null;
+        try { md = JSON.parse(mapDataEl?.textContent || "null"); } catch {}
+        const nat = md?.national ?? {};
+        const bySlug = new Map<string, County>((md?.counties ?? []).map((c: County) => [c.slug, c]));
+        const ranks = new Map<string, number>(
+          [...bySlug.values()]
+            .sort((a, b) => b.didNotVote2022 - a.didNotVote2022)
+            .map((c, i) => [c.slug, i + 1]),
+        );
+
+        const LENS_CAP: Record<string, string> = {
+          l2022: "red = registered but didn't vote",
+          today: "red = registered since 2022",
+          young: "red = under 36",
+          new: "red = signed up in the April 2026 drive",
+          online: "darker = more of people 3+ used the internet · 2019 census",
+        };
+        const lensCap = document.getElementById("ke-lens-cap");
+        const legend = document.getElementById("ke-map-legend");
+
+        const showCounty = (slug: string) => {
+          const c = bySlug.get(slug);
+          const cardEl = document.getElementById("ke-county-card");
+          if (!c || !cardEl) return;
+          const turnout = Math.round((c.voted2022 / c.registered2022) * 100);
+          const natTurnout = Math.round((nat.voted2022 / nat.registered2022) * 100);
+          const youngPct = Math.round((c.young2026 / c.registered2026) * 100);
+          const natYoungPct = Math.round((nat.young2026 / nat.countyRegistered2026) * 100);
+          const k = c.didNotVote2022 / nat.margin2022;
+          const marginLine = k >= 1
+            ? `${k.toFixed(1)}× the national margin stayed home here.`
+            : `${Math.round(k * 100)}% of the national margin stayed home here.`;
+          const rank = ranks.get(slug) ?? 0;
+          const rankLine = rank === 1 ? "Most non-voters of 47" : `${rank}${ordSuffix(rank)} most non-voters of 47`;
+          const bar = (pct: number, marker: number) =>
+            `<span class="ke-bar"><i style="width:${Math.min(100, pct)}%"></i><em style="left:${Math.min(100, marker)}%"></em></span><span class="ke-bar-cap">Kenya ${marker}%</span>`;
+          cardEl.innerHTML = "";
+          const fmt = (n: number) => n.toLocaleString("en-GB");
+          cardEl.innerHTML = `
+            <p class="ke-kicker">County · ${rankLine}</p>
+            <h3>${c.name}</h3>
+            <div class="ke-stats">
+              <div class="ke-stat"><b>${fmt(c.didNotVote2022)}</b><span>didn't vote 2022</span></div>
+              <div class="ke-stat"><b>${turnout}%</b><span>turned out</span>${bar(turnout, natTurnout)}</div>
+              <div class="ke-stat"><b>${fmt(c.registered2026)}</b><span>registered, Dec 2026</span></div>
+              <div class="ke-stat"><b>${youngPct}%</b><span>under 36</span>${bar(youngPct, natYoungPct)}</div>
+            </div>
+            <p class="ke-margin-note">${marginLine}</p>
+            <p class="ke-actions">
+              <button type="button" class="ke-act" id="ke-county-share">Send to someone in ${c.name}</button>
+              <span class="ke-act-status muted" role="status"></span>
+            </p>`;
+          cardEl.hidden = false;
+          document.getElementById("ke-county-share")?.addEventListener("click", async () => {
+            const st = cardEl.querySelector(".ke-act-status");
+            const url = `${location.origin}/kenya#county=${slug}`;
+            const reg = regState();
+            const text = `In ${c.name}, ${fmt(c.didNotVote2022)} registered voters didn't vote in 2022. ${reg.share} ${url}`;
+            if (navigator.share) {
+              try {
+                await navigator.share({ text });
+                return;
+              } catch (err: any) {
+                if (err?.name === "AbortError") return;
+              }
+            }
+            try {
+              await navigator.clipboard.writeText(text);
+              if (st) st.textContent = " copied.";
+            } catch {
+              if (st) st.textContent = ` Could not copy. Link: ${url}`;
+            }
+          });
+        };
+
+        const ordSuffix = (n: number) =>
+          n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th";
+
+        let map: KenyaMap | null = null;
+        if (canvas && frameEl && md) {
+          map = new KenyaMap({
+            canvas,
+            frame: frameEl,
+            data: md,
+            reduced,
+            onSelect: (slug) => {
+              map?.select(slug);
+              showCounty(slug);
+              document.getElementById("ke-county-card")?.scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
+            },
+            onLens: (lens) => {
+              if (lensCap) lensCap.textContent = LENS_CAP[lens] ?? "";
+              if (legend) {
+                legend.hidden = lens === "online";
+              }
+            },
+            onView: (v) => {
+              landBtn?.setAttribute("aria-pressed", String(v === "land"));
+              pplBtn?.setAttribute("aria-pressed", String(v === "people"));
+              landBtn?.classList.toggle("is-on", v === "land");
+              pplBtn?.classList.toggle("is-on", v === "people");
+            },
+          });
+          const landBtn = document.getElementById("ke-view-land");
+          const pplBtn = document.getElementById("ke-view-people");
+          landBtn?.addEventListener("click", () => map?.setUserView("land"));
+          pplBtn?.addEventListener("click", () => map?.setUserView("people"));
+          document.querySelectorAll<HTMLElement>(".ke-lens").forEach((b) => {
+            b.addEventListener("click", () => {
+              document.querySelectorAll(".ke-lens").forEach((x) => {
+                x.classList.remove("is-on");
+                x.setAttribute("aria-pressed", "false");
+              });
+              b.classList.add("is-on");
+              b.setAttribute("aria-pressed", "true");
+              map?.setLens(b.dataset.lens as Lens);
+            });
+          });
+          document.getElementById("ke-county-select")?.addEventListener("change", (e) => {
+            const slug = (e.target as HTMLSelectElement).value;
+            if (!slug) return;
+            map?.cancelAutoMorph();
+            map?.select(slug);
+            showCounty(slug);
+          });
+          document.querySelectorAll<HTMLElement>(".ke-county-link").forEach((a) => {
+            a.addEventListener("click", (e) => {
+              e.preventDefault();
+              const slug = a.dataset.slug ?? "";
+              map?.select(slug);
+              showCounty(slug);
+              document.getElementById("ke-county-card")?.scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
+            });
+          });
+          window.addEventListener("resize", () => map?.resize());
+          map.start();
+
+          // county= in the fragment — once per page lifetime
+          const countyFromHash = () => {
+            const m = location.hash.match(/^#county=([a-z0-9-]+)$/);
+            if (m && bySlug.has(m[1])) {
+              map?.select(m[1]);
+              showCounty(m[1]);
+            }
+          };
+          w.__kenyaCountyHash = countyFromHash;
+          if (!w.__kenyaCountyHashBound) {
+            w.__kenyaCountyHashBound = true;
+            window.addEventListener("hashchange", () => w.__kenyaCountyHash?.());
+          }
+          countyFromHash();
+        }
+
+        // ── sortable county table ───────────────────────────────────────
+        const ctable = document.getElementById("ke-county-table");
+        ctable?.querySelectorAll<HTMLElement>("th[data-sort]").forEach((th) => {
+          th.tabIndex = 0;
+          th.setAttribute("role", "button");
+          const sort = () => {
+            const key = th.dataset.sort ?? "";
+            const attr = `data-${key.toLowerCase()}`;
+            const tbody = ctable.querySelector("tbody");
+            if (!tbody) return;
+            const dir = th.getAttribute("aria-sort") === "ascending" ? -1 : 1;
+            ctable.querySelectorAll("th").forEach((x) => x.removeAttribute("aria-sort"));
+            th.setAttribute("aria-sort", dir === 1 ? "ascending" : "descending");
+            [...tbody.querySelectorAll("tr")]
+              .sort((a, b) => {
+                const av = (a as HTMLElement).getAttribute(attr) ?? "";
+                const bv = (b as HTMLElement).getAttribute(attr) ?? "";
+                const an = parseFloat(av);
+                const bn = parseFloat(bv);
+                return (Number.isNaN(an) || Number.isNaN(bn) ? av.localeCompare(bv) : an - bn) * dir;
+              })
+              .forEach((r) => tbody.appendChild(r));
+          };
+          th.addEventListener("click", sort);
+          th.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sort(); } });
+        });
+
+        // ── register ──────────────────────────────────────────────────
+        const regFrom = Date.parse(`${md?.registration?.from ?? "2027-01-11"}T00:00:00+03:00`);
+        const regTo = Date.parse(`${md?.registration?.to ?? "2027-02-09"}T23:59:59+03:00`);
+        const regState = () => {
+          const now = Date.now();
+          const day = 86400000;
+          if (now < regFrom) {
+            const n = Math.ceil((regFrom - now) / day);
+            return { line: `Opens in ${n} day${n === 1 ? "" : "s"} — 11 January 2027.`, share: "Voter registration opens 11 Jan – 9 Feb 2027.", open: false };
+          }
+          if (now <= regTo) {
+            const n = Math.ceil((regTo - now) / day);
+            return { line: `Open now · ${n} day${n === 1 ? "" : "s"} left.`, share: "Voter registration is open until 9 Feb 2027.", open: true };
+          }
+          return { line: "Closed 9 February 2027.", share: "Voter registration ran 11 Jan – 9 Feb 2027.", open: false };
+        };
+        const regEl = document.getElementById("ke-reg-state");
+        if (regEl) regEl.textContent = regState().line;
+
+        document.getElementById("ke-reg-ics")?.addEventListener("click", () => {
+          const ics = [
+            "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//civicord//kenya//EN",
+            "BEGIN:VEVENT", "UID:kenya-register-2027@civicord",
+            `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").split(".")[0]}Z`,
+            "DTSTART;VALUE=DATE:20270111", "DTEND;VALUE=DATE:20270210",
+            "SUMMARY:Kenya voter registration window",
+            "DESCRIPTION:Register to vote — 18+\\, Kenyan national ID or passport. civicord.pages.dev/kenya",
+            "END:VEVENT", "END:VCALENDAR",
+          ].join("\r\n");
+          const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "kenya-register-2027.ics";
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+
+        document.getElementById("ke-reg-share")?.addEventListener("click", async () => {
+          const st = document.getElementById("ke-reg-status");
+          const url = `${location.origin}/kenya#ke-register`;
+          const text = `${regState().share} ${url}`;
+          if (navigator.share) {
+            try {
+              await navigator.share({ text });
+              return;
+            } catch (err: any) {
+              if (err?.name === "AbortError") return;
+            }
+          }
+          try {
+            await navigator.clipboard.writeText(text);
+            if (st) st.textContent = " copied.";
+          } catch {
+            if (st) st.textContent = ` Could not copy. Link: ${url}`;
+          }
+        });
       }
       document.addEventListener("astro:page-load", bindKenya);
     </script>
+    <EvidenceMotion />
     <CommandPalette />
   </body>
 </html>
@@ -590,9 +1012,116 @@ const description =
   main { max-width: 44rem; }
   main section { margin: 1.6rem 0 0; }
 
-  .ke-hero h1 { font-size: clamp(1.9rem, 7vw, 2.7rem); line-height: 1.1; margin: 0 0 0.2rem; }
+  .ke-kicker {
+    font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 0.35rem;
+  }
+  section h2 { font-family: var(--serif); font-size: 1.35rem; margin: 0 0 0.3rem; }
   .ke-sub { font-family: var(--serif); font-size: clamp(1.05rem, 3.4vw, 1.35rem); color: var(--ink); margin: 0 0 0.9rem; }
   .ke-stays { font-size: 0.78rem; margin: 0.55rem 0 0; }
+
+  /* ── map hero ──────────────────────────────────────────────────────── */
+  .ke-map-hero { margin-top: 0.6rem; }
+  .ke-margin-line { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 1.1rem; }
+  .ke-margin-num { display: flex; align-items: center; gap: 0.6rem; }
+  .ke-margin-num > b {
+    font-family: var(--serif); font-weight: 700; letter-spacing: -0.03em;
+    font-size: clamp(2.6rem, 11vw, 4.4rem); line-height: 1; color: var(--gone);
+    font-variant-numeric: tabular-nums;
+  }
+  .ke-margin-dots {
+    display: grid; grid-template-columns: repeat(10, 5px); gap: 3px; flex: 0 0 auto;
+  }
+  .ke-margin-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--gone); }
+  .ke-margin-line h1 {
+    font-size: clamp(1.15rem, 4.6vw, 1.6rem); font-weight: 500; line-height: 1.25;
+    margin: 0; max-width: 16em; flex: 1 1 12rem;
+  }
+  .ke-lede { font-family: var(--serif); font-size: clamp(1.15rem, 4.4vw, 1.5rem); margin: 0.5rem 0 0; }
+  .ke-lede b { color: var(--gone); font-variant-numeric: tabular-nums; }
+
+  /* ── map ───────────────────────────────────────────────────────────── */
+  .ke-map { margin-top: 1.4rem; }
+  .ke-map-frame {
+    position: relative; border: 1.5px solid var(--ink); border-radius: 8px;
+    background: var(--paper-deep); overflow: hidden;
+  }
+  .ke-shapes { display: block; width: 100%; height: auto; }
+  .ke-shape {
+    fill: var(--paper); stroke: var(--muted); stroke-width: 3;
+    transition: opacity 400ms ease, fill 200ms ease, stroke 160ms ease;
+  }
+  .ke-map-frame.is-people .ke-shape { opacity: 0.07; }
+  .ke-shape.is-selected { stroke: var(--ink); stroke-width: 4; }
+  #ke-canvas {
+    position: absolute; inset: 0; width: 100%; display: block; cursor: pointer;
+  }
+  .ke-map-cap {
+    font-family: var(--serif); font-size: 0.95rem; font-style: italic;
+    text-align: center; margin: 0.55rem 0 0;
+  }
+  .ke-map-controls {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 0.6rem; margin-top: 0.7rem;
+  }
+  .ke-view-toggle { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 999px; overflow: hidden; }
+  .ke-view-toggle button {
+    font: inherit; font-size: 0.8rem; padding: 0.15rem 0.85rem; border: 0;
+    background: var(--paper); color: var(--ink); cursor: pointer;
+  }
+  .ke-view-toggle button.is-on { background: var(--ink); color: var(--paper); }
+  .ke-map-legend { font-size: 0.72rem; color: var(--muted); margin: 0; }
+  .ke-lenses {
+    display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.6rem;
+  }
+  .ke-lens {
+    flex: 1 1 5.4rem; font: inherit; text-align: left; cursor: pointer;
+    border: 1.5px solid var(--rule); border-radius: 6px; background: var(--paper);
+    padding: 0.35rem 0.55rem 0.45rem;
+  }
+  .ke-lens span {
+    display: block; font-size: 0.62rem; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.3;
+  }
+  .ke-lens b {
+    display: block; font-family: var(--serif); font-size: 1.3rem; line-height: 1.15;
+    font-variant-numeric: tabular-nums; letter-spacing: -0.02em; margin-top: 0.1rem;
+  }
+  .ke-lens.is-on {
+    border-color: var(--ink); background: var(--paper-deep);
+    box-shadow: inset 0 -3px 0 var(--accent);
+  }
+  .ke-lens.is-on b { color: var(--accent); }
+  .ke-lens-cap { font-size: 0.74rem; color: var(--muted); margin: 0.3rem 0 0; transition: opacity 180ms ease; }
+  .ke-county-pick { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.7rem; }
+  .ke-county-pick label { font-size: 0.78rem; font-weight: 700; }
+  .ke-county-pick select {
+    font: inherit; font-size: 0.85rem; padding: 0.25rem 0.5rem;
+    border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink);
+  }
+
+  /* ── register card ─────────────────────────────────────────────────── */
+  .ke-register {
+    border: 2px solid var(--ink); border-radius: 8px; padding: 0.8rem 1rem 0.9rem;
+    background: var(--paper);
+  }
+  .ke-register h2 { margin: 0 0 0.15rem; }
+  .ke-register h2 b { color: var(--live); font-variant-numeric: tabular-nums; }
+  .ke-reg-state { font-size: 0.92rem; font-weight: 700; margin: 0.15rem 0; }
+  .ke-reg-needs { font-size: 0.85rem; color: var(--muted); margin: 0 0 0.6rem; }
+  .ke-reg-actions { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; margin: 0 0 0.45rem; }
+  .ke-reg-src { font-size: 0.74rem; margin: 0 0 0.7rem; }
+  .ke-reg-bar {
+    height: 10px; border: 1.5px solid var(--ink); border-radius: 999px; overflow: hidden;
+    background: var(--paper-deep);
+  }
+  .ke-reg-bar i { display: block; height: 100%; background: var(--live); border-radius: 999px 0 0 999px; }
+  .ke-reg-bar-cap { font-size: 0.76rem; margin: 0.3rem 0 0; }
+  .ke-reg-bar-cap b { color: var(--gone); }
+  .ke-dates { font-size: 0.74rem; margin: 0.55rem 0 0; }
+
+  /* ── check section ─────────────────────────────────────────────────── */
+  .ke-check { margin-top: 1.6rem; }
 
   .ke-composer { display: flex; gap: 0.5rem; align-items: stretch; }
   .ke-composer input {
@@ -656,66 +1185,108 @@ const description =
     .ke-demo-bad { background: rgba(180, 54, 30, 0.18); }
   }
 
-  /* ── gallery ───────────────────────────────────────────────────────── */
-  #the-real-ones h2 { font-size: 1.15rem; margin: 0 0 0.15rem; }
-  .ke-cap { font-size: 0.8rem; margin: 0 0 0.7rem; }
-  .ke-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
-  @media (min-width: 720px) { .ke-gallery { grid-template-columns: repeat(4, 1fr); } }
-  .ke-card {
-    display: block; min-width: 0; border: 1.5px solid var(--rule); border-radius: 8px; overflow: hidden;
-    background: var(--paper); color: var(--ink); text-decoration: none;
-    transition: border-color 120ms ease;
+  /* ── aspirant hexes + drawn fork ───────────────────────────────────── */
+  .ke-fork {
+    margin-top: 0.7rem; padding: 0.7rem 0.8rem;
+    border: 1px solid var(--rule); border-radius: 6px;
+    background: color-mix(in srgb, var(--paper-deep) 55%, #fff);
+    display: grid; gap: 0.6rem;
   }
-  .ke-card:hover { border-color: var(--ink); }
-  .ke-card img {
-    display: block; width: 100%; aspect-ratio: 1; height: auto;
-    object-fit: cover; object-position: top;
-    border-bottom: 1px solid var(--rule);
+  .ke-fork-row {
+    display: grid; grid-template-columns: minmax(4.6rem, auto) 3rem 1fr;
+    gap: 0.4rem 0.55rem; align-items: center;
   }
-  .ke-card b { display: block; font-size: 0.82rem; padding: 0.35rem 0.5rem 0; }
-  .ke-card code { display: block; font-size: 0.72rem; color: var(--muted); padding: 0 0.5rem 0.4rem; overflow-wrap: anywhere; }
-  .ke-kind {
-    display: inline-block; margin: 0 0.5rem 0.45rem;
-    font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.05em;
-    border: 1px solid var(--muted); border-radius: 3px; padding: 0.03rem 0.3rem; color: var(--muted);
+  .ke-fork .ke-fork-origin,
+  .ke-fork .ke-fork-branch { min-width: 0; padding: 0.15rem 0.2rem; }
+  .ke-fork .ke-fork-origin b,
+  .ke-fork .ke-fork-branch b {
+    display: inline; font-family: var(--serif);
+    font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1;
+    letter-spacing: -0.035em; font-variant-numeric: tabular-nums;
+  }
+  .ke-fork .ke-fork-origin span,
+  .ke-fork .ke-fork-branch span {
+    color: var(--muted); font-size: 0.66rem; font-weight: 750;
+    letter-spacing: 0.05em; line-height: 1.25; text-transform: uppercase;
+  }
+  .ke-fork .ke-fork-origin b,
+  .ke-fork .ke-fork-branch b { margin-right: 0.35rem; }
+  .ke-fork .ke-fork-branches { display: grid; gap: 0.3rem; }
+  .ke-fork .ke-fork-origin { color: var(--warn); }
+  .ke-fork .ke-fork-branch--same b { color: var(--live); }
+  .ke-fork .ke-fork-branch--diff b { color: var(--gone); }
+  .ke-fork .ke-fork-lines { width: 3rem; height: 3rem; }
+  .ke-fork .ke-fork-path {
+    fill: none; stroke: var(--live); stroke-width: 4; stroke-linecap: round;
+    stroke-dasharray: 110; stroke-dashoffset: 110;
+    transition: stroke-dashoffset 760ms var(--ease-out) 180ms;
+  }
+  .ke-fork .ke-fork-path--diff { stroke: var(--gone); transition-delay: 330ms; }
+  .ke-fork.motion-done .ke-fork-path { stroke-dashoffset: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .ke-fork .ke-fork-path { stroke-dashoffset: 0; transition: none; }
+  }
+  @media (max-width: 460px) {
+    .ke-fork { padding: 0.6rem 0.6rem; gap: 0.5rem; }
+    .ke-fork-row { grid-template-columns: minmax(4.2rem, auto) 1.7rem 1fr; gap: 0.3rem 0.4rem; }
+    .ke-fork .ke-fork-lines { width: 1.7rem; height: 2.6rem; }
+    .ke-fork .ke-fork-origin b, .ke-fork .ke-fork-branch b { font-size: 1.3rem; }
+    .ke-fork .ke-fork-origin span, .ke-fork .ke-fork-branch span { font-size: 0.56rem; }
   }
 
-  .ke-nosites { margin-top: 0.9rem; }
-  .ke-nosites-label { font-size: 0.75rem; margin: 0 0 0.4rem; }
-  .ke-mono-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .ke-mono-card {
-    display: inline-flex; align-items: center; gap: 0.35rem;
-    color: var(--muted); text-decoration: none; font-size: 0.78rem;
+  .ke-hexes {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.6rem 0.3rem;
+    margin-top: 0.9rem;
   }
-  .ke-mono {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 1.5rem; height: 1.5rem; border-radius: 50%;
-    border: 1.5px solid var(--muted); font-size: 0.66rem; font-weight: 700;
-    text-transform: uppercase;
+  @media (max-width: 480px) { .ke-hexes { grid-template-columns: repeat(4, 1fr); } }
+  .ke-hex {
+    display: flex; flex-direction: column; align-items: center; gap: 0.25rem;
+    text-decoration: none; color: var(--ink);
   }
-  .ke-mono-card:hover .ke-mono { border-color: var(--ink); color: var(--ink); }
-
-  /* ── timeline ──────────────────────────────────────────────────────── */
-  .ke-timeline { margin-top: 1.4rem; }
-  .ke-track {
-    position: relative; height: 3px; border-radius: 2px;
-    background: linear-gradient(90deg, var(--live) 0 12%, var(--rule) 12% 100%);
+  .ke-hex svg { width: 100%; max-width: 4.6rem; height: auto; }
+  .ke-hex-poly {
+    stroke: var(--ink); stroke-width: 5; fill: var(--paper);
+    transition: filter 120ms ease;
   }
-  .ke-tick {
-    position: absolute; top: 50%; translate: -50% -50%;
-    width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--paper);
+  .ke-hex:hover .ke-hex-poly { filter: brightness(1.05); }
+  .ke-hex-named .ke-hex-poly { fill: var(--ink); }
+  .ke-hex-named .ke-hex-text { fill: var(--paper); }
+  .ke-hex-wiki .ke-hex-poly { fill: url(#ke-hex-dots); }
+  .ke-hex-none .ke-hex-poly { stroke: var(--muted); fill: var(--paper); }
+  .ke-hex-none .ke-hex-text { fill: var(--muted); }
+  .ke-hex-text {
+    font-family: var(--mono); font-size: 30px; font-weight: 700; fill: var(--ink);
+  }
+  .ke-hex-name { font-size: 0.66rem; color: var(--muted); text-align: center; line-height: 1.2; }
+  .ke-hex-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.72rem; margin: 0.7rem 0 0; }
+  .ke-hex-legend span { display: inline-flex; align-items: center; gap: 0.3rem; }
+  .ke-sw {
+    width: 0.85em; height: 0.85em; display: inline-block; border-radius: 2px;
     border: 1.5px solid var(--ink);
   }
-  .ke-tick-now { left: 0%; border-color: var(--live); background: var(--live); }
-  .ke-tick-open { left: 62%; }
-  .ke-tick-vote { left: 100%; border-color: var(--accent); background: var(--accent); }
-  .ke-track-labels {
-    display: flex; justify-content: space-between; margin-top: 0.35rem;
-    font-size: 0.72rem; color: var(--muted);
+  .ke-sw-named { background: var(--ink); }
+  .ke-sw-wiki {
+    background-image: radial-gradient(var(--ink) 1.1px, transparent 1.1px);
+    background-size: 4px 4px;
   }
-  .ke-track-labels span:nth-child(2) { text-align: center; }
-  .ke-track-labels span:last-child { text-align: right; }
-  .ke-days { font-size: 0.78rem; margin: 0.3rem 0 0; }
+  .ke-sw-none { border-color: var(--muted); }
+
+  /* ── all-47 table ──────────────────────────────────────────────────── */
+  .ke-counties { margin-top: 1.4rem; border-top: 1px solid var(--rule); padding-top: 0.6rem; }
+  .ke-counties summary { cursor: pointer; font-size: 0.9rem; font-weight: 700; }
+  .ke-county-table {
+    width: 100%; border-collapse: collapse; margin-top: 0.6rem;
+    font-size: 0.78rem; font-variant-numeric: tabular-nums;
+  }
+  .ke-county-table th {
+    text-align: left; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--muted); border-bottom: 2px solid var(--ink); padding: 0.25rem 0.3rem;
+    cursor: pointer; white-space: nowrap;
+  }
+  .ke-county-table th[aria-sort="ascending"]::after { content: " ↑"; }
+  .ke-county-table th[aria-sort="descending"]::after { content: " ↓"; }
+  .ke-county-table td { border-bottom: 1px solid var(--rule); padding: 0.22rem 0.3rem; text-align: right; }
+  .ke-county-table td:first-child { text-align: left; }
 
   /* ── about ─────────────────────────────────────────────────────────── */
   .ke-about { margin-top: 1.6rem; border-top: 1px solid var(--rule); padding-top: 0.6rem; }
@@ -748,6 +1319,10 @@ const description =
     border: 1.5px solid var(--ink); border-radius: 999px; background: var(--paper); cursor: pointer;
   }
   .ke-sheet-body { margin-top: 0.8rem; }
+  .ke-sheet-thumb {
+    width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; object-position: top;
+    border: 1px solid var(--rule); border-radius: 6px; margin: 0 0 0.6rem; display: block;
+  }
   .ke-src-card { font-size: 0.85rem; margin: 0 0 0.25rem; }
   .ke-sheet-copied { font-size: 0.78rem; margin: 0.15rem 0 0.6rem; }
   .ke-sheet-foot { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; margin-top: 0.9rem; }
@@ -813,6 +1388,32 @@ const description =
   .ke-v-lookalike .ke-verdict-head { color: var(--gone); }
   .ke-v-unlisted { border-color: var(--muted); }
   .ke-v-unlisted .ke-verdict-head, .ke-v-invalid .ke-verdict-head { color: var(--muted); }
+
+  /* county card — children are built by script (innerHTML) */
+  .ke-county-card {
+    border: 2px solid var(--ink); border-radius: 8px; padding: 0.7rem 1rem 0.85rem;
+    background: var(--paper); margin-top: 0.9rem; scroll-margin-top: 1rem;
+  }
+  .ke-county-card .ke-kicker { margin-bottom: 0.2rem; }
+  .ke-county-card h3 { font-family: var(--serif); font-size: 1.5rem; margin: 0 0 0.55rem; }
+  .ke-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem 1rem; }
+  @media (min-width: 560px) { .ke-stats { grid-template-columns: repeat(4, 1fr); } }
+  .ke-stat b {
+    display: block; font-family: var(--serif); font-size: 1.3rem; line-height: 1.1;
+    font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+  }
+  .ke-stat > span { display: block; font-size: 0.68rem; color: var(--muted); margin: 0.1rem 0 0.3rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .ke-bar {
+    display: block; position: relative; height: 6px; border-radius: 3px;
+    background: var(--paper-deep); border: 1px solid var(--rule); overflow: visible;
+  }
+  .ke-bar i { display: block; height: 100%; border-radius: 3px; background: var(--gone); }
+  .ke-bar em {
+    position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink);
+  }
+  .ke-bar-cap { display: block; font-size: 0.64rem; color: var(--muted); margin-top: 0.25rem; }
+  .ke-margin-note { font-size: 0.85rem; font-weight: 700; margin: 0.7rem 0 0; }
+  .ke-county-card .ke-actions { margin-top: 0.6rem; }
   @media (prefers-reduced-motion: reduce) {
     .ke-why[open] .ke-step { animation: none; }
   }

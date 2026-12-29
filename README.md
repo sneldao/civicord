@@ -276,6 +276,11 @@ pytest
 # (append-only history; raw copies stay local under data/kenya/)
 python -m civicord.kenya_capture
 
+# Kenya county map data (IEBC 34C, Dec 2026 register, April 2026 drive,
+# 2019 census, geoBoundaries) → frontend/src/data/kenya-counties.json
+uv run --with pdfplumber --with pyreadr --with pandas \
+    python -m civicord.kenya_counties
+
 # Frontend (Astro 7, fully static — reads pipeline CSVs at build time)
 cd frontend && npm install && npm run dev
 
