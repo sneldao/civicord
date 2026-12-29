@@ -399,7 +399,7 @@ const personShareText =
           <b>{claimDiff.kept ?? 0}</b> sentences still present,{" "}
           <b>{claimDiff.deleted_count ?? 0}</b> no longer found,{" "}
           <b>{claimDiff.added_count ?? 0}</b> new.
-          These are candidates for review, not proof a sentence was withdrawn.
+          These are candidates for review, not proof a sentence was withdrawn.{" "}
           {scopeExplanation(claimDiff.scope_note || "")} A missing sentence is not matched to a replacement.
         </p>
         <ClaimPairs pairs={claimPairs} additions={claimAdditions} listGap={claimListGap} />

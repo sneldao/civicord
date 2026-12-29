@@ -194,8 +194,53 @@ const refreshChecked = refreshDateLabel();
         citations, the JSON API, and the public review queue. The pipeline —
         ingest, audit, text comparison, site build — is scripted in the repo
         (<code>frontend/scripts</code>, <code>src/civicord</code>), and this
-        methodology is the spec it implements. Propose a region via
+        methodology is the spec it implements. Propose a region via{" "}
         <a href="https://github.com/sneldao/civicord/issues">GitHub issues</a>.
+      </p>
+
+      <h2 id="kenya">9. Kenya 2027: how the register works</h2>
+      <p>
+        <b>Roster.</b> Declared presidential aspirants as listed by{" "}
+        <a href="https://kiongozi.online/positions/president" rel="noopener noreferrer">Kiongozi</a>{" "}
+        on 29 December 2026. It is not an IEBC candidate list.
+      </p>
+      <p>
+        <b>Confirmed address.</b> An address is confirmed when it is named by the
+        campaign, a news report or the Registrar of Political Parties; addresses
+        listed on Wikipedia only are labelled separately. Party and movement
+        sites are marked as such. Nothing else is listed.
+      </p>
+      <p>
+        <b>Copies.</b> One dated fetch of each confirmed homepage on 29 December
+        2026, respecting robots.txt. Raw copies are kept privately and not
+        published; the public record holds date, status and a SHA-256 of the
+        page as received. A changed hash does not by itself mean the wording
+        changed.
+      </p>
+      <p>
+        <b>Address check.</b> The checker on <a href="/kenya">/kenya</a> pulls
+        web addresses out of a pasted message (bare email addresses are skipped)
+        and compares each hostname with the list — never the page content, and
+        nothing is sent to a server. A host that is not confirmed may be flagged
+        "close, not the same" when it is spelled almost like a confirmed address:
+        the confirmed domain tucked inside another address, the same name under
+        a different ending, hyphens added or removed, the name inside a longer
+        one, or a one-or-two-letter difference. That flag is a spelling
+        comparison, not a fraud finding.
+      </p>
+      <p>
+        <b>Map.</b> 2022 figures: IEBC Form 34C; 'didn't vote' is registered
+        voters minus ballots cast (valid plus rejected). Register and age
+        figures: IEBC status update of 8 December 2026, which is not a
+        certified register; county figures sum to 16,774 fewer than the
+        printed total. New registrations: IEBC drive of 30 March to 28 April
+        2026. Internet use: 2019 census, people aged 3 and over. One dot is
+        about 5,000 voters; dot positions inside a county do not show where
+        people live. The map is not coloured by candidate.
+      </p>
+      <p>
+        <b>Not yet covered:</b> social media, rallies, races other than
+        president, Swahili.
       </p>
     </article>
     </main>

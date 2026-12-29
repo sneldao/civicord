@@ -1,0 +1,133 @@
+{
+  "runs": [
+    {
+      "runId": "20261229T181741Z",
+      "startedAt": "2026-12-29T18:17:41Z",
+      "checkedOn": "2026-12-29",
+      "sites": [
+        {
+          "url": "https://bonifacemwangi.com/",
+          "fetchedAt": "2026-12-29T18:17:41Z",
+          "statusClass": "live",
+          "httpStatus": 200,
+          "finalHost": "bonifacemwangi.com",
+          "redirected": false,
+          "bytes": 95935,
+          "sha256": "6cd8f83d04bcba58e78c230d9d105cb4be6ec0f6949bf027bcccb5da4d7bdb68",
+          "textChars": 4654,
+          "localCopy": "data/kenya/pages/20261229T181741Z/bonifacemwangi_com.html",
+          "aspirant": "Boniface Mwangi",
+          "kind": "campaign",
+          "basis": "reference"
+        },
+        {
+          "url": "https://davidmaraga.com/",
+          "fetchedAt": "2026-12-29T18:17:43Z",
+          "statusClass": "live",
+          "httpStatus": 200,
+          "finalHost": "davidmaraga.com",
+          "redirected": false,
+          "bytes": 357126,
+          "sha256": "4ac5db55e959bfd577432c148e837983ae7b9c79964404296300918e27d24a22",
+          "textChars": 2213,
+          "localCopy": "data/kenya/pages/20261229T181741Z/davidmaraga_com.html",
+          "aspirant": "David Maraga",
+          "kind": "campaign",
+          "basis": "named"
+        },
+        {
+          "url": "https://lindamwananchi.com/",
+          "fetchedAt": "2026-12-29T18:17:44Z",
+          "statusClass": "live",
+          "httpStatus": 200,
+          "finalHost": "lindamwananchi.com",
+          "redirected": false,
+          "bytes": 88288,
+          "sha256": "e291f4f6486b41474f3888ba31849b4f5dbb1564b4aca26b2fed63bca08212bb",
+          "textChars": 1124,
+          "localCopy": "data/kenya/pages/20261229T181741Z/lindamwananchi_com.html",
+          "aspirant": "Edwin Sifuna",
+          "kind": "movement",
+          "basis": "named"
+        },
+        {
+          "url": "https://eliudowalo.com/",
+          "fetchedAt": "2026-12-29T18:17:44Z",
+          "statusClass": "live",
+          "httpStatus": 200,
+          "finalHost": "eliudowalo.com",
+          "redirected": false,
+          "bytes": 129622,
+          "sha256": "ae5b361357c8dd24af372a52e356dd390f848584a2c6dd36bb7441481da62591",
+          "textChars": 4572,
+          "localCopy": "data/kenya/pages/20261229T181741Z/eliudowalo_com.html",
+          "aspirant": "Eliud Owalo",
+          "kind": "campaign",
+          "basis": "reference"
+        },
+        {
+          "url": "https://stephenkalonzomusyoka.com/",
+          "fetchedAt": "2026-12-29T18:17:45Z",
+          "statusClass": "live",
+          "httpStatus": 200,
+          "finalHost": "stephenkalonzomusyoka.com",
+          "redirected": false,
+          "bytes": 56861,
+          "sha256": "0ff35971a4c86711190a7864f1de1cd638368c8b0da9703e0f0b78ba122d7768",
+          "textChars": 321,
+          "localCopy": "data/kenya/pages/20261229T181741Z/stephenkalonzomusyoka_com.html",
+          "aspirant": "Kalonzo Musyoka",
+          "kind": "campaign",
+          "basis": "named"
+        },
+        {
+          "url": "https://ppk.co.ke/",
+          "fetchedAt": "2026-12-29T18:17:46Z",
+          "statusClass": "live",
+          "httpStatus": 200,
+          "finalHost": "ppk.co.ke",
+          "redirected": false,
+          "bytes": 194474,
+          "sha256": "1d582459fa1d10b1dd6b27231b32e8ce1696a90b907269774c2185b9fc743cc8",
+          "textChars": 3780,
+          "localCopy": "data/kenya/pages/20261229T181741Z/ppk_co_ke.html",
+          "aspirant": "Ndindi Nyoro",
+          "kind": "party",
+          "basis": "reference"
+        },
+        {
+          "url": "https://dcpkenya.com/",
+          "fetchedAt": "2026-12-29T18:17:46Z",
+          "statusClass": "live",
+          "httpStatus": 200,
+          "finalHost": "dcpkenya.com",
+          "redirected": false,
+          "bytes": 180992,
+          "sha256": "9796d99e4b1ec4dd1c5bb22a340397702b4f19eb73ed5df0b37ef61740df5baa",
+          "textChars": 3724,
+          "localCopy": "data/kenya/pages/20261229T181741Z/dcpkenya_com.html",
+          "aspirant": "Rigathi Gachagua",
+          "kind": "party",
+          "basis": "named"
+        },
+        {
+          "url": "https://uda.ke/",
+          "fetchedAt": "2026-12-29T18:17:47Z",
+          "statusClass": "live",
+          "httpStatus": 200,
+          "finalHost": "uda.ke",
+          "redirected": false,
+          "bytes": 321211,
+          "sha256": "338a60b6b7b916ab140fa94e951859f46b1f5ffb425a72fbf88a57c90bf8ffed",
+          "textChars": 1913,
+          "localCopy": "data/kenya/pages/20261229T181741Z/uda_ke.html",
+          "aspirant": "William Ruto",
+          "kind": "party",
+          "basis": "named"
+        }
+      ],
+      "exhibits": [],
+      "finishedAt": "2026-12-29T18:18:29Z"
+    }
+  ]
+}

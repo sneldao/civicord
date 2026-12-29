@@ -150,7 +150,7 @@ function slugify(name: string): string {
       <p class="lede">All {candidates.length.toLocaleString("en-GB")} candidates — filter, search, then open the record.</p>
       <p class="muted" style="font-size:0.85rem;max-width:70ch">Responding means HTTP success at the September 2026 audit, not proof that campaign content survived. Redirects overlap HTTP outcomes.</p>
       <p class="tagline">
-        Every row is a candidate website from Campaign Lab's April 2025 scrape, canonically audited September 2026 and operationally refreshed 15 December 2026.
+        Every row is a candidate website from Campaign Lab's April 2025 scrape, canonically audited September 2026 and operationally refreshed 15 December 2026.{" "}
         <a href="/methodology">Methodology ↗</a> · <a href="/uk">← Back to UK overview</a>
       </p>
     </header>
@@ -163,7 +163,7 @@ function slugify(name: string): string {
     </div>
 
     <div class="filterbar" role="search" aria-label="Filter candidates">
-      <input id="q" type="search" placeholder="Filter by candidate, party, constituency, website… — try “Farage” or “Ynys Môn”" autocomplete="off" aria-label="Search" list="browse-constituencies" />
+      <input id="q" type="search" placeholder="Filter by candidate, party, constituency, website… — try “Starmer” or “Ynys Môn”" autocomplete="off" aria-label="Search" list="browse-constituencies" />
       <datalist id="browse-constituencies">
         {constituencyNamesForDatalist.map((n) => <option value={n}></option>)}
       </datalist>
@@ -327,16 +327,11 @@ function slugify(name: string): string {
       const BROWSE_IDS = randomIds;
       document.addEventListener("astro:page-load", async () => {
         const PAGE_SIZE = 50;
-
-        const fuzzyMatch = (hay, needle) => {
-          if (hay.includes(needle)) return true;
-          if (needle.length > 40) return false;
-          let j = 0;
-          for (let i = 0; i < hay.length && j < needle.length; i++) {
-            if (hay[i] === needle[j]) j++;
-          }
-          return j === needle.length;
-        };
+        const filterByQuery = window.__ledgerSearch?.filterByQuery ?? ((rows, get, needle) => {
+          // bundled search module did not run (client nav edge): substring only
+          const n = needle.trim().toLowerCase();
+          return { rows: n ? rows.filter((r) => get(r).haystack.includes(n)) : rows, fallback: false };
+        });
 
         const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const escapeHtml = (s) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -389,6 +384,9 @@ function slugify(name: string): string {
           // degraded: keep the 50 server-rendered rows; the count line says so.
         }
         const rows = [...document.querySelectorAll("#ledger-body tr")];
+        for (const tr of rows) {
+          tr.dataset.name = tr.querySelector(".who-name")?.textContent?.trim() ?? "";
+        }
         const pagination = document.getElementById("pagination");
         const copyBtn = document.getElementById("copy-link");
         const copyToast = document.getElementById("copy-toast");
@@ -547,8 +545,7 @@ function slugify(name: string): string {
           // virtual status "redirected" filters on the redirected flag
           const wantRedirected = want === "redirected";
           const wantGone = want === "gone";
-          const filtered = [];
-          let filteredLive = 0;
+          const eligible = [];
           for (const tr of rows) {
             const isRedirected = tr.dataset.redirected === "1";
             const isGone = tr.dataset.status === "dns_error" || tr.dataset.status === "connection_error";
@@ -563,21 +560,32 @@ function slugify(name: string): string {
             const refreshMatches = wantRefresh === "all"
               || (wantRefresh === "changed" ? rowRefresh !== "unchanged" : rowRefresh === wantRefresh);
             const constituencyMatches = !activeConstituency || (tr.dataset.constituency ?? "").split("|").includes(activeConstituency);
-            const matches =
+            const nonTextMatches =
               (wantParty === "all" || (tr.dataset.party ?? "").split("|").includes(wantParty)) &&
-              (!needle || fuzzyMatch(tr.dataset.haystack, needle)) &&
               statusMatches &&
               changeMatches &&
               sigMatches &&
               refreshMatches &&
               (!legendClasses || legendClasses.includes(tr.dataset.status)) &&
               constituencyMatches;
-            tr.dataset.matched = matches ? "1" : "0";
-            if (matches) {
-              filtered.push(tr);
-              if (tr.dataset.status === "live") filteredLive++;
-            }
+            if (nonTextMatches) eligible.push(tr);
           }
+          // Substring hits only when any exist, ranked name-first; otherwise a
+          // name-only subsequence fallback that the count line labels as such.
+          const query = filterByQuery(
+            eligible,
+            (tr) => ({ name: tr.dataset.name ?? "", haystack: tr.dataset.haystack ?? "" }),
+            needle
+          );
+          const filtered = query.rows;
+          const fuzzyFallback = query.fallback;
+          const filteredSet = new Set(filtered);
+          let filteredLive = 0;
+          for (const tr of rows) tr.dataset.matched = filteredSet.has(tr) ? "1" : "0";
+          for (const tr of filtered) if (tr.dataset.status === "live") filteredLive++;
+          // Ranked order must be DOM order for the pages below to read right.
+          const ledgerBody = document.getElementById("ledger-body");
+          for (const tr of filtered) ledgerBody.appendChild(tr);
 
           const total = filtered.length;
           const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -663,7 +671,10 @@ function slugify(name: string): string {
             const label = activeConstituency ? constituencyBySlug.get(activeConstituency)?.name ?? activeConstituency : "";
             const prefix = activeConstituency ? `${label} · ` : "";
             const scopeNote = hydrated ? "" : " · full ledger failed to load";
-            count.textContent = `${prefix}${total.toLocaleString("en-GB")} shown · ${pctLive}% responding in Sept · page ${currentPage} of ${totalPages}${scopeNote}`;
+            const fuzzyNote = fuzzyFallback
+              ? `No exact match for “${q.value.trim().slice(0, 40)}”. Showing names with those letters in order. `
+              : "";
+            count.textContent = `${fuzzyNote}${prefix}${total.toLocaleString("en-GB")} shown · ${pctLive}% responding in Sept · page ${currentPage} of ${totalPages}${scopeNote}`;
           }
           noresults.hidden = total !== 0;
           renderPagination(total, currentPage, totalPages);
@@ -850,6 +861,12 @@ function slugify(name: string): string {
           onScroll();
         }
       });
+    </script>
+    <script>
+      // The filter above runs inline (define:vars); the matching rule itself is
+      // tested in src/lib/search.test.ts and bundled here.
+      import { filterByQuery } from "../lib/search";
+      (window as any).__ledgerSearch = { filterByQuery };
     </script>
     <PeekSheet />
     <CommandPalette />
