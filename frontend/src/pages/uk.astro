@@ -311,38 +311,8 @@ const randomIds = candidates.map((c) => c.id);
           board.classList.add("is-on");
         }
 
-        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          const statsEl = document.querySelector(".stats[data-reveal]");
-          const runCount = () => {
-            for (const el of document.querySelectorAll(".stat b")) {
-              const raw = el.textContent?.trim() ?? "";
-              if (raw.includes("%")) continue;
-              const target = Number(raw.replace(/,/g, ""));
-              if (!Number.isFinite(target)) continue;
-              const t0 = performance.now();
-              const tick = (t) => {
-                const p = Math.min(1, (t - t0) / 900);
-                const eased = 1 - Math.pow(1 - p, 3);
-                el.textContent = Math.round(target * eased).toLocaleString("en-GB");
-                if (p < 1) requestAnimationFrame(tick);
-              };
-              requestAnimationFrame(tick);
-            }
-          };
-          if (statsEl?.classList.contains("is-in")) {
-            runCount();
-          } else if (statsEl) {
-            const mo = new MutationObserver(() => {
-              if (statsEl.classList.contains("is-in")) {
-                mo.disconnect();
-                runCount();
-              }
-            });
-            mo.observe(statsEl, { attributes: true, attributeFilter: ["class"] });
-          } else {
-            runCount();
-          }
-        }
+        // Numbers render at their final values — a count-up would put
+        // figures on screen that were never observed.
       });
     </script>
     <PeekSheet />

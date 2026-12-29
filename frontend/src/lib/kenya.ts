@@ -1,8 +1,9 @@
 // Address check for the Kenya 2027 register: is this link the confirmed
 // campaign address? Compares hostnames only — never fetches, never renders the
-// input back as a link. See methodology §9.
+// input back as a link. A "lookalike" verdict is a spelling comparison, not a
+// fraud finding. See methodology §9.
 
-export type CheckState = "empty" | "invalid" | "confirmed" | "unlisted";
+export type CheckState = "empty" | "invalid" | "confirmed" | "unlisted" | "lookalike";
 
 export interface AspirantSite {
   url: string;
@@ -17,47 +18,212 @@ export interface Aspirant {
   sites: AspirantSite[];
 }
 
+export interface ConfirmedMatch {
+  aspirant: Aspirant;
+  site: AspirantSite;
+}
+
+export interface LookalikeMatch extends ConfirmedMatch {
+  domain: string;
+  rule: "nested" | "suffix" | "hyphen" | "contains" | "typo";
+}
+
 export interface CheckResult {
   state: CheckState;
   host: string;
-  matches: { aspirant: Aspirant; site: AspirantSite }[];
+  punycode: boolean;
+  matches: ConfirmedMatch[];
+  lookalikeOf?: LookalikeMatch;
+}
+
+// Multi-label public suffixes we know about; anything else, the last label is
+// the suffix and the label before it is the registrable name.
+const MULTI_SUFFIXES = ["co.ke", "or.ke", "go.ke", "ne.ke", "ac.ke", "co.uk"];
+
+function labelsOf(host: string): string[] {
+  return host.split(".").filter(Boolean);
+}
+
+/** The label(s) a registrant chose, minus the suffix. "donations.x.com" → "donations.x"? No — registrable label is the one before the suffix. */
+function registrableLabel(host: string): { label: string; suffix: string } {
+  const labels = labelsOf(host);
+  if (labels.length < 2) return { label: labels[0] ?? "", suffix: "" };
+  const last2 = labels.slice(-2).join(".");
+  if (MULTI_SUFFIXES.includes(last2) && labels.length >= 3) {
+    return { label: labels[labels.length - 3], suffix: last2 };
+  }
+  return { label: labels[labels.length - 2], suffix: labels[labels.length - 1] };
+}
+
+/** Optimal string alignment (Damerau-Levenshtein, adjacent transposition once). */
+export function editDistance(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  const d: number[][] = Array.from({ length: m + 1 }, (_, i) =>
+    Array.from({ length: n + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0))
+  );
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + cost);
+      }
+    }
+  }
+  return d[m][n];
+}
+
+export function normalizeHost(raw: string): string {
+  let host = raw.trim().toLowerCase().replace(/\.$/, "");
+  if (host.startsWith("www.")) host = host.slice(4);
+  return host;
 }
 
 function hostOf(url: string): string {
   try {
-    return new URL(url).hostname.toLowerCase();
+    return normalizeHost(new URL(url).hostname);
   } catch {
     return "";
   }
 }
 
-export function checkAddress(input: string, aspirants: Aspirant[]): CheckResult {
-  const trimmed = input.trim();
-  if (!trimmed) return { state: "empty", host: "", matches: [] };
-
-  const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(trimmed) ? trimmed : `https://${trimmed}`;
+/** Parse one token as a web address; returns the host or "" when it is not one. */
+function parseHostToken(token: string): string {
+  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(token)
+    ? token
+    : /^[a-z][a-z0-9+.-]*:/i.test(token)
+      ? token
+      : `https://${token}`;
   let url: URL;
   try {
     url = new URL(withScheme);
   } catch {
-    return { state: "invalid", host: "", matches: [] };
+    return "";
   }
-  if (url.protocol !== "http:" && url.protocol !== "https:") {
-    return { state: "invalid", host: "", matches: [] };
-  }
-  let host = url.hostname.toLowerCase().replace(/\.$/, "");
-  if (host.startsWith("www.")) host = host.slice(4);
-  if (!host.includes(".")) return { state: "invalid", host, matches: [] };
+  if (url.protocol !== "http:" && url.protocol !== "https:") return "";
+  const host = normalizeHost(url.hostname);
+  if (!host.includes(".")) return "";
+  // The last label must look like a TLD — otherwise "e.g.", "i.e.",
+  // "parl.2024-07-04" or a version number reads as a web address.
+  const tld = host.split(".").pop() ?? "";
+  if (!/^(xn--[a-z0-9-]+|[a-z]{2,})$/.test(tld)) return "";
+  return host;
+}
 
-  const matches: CheckResult["matches"] = [];
+const TRIM_LEFT = /^[<("'\[\u201c\u2018]+/;
+const TRIM_RIGHT = /[>),.;:!?"'\]\u201d\u2019]+$/;
+
+/**
+ * Pull up to `max` distinct hosts out of free text — a pasted message, a single
+ * URL, or a bare domain. Bare email addresses are skipped; `scheme://` tokens go
+ * through URL parsing so userinfo tricks resolve to the real host; trailing
+ * punctuation is stripped. Hosts come back in message order, deduplicated.
+ */
+export function extractHosts(message: string, max = 5): string[] {
+  const out: string[] = [];
+  for (const raw of message.split(/\s+/)) {
+    let token = raw.replace(TRIM_LEFT, "").replace(TRIM_RIGHT, "");
+    if (!token) continue;
+    const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(token);
+    if (!hasScheme && token.includes("@")) continue; // bare email address
+    const host = parseHostToken(token);
+    if (!host || out.includes(host)) continue;
+    out.push(host);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+function lookalike(host: string, domain: string): LookalikeMatch["rule"] | null {
+  const hostLabels = labelsOf(host);
+  const dLabels = labelsOf(domain);
+  const { label: hLabel } = registrableLabel(host);
+  const { label: dLabel } = registrableLabel(domain);
+
+  // a. the confirmed domain appears as whole labels inside the host, but is
+  //    not its suffix — davidmaraga.com.evil.com
+  for (let i = 0; i + dLabels.length <= hostLabels.length; i++) {
+    const end = i + dLabels.length;
+    if (hostLabels.slice(i, end).join(".") === domain && end !== hostLabels.length) {
+      return "nested";
+    }
+  }
+  // b. same chosen name under a different suffix — davidmaraga.org, uda.co.ke
+  if (hLabel === dLabel) return "suffix";
+  // c. equal once hyphens are removed — david-maraga.com
+  if (hLabel.replace(/-/g, "") === dLabel) return "hyphen";
+  // d. the confirmed name sits inside a longer chosen name —
+  //    davidmaraga2027.com, donate-davidmaraga.com
+  if (dLabel.length >= 8 && hLabel.includes(dLabel)) return "contains";
+  // e. a small edit away — davidmaragaa.com, davidmarga.com
+  if (dLabel.length >= 6 && editDistance(hLabel, dLabel) <= 2) return "typo";
+  return null;
+}
+
+/**
+ * Check one hostname against the confirmed register. The host is already
+ * expected to be normalised (lowercase, no trailing dot); `www.` is stripped.
+ */
+export function checkHost(host: string, aspirants: Aspirant[]): CheckResult {
+  host = normalizeHost(host);
+  const result: CheckResult = {
+    state: "unlisted",
+    host,
+    punycode: labelsOf(host).some((l) => l.startsWith("xn--")),
+    matches: [],
+  };
+  if (!host.includes(".")) {
+    result.state = "invalid";
+    return result;
+  }
+
+  let closest: LookalikeMatch | undefined;
   for (const aspirant of aspirants) {
     for (const site of aspirant.sites ?? []) {
       const domain = hostOf(site.url);
       if (!domain) continue;
       if (host === domain || host.endsWith(`.${domain}`)) {
-        matches.push({ aspirant, site });
+        result.matches.push({ aspirant, site });
+        continue;
       }
+      const rule = lookalike(host, domain);
+      if (rule && !closest) closest = { aspirant, site, domain, rule };
     }
   }
-  return { state: matches.length ? "confirmed" : "unlisted", host, matches };
+  if (result.matches.length) {
+    result.state = "confirmed";
+  } else if (closest) {
+    result.state = "lookalike";
+    result.lookalikeOf = closest;
+  }
+  return result;
+}
+
+/**
+ * Check a pasted message: extract hosts, produce one verdict each, sorted most
+ * cautious first (lookalike, unlisted, confirmed). An input with no extractable
+ * address yields a single "invalid" verdict; empty input yields [].
+ */
+export function checkMessage(message: string, aspirants: Aspirant[]): CheckResult[] {
+  if (!message.trim()) return [];
+  const hosts = extractHosts(message);
+  if (!hosts.length) {
+    return [{ state: "invalid", host: "", punycode: false, matches: [] }];
+  }
+  const order: Record<string, number> = { lookalike: 0, unlisted: 1, confirmed: 2 };
+  return hosts
+    .map((h) => checkHost(h, aspirants))
+    .sort((a, b) => (order[a.state] ?? 3) - (order[b.state] ?? 3));
+}
+
+/** Single-input convenience wrapper: "https://x/path" or bare "x". */
+export function checkAddress(input: string, aspirants: Aspirant[]): CheckResult {
+  const trimmed = input.trim();
+  if (!trimmed) return { state: "empty", host: "", punycode: false, matches: [] };
+  const host = parseHostToken(trimmed);
+  if (!host) {
+    return { state: "invalid", host: "", punycode: false, matches: [] };
+  }
+  return checkHost(host, aspirants);
 }

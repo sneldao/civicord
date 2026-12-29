@@ -171,10 +171,10 @@ const samplePersonId = String(c.candidates?.[0]?.id ?? "5693");
           <span class="seg-other" style={`--w:${statusWidth(otherOutcomes)}%`}></span>
         </div>
         <div class="seat-status-counts">
-          <div><b data-count-to={liveWithoutRedirect} data-count-label={String(liveWithoutRedirect)}>{liveWithoutRedirect}</b><span>responding, no redirect</span></div>
-          <div><b data-count-to={c.stats.gone} data-count-label={String(c.stats.gone)}>{c.stats.gone}</b><span>unreachable</span></div>
-          <div><b data-count-to={c.stats.redirected} data-count-label={String(c.stats.redirected)}>{c.stats.redirected}</b><span>redirected</span></div>
-          <div><b data-count-to={otherOutcomes} data-count-label={String(otherOutcomes)}>{otherOutcomes}</b><span>other, no redirect</span></div>
+          <div><b>{liveWithoutRedirect}</b><span>responding, no redirect</span></div>
+          <div><b>{c.stats.gone}</b><span>unreachable</span></div>
+          <div><b>{c.stats.redirected}</b><span>redirected</span></div>
+          <div><b>{otherOutcomes}</b><span>other, no redirect</span></div>
         </div>
         <p>Each URL is assigned once for readability. Technical classes only — response success does not prove campaign content survived.</p>
       </div>

@@ -1304,6 +1304,10 @@ tbody tr.is-settling {
 @media (max-width: 900px) { .future-grid-proposals { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .future-grid-proposals { grid-template-columns: 1fr; } }
 .door-cta { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1.15rem; align-items: center; }
+@media (max-width: 640px) {
+  .door-cta { flex-direction: column; align-items: stretch; }
+  .door-cta a { text-align: center; }
+}
 .door-strip { margin-top: 1.35rem; }
 @media (max-width: 860px) {
   .door-hero { grid-template-columns: 1fr; }
@@ -1532,11 +1536,12 @@ tbody tr.is-settling {
 @media (max-width: 640px) {
   .palette-trigger { display: none; }
   body {
-    padding-bottom: max(5.25rem, calc(env(safe-area-inset-bottom) + 4.5rem));
+    padding-bottom: max(3.75rem, calc(env(safe-area-inset-bottom) + 3.25rem));
   }
   .mobile-essentials {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     position: fixed;
     left: 0; right: 0; bottom: 0;
     z-index: 9;
@@ -2561,7 +2566,7 @@ h3.change-kicker {
 }
 .lens-data h3 { margin: 0 0 0.3rem; font-size: 0.95rem; }
 .lens-curl { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin: 0.35rem 0; }
-.lens-curl code { font-size: 0.85rem; }
+.lens-curl code { font-size: 0.85rem; overflow-wrap: anywhere; }
 @media (max-width: 640px) {
   .lens-table { display: block; overflow-x: auto; }
 }

@@ -133,15 +133,15 @@ const scopeText = structural && lead?.afterText
       <aside class="hero-instrument" aria-label="Audit at a glance" data-motion-evidence>
         <p class="instrument-kicker">September 2026 audit</p>
         <div class="instrument-main">
-          <b><span data-count-to={livePct} data-count-label={`${livePct}%`}>{livePct}%</span></b>
+          <b><span>{livePct}%</span></b>
           <span>of audited URLs returned a successful HTTP response</span>
         </div>
         <div class="instrument-meter" aria-hidden="true">
           <span style={`--final-w:${livePct}%`}></span>
         </div>
         <div class="instrument-grid">
-          <div><b data-count-to={gone.length} data-count-label={gone.length.toLocaleString("en-GB")}>{gone.length.toLocaleString("en-GB")}</b><span>unreachable</span></div>
-          <div><b data-count-to={redirected.length} data-count-label={redirected.length.toLocaleString("en-GB")}>{redirected.length.toLocaleString("en-GB")}</b><span>redirected</span></div>
+          <div><b>{gone.length.toLocaleString("en-GB")}</b><span>unreachable</span></div>
+          <div><b>{redirected.length.toLocaleString("en-GB")}</b><span>redirected</span></div>
         </div>
         <p class="instrument-note">A response is not proof that campaign content survived.</p>
         <div class="evidence-refresh-summary" aria-label="December operational refresh">
@@ -208,7 +208,7 @@ const scopeText = structural && lead?.afterText
           <input
             id="q-hero"
             type="search"
-            placeholder="Find a candidate or a constituency — try “Farage” or “Leeds Central”"
+            placeholder="Find a candidate or a constituency — try “Starmer” or “Leeds Central”"
             autocomplete="off"
             aria-label="Search candidates and constituencies"
             list="hero-constituencies"
@@ -236,29 +236,29 @@ const scopeText = structural && lead?.afterText
         </div>
         <div class="anatomy-ledger" role="list" aria-label="Audit outcome counts">
           <div class="anatomy-row is-live" role="listitem">
-            <b data-count-to={liveWithoutRedirect.length} data-count-label={liveWithoutRedirect.length.toLocaleString("en-GB")}>{liveWithoutRedirect.length.toLocaleString("en-GB")}</b>
+            <b>{liveWithoutRedirect.length.toLocaleString("en-GB")}</b>
             <span>responding, no redirect</span>
             <i style={`--w:${pct(liveWithoutRedirect.length, audited.length)}%`} aria-hidden="true"></i>
           </div>
           <div class="anatomy-row is-gone" role="listitem">
-            <b data-count-to={gone.length} data-count-label={gone.length.toLocaleString("en-GB")}>{gone.length.toLocaleString("en-GB")}</b>
+            <b>{gone.length.toLocaleString("en-GB")}</b>
             <span>DNS or connection failures</span>
             <i style={`--w:${pct(gone.length, audited.length)}%`} aria-hidden="true"></i>
           </div>
           <div class="anatomy-row is-redirected" role="listitem">
-            <b data-count-to={redirected.length} data-count-label={redirected.length.toLocaleString("en-GB")}>{redirected.length.toLocaleString("en-GB")}</b>
+            <b>{redirected.length.toLocaleString("en-GB")}</b>
             <span>redirected URLs</span>
             <i style={`--w:${pct(redirected.length, audited.length)}%`} aria-hidden="true"></i>
           </div>
           <div class="anatomy-row is-other" role="listitem">
-            <b data-count-to={otherAuditOutcomes} data-count-label={otherAuditOutcomes.toLocaleString("en-GB")}>{otherAuditOutcomes.toLocaleString("en-GB")}</b>
+            <b>{otherAuditOutcomes.toLocaleString("en-GB")}</b>
             <span>other HTTP outcomes</span>
             <i style={`--w:${pct(otherAuditOutcomes, audited.length)}%`} aria-hidden="true"></i>
           </div>
         </div>
         <div class="redirect-fork" aria-label="Redirect fork by exact hostname">
           <div class="fork-origin">
-            <b data-count-to={redirected.length} data-count-label={redirected.length.toLocaleString("en-GB")}>{redirected.length.toLocaleString("en-GB")}</b>
+            <b>{redirected.length.toLocaleString("en-GB")}</b>
             <span>redirects observed</span>
           </div>
           <svg class="fork-lines" viewBox="0 0 240 132" aria-hidden="true" focusable="false">
@@ -266,11 +266,11 @@ const scopeText = structural && lead?.afterText
             <path class="fork-path fork-path--diff" d="M8 66 C72 66 82 108 150 108" />
           </svg>
           <div class="fork-branch fork-branch--same">
-            <b data-count-to={redirectFork.sameHost} data-count-label={redirectFork.sameHost.toLocaleString("en-GB")}>{redirectFork.sameHost.toLocaleString("en-GB")}</b>
+            <b>{redirectFork.sameHost.toLocaleString("en-GB")}</b>
             <span>same hostname</span>
           </div>
           <div class="fork-branch fork-branch--diff">
-            <b data-count-to={redirectFork.differentHost} data-count-label={redirectFork.differentHost.toLocaleString("en-GB")}>{redirectFork.differentHost.toLocaleString("en-GB")}</b>
+            <b>{redirectFork.differentHost.toLocaleString("en-GB")}</b>
             <span>different hostname</span>
           </div>
         </div>

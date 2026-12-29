@@ -1,7 +1,8 @@
 /**
- * Evidence choreography: count only meaningful numbers, draw explanatory
- * connectors, and reveal verification steps in sequence. Everything is once-only,
- * deterministic, viewport-triggered, and disabled for reduced motion.
+ * Evidence choreography: draw explanatory connectors and reveal verification
+ * steps in sequence. Numbers render at their final values — nothing animates a
+ * figure through values that were never observed. Once-only, deterministic,
+ * viewport-triggered, and disabled for reduced motion.
  */
 
 function reducedMotion(): boolean {
@@ -9,35 +10,9 @@ function reducedMotion(): boolean {
 }
 
 function finishImmediately(root: ParentNode): void {
-  for (const el of root.querySelectorAll<HTMLElement>("[data-count-to]")) {
-    el.textContent = el.dataset.countLabel ?? el.textContent;
-  }
   for (const el of root.querySelectorAll<HTMLElement>("[data-motion-evidence]")) {
     el.classList.add("motion-done");
   }
-}
-
-function formatDuring(value: number, finalText: string): string {
-  const grouping = finalText.includes(",");
-  const rounded = Math.round(value);
-  return grouping ? rounded.toLocaleString("en-GB") : String(rounded);
-}
-
-function animateCount(el: HTMLElement): void {
-  const target = Number(el.dataset.countTo ?? "0");
-  const finalText = el.dataset.countLabel ?? el.textContent ?? String(target);
-  const duration = Number(el.dataset.countDuration ?? "900");
-  const start = performance.now();
-
-  const frame = (now: number) => {
-    const t = Math.min(1, (now - start) / duration);
-    const eased = 1 - Math.pow(1 - t, 3);
-    el.textContent = t >= 1 ? finalText : formatDuring(target * eased, finalText);
-    if (t < 1) requestAnimationFrame(frame);
-  };
-
-  el.textContent = formatDuring(0, finalText);
-  requestAnimationFrame(frame);
 }
 
 export function initEvidenceMotion(root: ParentNode = document): () => void {
@@ -55,12 +30,6 @@ export function initEvidenceMotion(root: ParentNode = document): () => void {
         if (!entry.isIntersecting) continue;
         const scope = entry.target as HTMLElement;
         scope.classList.add("motion-done");
-        for (const counter of scope.querySelectorAll<HTMLElement>("[data-count-to]")) {
-          if (!counter.dataset.countStarted) {
-            counter.dataset.countStarted = "1";
-            animateCount(counter);
-          }
-        }
         io.unobserve(scope);
       }
     },
