@@ -1,7 +1,7 @@
 # Plan
 
-Delivery phases, current priorities, and risks. Last updated 2026-12-15 UTC
-(Archil same-day sprint gated; NLnet submitted, Campaign Lab engaged).
+Delivery phases, current priorities, and risks. Last updated 2026-12-23 UTC
+(Echoing Green parked; NLnet submitted, Campaign Lab engaged).
 
 > **2026-11-25 update — current priorities.** The Sept sprint plan below is
 > historical. The live opportunity stack, ranked (full reasoning in
@@ -120,6 +120,22 @@ Delivery phases, current priorities, and risks. Last updated 2026-12-15 UTC
 >    already-working in Chromium; the only items left are the deferred
 >    Follow→Track rename (churn, not worth it) and the map SVG diet
 >    (shared-component surgery, §7).
+>
+> **Parked funding note (2026-12-23): Echoing Green Talent Platform.** First
+> review window closes **2027-03-31**; later windows are tentatively July and
+> October. Potential upside is large ($100K over 18 months plus network), but
+> selection is extremely competitive and the Fellowship expects one organization
+> to become the founder's main full-time vehicle. Civicord is the best-fit
+> vehicle only if framed as community-rooted civic-information integrity and
+> democratic participation — not as a generic technical/research project. Do
+> not work on it now or let it displace outreach, NLnet follow-up, or the May
+> 2027 election pass. Revisit in late February/March only if the project has
+> concrete beneficiary/community proof: named pilot users or partners, evidence
+> of what changed for them, and a truthful personal proximity/leadership story.
+> Entry is three short user-voiced answers (max 1,250 characters each) on the
+> problem/root causes/community, the systemic approach, and personal connection
+> plus a specific leadership example. No near-term money: first platform
+> decisions are expected in April and Fellowship dates were not yet published.
 >
 > **TapeOut note (2026-11-25):** X Layer TapeOut Accelerate is a conditional,
 > time-boxed backup — not item 9 in the priority stack. It may proceed only if
