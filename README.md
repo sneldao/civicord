@@ -244,6 +244,13 @@ name of a jurisdiction instance. Adding a region needs three inputs — a public
 roster, a crawl, and the same record store — and is discussed on the landing
 page under *“Built for one election. Designed for any.”*
 
+Kenya is the second region (deployment #2, `/kenya`): a smaller shape —
+a register of confirmed campaign-site addresses for the declared 2027
+presidential aspirants, dated homepage copies, and an
+in-page hostname check. Its seed (`frontend/src/data/kenya-seed.json`) and
+capture output (`frontend/src/data/kenya-captures.json`) are the two inputs;
+the pipeline lives in `src/civicord/kenya_capture.py`. Methodology: `/methodology#kenya`.
+
 ## Development
 
 ```bash
@@ -264,6 +271,10 @@ civicord wayback-spike --limit 310 # Phase 1 CDX+id_ sample → data/out/wayback
 civicord diff-spike               # normalize extracts + significance (offline)
 civicord report                   # → data/out/audit_report.md
 pytest
+# Kenya 2027 (region #2): fetch confirmed homepages
+#   → frontend/src/data/kenya-captures.json
+# (append-only history; raw copies stay local under data/kenya/)
+python -m civicord.kenya_capture
 
 # Frontend (Astro 7, fully static — reads pipeline CSVs at build time)
 cd frontend && npm install && npm run dev

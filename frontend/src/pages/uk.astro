@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import { ClientRouter } from "astro:transitions";
 import { cohortStats, statusCohorts } from "../lib/cohorts";
 import HalftoneHexMap from "../components/HalftoneHexMap.astro";
+import RegionPicker from "../components/RegionPicker.astro";
 import PeekSheet from "../components/PeekSheet.astro";
 import CommandPalette from "../components/CommandPalette.astro";
 import MobileEssentials from "../components/MobileEssentials.astro";
@@ -74,42 +75,7 @@ const randomIds = candidates.map((c) => c.id);
         <p class="wordmark wordmark-link">
           <a href="/" aria-label="Civicord home">Civicord<span class="dot">.</span></a>
         </p>
-        <details class="region-picker">
-          <summary>
-            <span class="rp-kicker">Region</span>
-            <span class="rp-current">UK · genesis</span>
-            <span class="rp-caret" aria-hidden="true">▾</span>
-          </summary>
-          <ul class="rp-list">
-            <li class="rp-is-live">
-              <span class="rp-status">Live</span>
-              <b>United Kingdom</b>
-              <span class="rp-meta">{seatCountLabel}</span>
-            </li>
-            <li>
-              <span class="rp-status rp-soon">Propose</span>
-              <b>France</b>
-              <span class="rp-meta">577 circonscriptions</span>
-              <a class="rp-link" href="https://github.com/sneldao/civicord/issues">propose ↗</a>
-            </li>
-            <li>
-              <span class="rp-status rp-soon">Propose</span>
-              <b>United States</b>
-              <span class="rp-meta">435 districts</span>
-              <a class="rp-link" href="https://github.com/sneldao/civicord/issues">propose ↗</a>
-            </li>
-            <li>
-              <span class="rp-status rp-soon">Propose</span>
-              <b>Your democracy</b>
-              <span class="rp-meta">bring a roster + a crawl</span>
-              <a class="rp-link" href="/methodology#reuse">how it works ↗</a>
-            </li>
-          </ul>
-          <p class="rp-foot">
-            Looking for another region?
-            <a href="/#regions">See what Civicord needs →</a>
-          </p>
-        </details>
+        <RegionPicker current="uk" ukMeta={seatCountLabel} />
       </div>
 
       <p class="crumb region-crumb"><a href="/">Civicord</a> / <b>United Kingdom</b></p>

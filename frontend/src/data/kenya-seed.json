@@ -1,0 +1,172 @@
+{
+  "checkedOn": "2026-12-29",
+  "election": {
+    "date": "2027-08-10",
+    "campaignFrom": "2027-05-29",
+    "campaignTo": "2027-08-07",
+    "source": "https://www.iebc.or.ke/uploads/resources/3MMJlcBEs1.pdf",
+    "sourceLabel": "IEBC, Kenya Gazette Notice 13497"
+  },
+  "exhibits2022": [],
+  "rosterSource": {
+    "label": "Kiongozi list of declared presidential aspirants, read 29 December 2026. This is not an IEBC candidate list.",
+    "url": "https://kiongozi.online/positions/president"
+  },
+  "aspirants": [
+    {
+      "name": "Boniface Mwangi",
+      "party": "Ukweli Party",
+      "sites": [
+        {
+          "url": "https://bonifacemwangi.com/",
+          "kind": "campaign",
+          "basis": "reference",
+          "evidence": {
+            "label": "Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Boniface_Mwangi"
+          }
+        }
+      ]
+    },
+    {
+      "name": "David Maraga",
+      "party": "United Green Movement",
+      "sites": [
+        {
+          "url": "https://davidmaraga.com/",
+          "kind": "campaign",
+          "basis": "named",
+          "evidence": {
+            "label": "Campaign statement reported by Kenyans.co.ke, 31 March 2026",
+            "url": "https://www.kenyans.co.ke/news/122149-fraudulent-maraga-fundraiser-link-emerges-scammers-target-campaign-season"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Edwin Sifuna",
+      "party": "Linda Mwananchi Movement",
+      "sites": [
+        {
+          "url": "https://lindamwananchi.com/",
+          "kind": "movement",
+          "basis": "named",
+          "evidence": {
+            "label": "Movement notice reported by Nairobi Leo, 5 November 2026",
+            "url": "https://nairobileo.co.ke/news/article/31289/linda-mwananchi-issues-notice-on-official-social-media-accounts-website"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eliud Owalo",
+      "party": "People's Prosperity Party",
+      "sites": [
+        {
+          "url": "https://eliudowalo.com/",
+          "kind": "campaign",
+          "basis": "reference",
+          "evidence": {
+            "label": "Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Eliud_Owalo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fred Matiang'i",
+      "party": "Jubilee Party",
+      "sites": []
+    },
+    {
+      "name": "George Wajackoyah",
+      "party": "Roots Party of Kenya",
+      "sites": []
+    },
+    {
+      "name": "Jimi Wanjigi",
+      "party": "Safina Party",
+      "sites": []
+    },
+    {
+      "name": "Justina Wamae",
+      "party": "Imarisha Uchumi Party",
+      "sites": []
+    },
+    {
+      "name": "Kalonzo Musyoka",
+      "party": "Wiper Patriotic Front",
+      "sites": [
+        {
+          "url": "https://stephenkalonzomusyoka.com/",
+          "kind": "campaign",
+          "basis": "named",
+          "evidence": {
+            "label": "People Daily, 7 June 2026",
+            "url": "https://peopledaily.digital/inside-politics/inside-kalonzos-campaign-platform-where-supporters-can-donate-ahead-of-2027"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Macharia Njeru",
+      "party": "Mwongozo Mpya Party",
+      "sites": []
+    },
+    {
+      "name": "Martha Karua",
+      "party": "People's Liberation Party",
+      "sites": []
+    },
+    {
+      "name": "Ndindi Nyoro",
+      "party": "People's Party of Kenya",
+      "sites": [
+        {
+          "url": "https://ppk.co.ke/",
+          "kind": "party",
+          "basis": "reference",
+          "evidence": {
+            "label": "Wikipedia party article",
+            "url": "https://en.wikipedia.org/wiki/Peoples_Party_of_Kenya"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Onyango Oloo",
+      "party": "Freedom and Opportunity Party",
+      "sites": []
+    },
+    {
+      "name": "Rigathi Gachagua",
+      "party": "Democracy for the Citizens Party",
+      "sites": [
+        {
+          "url": "https://dcpkenya.com/",
+          "kind": "party",
+          "basis": "named",
+          "evidence": {
+            "label": "Registrar of Political Parties",
+            "url": "https://orpp.or.ke/party/democracy-for-the-citizens-party/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "William Ruto",
+      "party": "United Democratic Alliance",
+      "sites": [
+        {
+          "url": "https://uda.ke/",
+          "kind": "party",
+          "basis": "named",
+          "evidence": {
+            "label": "UDA nomination notice filed with the Registrar of Political Parties, 2026",
+            "url": "https://orpp.or.ke/wp-content/uploads/2026/01/UDA-Publishing-of-Party-nomination-particulars.pdf"
+          }
+        }
+      ]
+    }
+  ]
+}

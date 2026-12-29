@@ -1,0 +1,54 @@
+---
+// Region picker shared by region pages. The current region is marked, not
+// linked; proposals still route to GitHub issues.
+interface Props {
+  current: "uk" | "kenya";
+  ukMeta?: string;
+}
+const { current, ukMeta = "" } = Astro.props;
+const currentLabel = current === "uk" ? "UK · genesis" : "Kenya · 2027";
+---
+
+<details class="region-picker">
+  <summary>
+    <span class="rp-kicker">Region</span>
+    <span class="rp-current">{currentLabel}</span>
+    <span class="rp-caret" aria-hidden="true">▾</span>
+  </summary>
+  <ul class="rp-list">
+    <li class={current === "uk" ? "rp-is-live" : ""}>
+      <span class="rp-status">Live</span>
+      <b>United Kingdom</b>
+      <span class="rp-meta">{ukMeta}</span>
+      {current !== "uk" && <a class="rp-link" href="/uk">open ↗</a>}
+    </li>
+    <li class={current === "kenya" ? "rp-is-live" : ""}>
+      <span class="rp-status">First copies</span>
+      <b>Kenya</b>
+      <span class="rp-meta">votes 10 Aug 2027 · register + address check</span>
+      {current !== "kenya" && <a class="rp-link" href="/kenya">open ↗</a>}
+    </li>
+    <li>
+      <span class="rp-status rp-soon">Propose</span>
+      <b>France</b>
+      <span class="rp-meta">577 circonscriptions</span>
+      <a class="rp-link" href="https://github.com/sneldao/civicord/issues">propose ↗</a>
+    </li>
+    <li>
+      <span class="rp-status rp-soon">Propose</span>
+      <b>United States</b>
+      <span class="rp-meta">435 districts</span>
+      <a class="rp-link" href="https://github.com/sneldao/civicord/issues">propose ↗</a>
+    </li>
+    <li>
+      <span class="rp-status rp-soon">Propose</span>
+      <b>Your democracy</b>
+      <span class="rp-meta">bring a roster + a crawl</span>
+      <a class="rp-link" href="/methodology#reuse">how it works ↗</a>
+    </li>
+  </ul>
+  <p class="rp-foot">
+    Looking for another region?
+    <a href="/#regions">See what Civicord needs →</a>
+  </p>
+</details>

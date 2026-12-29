@@ -108,6 +108,16 @@ The MCP/WebMCP tools, Bazantic x402 gateway and Graph subgraph are live.
 Demand is real but unproven; they stay reachable (Agent view, the gateway's `/mcp`)
 without being homepage-primary.
 
+## 7. Kenyan voters (2026-12-29)
+
+**Cadence:** around news and money requests until August 2027. **Status: first
+version, `/kenya`.**
+
+The job: check whether a campaign link is real before trusting it, and see
+what campaign websites actually published — the confirmed-address register
+and dated homepage copies. No user validation yet; the address check
+compares hostnames only and the register is a first pass, not a candidate list.
+
 ## Homepage contract
 
 The homepage is a routing layer, not a brochure: its only job is to get each
@@ -129,7 +139,8 @@ becoming a bare quote card. Guard against that: the page must always carry
   show the data, not decoration.
 - **Persona doors.** Steward / journalist / researcher routing above the
   regions pitch — regions are the least persona-relevant section, so they
-  stay last.
+  stay last. A single hero line may point to a region with an upcoming
+  election (today: Kenya 2027); the regions pitch itself still stays last.
 - **The trust line.** Free to read, openly licensed, every claim sourced.
 
 Every path on the page should terminate at a record, and every record offers

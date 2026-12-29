@@ -1,0 +1,415 @@
+---
+import { ClientRouter } from "astro:transitions";
+import CommandPalette from "../components/CommandPalette.astro";
+import MobileEssentials from "../components/MobileEssentials.astro";
+import RegionPicker from "../components/RegionPicker.astro";
+import ScrollReveal from "../components/ScrollReveal.astro";
+import "../styles/global.css";
+import seedRaw from "../data/kenya-seed.json";
+import capturesRaw from "../data/kenya-captures.json";
+
+const seed: any = seedRaw as any;
+const runs: any[] = (capturesRaw as any)?.runs ?? [];
+const latest = runs[runs.length - 1] ?? { sites: [], exhibits: [] };
+const earliestRun = runs[0] ?? latest;
+
+const ISSUES = "https://github.com/sneldao/civicord/issues";
+const ISSUE_NEW = "https://github.com/sneldao/civicord/issues/new";
+const SITE_ORIGIN = "https://civicord.pages.dev";
+
+const siteRecs = (run: any) => new Map((run.sites ?? []).map((s: any) => [s.url, s]));
+const latestSites = siteRecs(latest);
+const firstSites = siteRecs(earliestRun);
+
+const STATUS_LABEL: Record<string, string> = {
+  live: "live",
+  inconclusive_blocked: "blocked",
+  http_error: "error",
+  dns_error: "did not resolve",
+  connection_error: "unreachable",
+  timeout: "timed out",
+  ssl_error: "TLS error",
+  robot_denied: "robots.txt disallows",
+  other_error: "error",
+};
+
+function copyStatus(rec: any): string | null {
+  if (!rec) return "not yet copied";
+  if (rec.statusClass === "live") return null;
+  const code = rec.httpStatus ? `HTTP ${rec.httpStatus} ` : "";
+  const label = STATUS_LABEL[rec.statusClass] ?? rec.statusClass;
+  return `could not copy: ${code}${label}`.replace("could not copy: live", "");
+}
+
+function fmtDay(iso?: string): string {
+  if (!iso) return "";
+  return new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+function slug(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+}
+
+function basisText(basis: string): string {
+  return basis === "named"
+    ? "Named by the campaign, a news report or the Registrar"
+    : "Listed on Wikipedia only";
+}
+
+function citation(person: any, site: any, first: any): string {
+  return [
+    `Civicord — Kenya 2027 register: ${person.name} (${person.party}).`,
+    `Confirmed address: ${site.url}`,
+    `Basis: ${basisText(site.basis)} — ${site.evidence.label} (${site.evidence.url}).`,
+    `First homepage copy: ${fmtDay(first?.fetchedAt) || "not yet copied"}.`,
+    `Record: ${SITE_ORIGIN}/kenya#asp-${slug(person.name)}`,
+  ].join("\n");
+}
+
+// Data for the in-page address check — hostnames and display fields only.
+const checkData = seed.aspirants.map((p: any) => ({
+  name: p.name,
+  party: p.party,
+  sites: p.sites.map((s: any) => ({
+    url: s.url,
+    kind: s.kind,
+    basis: s.basis,
+    evidence: s.evidence,
+  })),
+}));
+
+const checkedLabel = fmtDay(latest.finishedAt ?? latest.startedAt);
+const title = "Kenya 2027 — Civicord";
+const description =
+  "Kenya votes on 10 August 2027. Check a campaign link, and see which 2027 campaign addresses are confirmed.";
+const meItems = [
+  { label: "Register", href: "#register" },
+  { label: "Method", href: "/methodology#kenya" },
+  { label: "UK", href: "/uk" },
+];
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content="Kenya votes on 10 August 2027. Will the promises still be online in 2028?" />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={new URL("/kenya", Astro.site ?? SITE_ORIGIN).href} />
+    <meta property="og:image" content={new URL("/kenya-card.png", Astro.site ?? SITE_ORIGIN).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <ClientRouter />
+  </head>
+  <body class="reveal-root">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="masthead">
+      <div class="masthead-top">
+        <p class="wordmark wordmark-link">
+          <a href="/" aria-label="Civicord home">Civicord<span class="dot">.</span></a>
+        </p>
+        <RegionPicker current="kenya" ukMeta="genesis dataset" />
+      </div>
+      <p class="crumb region-crumb"><a href="/">Civicord</a> / <b>Kenya</b></p>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="ke-hero">
+        <h1 class="region-title">Kenya votes on 10 August 2027.</h1>
+        <p class="ke-lede">
+          What they promise now — will you be able to find it later?
+        </p>
+        <p class="muted ke-hero-note">
+          Civicord has made a first dated copy of each confirmed homepage.
+          Below: the register of confirmed addresses, and where each confirmation comes from.
+        </p>
+
+        <noscript><p><a href="#register">See the register of confirmed addresses →</a></p></noscript>
+        <form class="ke-check" id="ke-check-form" role="search" hidden>
+          <label class="ke-check-label" for="ke-check-input">
+            Got a campaign link? Check it before you trust it.
+          </label>
+          <div class="ke-check-row">
+            <input
+              id="ke-check-input"
+              type="text"
+              inputmode="url"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="e.g. a link someone sent you"
+            />
+            <button type="submit" class="btn-primary">Check</button>
+          </div>
+          <p class="ke-check-privacy muted">
+            Checked against the list on this page. What you type never leaves your browser.
+          </p>
+          <div class="ke-check-result" id="ke-check-result" role="status" aria-live="polite" hidden></div>
+        </form>
+        <script type="application/json" id="ke-check-data" set:html={JSON.stringify(checkData)}></script>
+      </section>
+
+      <section class="ke-register" id="register" aria-label="Is this really their website?" data-reveal>
+        <h2>Is this really their website?</h2>
+        <p class="muted ke-section-note">
+          The confirmed web addresses of declared 2027 presidential aspirants — and where the
+          confirmation comes from. If a name has no confirmed address, we say so.{" "}
+          <a href="/methodology#kenya">How the register works</a>.
+        </p>
+        <ul class="ke-roster">
+          {seed.aspirants.map((p: any) => (
+            <li class="ke-person" id={`asp-${slug(p.name)}`}>
+              <div class="ke-person-head">
+                <b>{p.name}</b>
+                <span class="muted">{p.party}</span>
+              </div>
+              {p.sites.length === 0 ? (
+                <p class="ke-site ke-none">
+                  No independently confirmed address yet.{" "}
+                  <a href={`${ISSUE_NEW}?title=${encodeURIComponent(`Kenya: ${p.name}`)}`} rel="noopener noreferrer">
+                    Know their official address? Tell us
+                  </a>
+                </p>
+              ) : (
+                p.sites.map((s: any) => {
+                  const rec: any = latestSites.get(s.url);
+                  const first: any = firstSites.get(s.url);
+                  const copy = copyStatus(first);
+                  return (
+                    <div class="ke-site">
+                      <p class="ke-site-url">
+                        <a href={s.url} rel="noopener noreferrer">{s.url.replace(/^https:\/\//, "")}</a>
+                        {s.kind !== "campaign" && (
+                          <span class="ke-kind">
+                            {s.kind === "party" ? "party site" : "movement site"} — not a personal campaign site
+                          </span>
+                        )}
+                      </p>
+                      <p class="ke-basis muted">
+                        {basisText(s.basis)}
+                        {" — "}
+                        <a href={s.evidence.url} rel="noopener noreferrer">{s.evidence.label}</a>
+                      </p>
+                      <p class="ke-copy muted">
+                        {copy === null
+                          ? <>Homepage copied {fmtDay(first?.fetchedAt)}
+                              {(first?.textChars ?? 0) < 500 && <> — this copy holds little text</>}
+                              {rec && rec.statusClass !== "live" && <> · latest check: {STATUS_LABEL[rec.statusClass] ?? rec.statusClass}</>}
+                            </>
+                          : copy}
+                      </p>
+                      <p class="ke-exits">
+                        <button
+                          type="button"
+                          class="ke-cite"
+                          data-citation={citation(p, s, first)}
+                        >Copy citation</button>
+                        <span class="ke-cite-status muted" role="status" aria-live="polite"></span>
+                        {" · "}
+                        <a
+                          href={`${ISSUE_NEW}?title=${encodeURIComponent(`Kenya: ${p.name}`)}`}
+                          rel="noopener noreferrer"
+                        >Propose a correction</a>
+                      </p>
+                    </div>
+                  );
+                })
+              )}
+            </li>
+          ))}
+        </ul>
+        <div class="ke-warn">
+          <p>
+            <b>Before you give money, confirm the address with the campaign itself.</b>{" "}
+            In March 2026, fake donation links circulated claiming to raise funds for David
+            Maraga's campaign —{" "}
+            <a href="https://www.kenyans.co.ke/news/122149-fraudulent-maraga-fundraiser-link-emerges-scammers-target-campaign-season" rel="noopener noreferrer">
+              reported by Kenyans.co.ke
+            </a>.
+          </p>
+          <p class="muted">
+            Roster: <a href={seed.rosterSource.url} rel="noopener noreferrer">{seed.rosterSource.label}</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="ke-next" aria-label="What happens next" data-reveal>
+        <h2>What happens next</h2>
+        <ul class="ke-next-list">
+          <li>
+            <b>First copies: {checkedLabel}</b>, homepages only. We plan to repeat this
+            monthly, so later wording can be compared with today's.
+          </li>
+          <li>
+            <b>Campaigns officially open 29 May 2027</b> and close 7 August 2027 —{" "}
+            <a href={seed.election.source} rel="noopener noreferrer">{seed.election.sourceLabel}</a>.
+          </li>
+          <li>
+            <b>Something wrong or missing?</b> A wrong address, a missing site, an error —
+            tell us via <a href={ISSUES} rel="noopener noreferrer">GitHub issues</a>.
+          </li>
+        </ul>
+      </section>
+
+      <section class="ke-limits" aria-label="What this page is not" data-reveal>
+        <h2>Honest limits</h2>
+        <ul class="ke-limits-list muted">
+          <li>Much campaigning happens on social media and at rallies — this page does not yet capture it.</li>
+          <li>Civicord is independent — not affiliated with the IEBC, any party, or any candidate.</li>
+          <li>This is a record of what was published, not a promise tracker or a fact-check.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p class="footer-good">
+        Built as a public good — free to read, openly licensed, citable, and designed to
+        outlive the election it documents.
+      </p>
+      <p>
+        <a href="/">Civicord</a> · <a href="/uk">United Kingdom</a> · <a href="/methodology">Methodology</a> ·{" "}
+        <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
+      </p>
+    </footer>
+
+    <script>
+      import { checkAddress } from "../lib/kenya";
+
+      function bindKenya() {
+        const form = document.querySelector<HTMLFormElement>("#ke-check-form");
+        const input = document.querySelector<HTMLInputElement>("#ke-check-input");
+        const resultBox = document.querySelector<HTMLElement>("#ke-check-result");
+        const dataEl = document.querySelector<HTMLElement>("#ke-check-data");
+
+        if (form && input && resultBox && dataEl) {
+          let aspirants: any[] = [];
+          try { aspirants = JSON.parse(dataEl.textContent || "[]"); } catch {}
+          form.hidden = false;
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const r = checkAddress(input.value, aspirants);
+            resultBox.hidden = false;
+            resultBox.replaceChildren();
+            if (r.state === "empty") {
+              resultBox.hidden = true;
+              return;
+            }
+            const p = document.createElement("p");
+            p.className = "ke-check-verdict";
+            if (r.state === "invalid") {
+              p.classList.add("ke-v-unlisted");
+              p.textContent = "That does not look like a web address.";
+            } else if (r.state === "confirmed") {
+              const m = r.matches[0];
+              p.classList.add("ke-v-confirmed");
+              p.textContent = `${r.host} is on our confirmed list for ${m.aspirant.name}.`;
+              if (m.site.kind !== "campaign") {
+                const k = document.createElement("span");
+                k.className = "ke-check-sub muted";
+                k.textContent = `${m.site.kind === "party" ? "Party" : "Movement"} site — not a personal campaign site.`;
+                resultBox.append(k);
+              }
+              const sub = document.createElement("p");
+              sub.className = "ke-check-sub muted";
+              sub.append(
+                m.site.basis === "named"
+                  ? "Named by the campaign, a news report or the Registrar — "
+                  : "Listed on Wikipedia only — ",
+              );
+              const a = document.createElement("a");
+              a.href = m.site.evidence?.url ?? "#";
+              a.rel = "noopener noreferrer";
+              a.textContent = m.site.evidence?.label ?? "evidence";
+              sub.append(a, ". This checks the address only, not the page or any payment request.");
+              resultBox.append(sub);
+            } else {
+              p.classList.add("ke-v-unlisted");
+              p.textContent = `${r.host} is not on our confirmed list. That does not make it fake: our list is incomplete. Confirm with the campaign before you give money or personal details.`;
+            }
+            resultBox.prepend(p);
+          });
+        }
+
+        document.querySelectorAll<HTMLButtonElement>(".ke-cite").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const status = btn.parentElement?.querySelector<HTMLElement>(".ke-cite-status");
+            try {
+              await navigator.clipboard.writeText(btn.dataset.citation ?? "");
+              if (status) status.textContent = " copied.";
+            } catch {
+              if (status) status.textContent = " clipboard unavailable — select the address above.";
+            }
+          });
+        });
+      }
+      document.addEventListener("astro:page-load", bindKenya);
+    </script>
+    <CommandPalette />
+    <MobileEssentials items={meItems} />
+    <ScrollReveal />
+  </body>
+</html>
+
+<style>
+  .ke-hero { max-width: 44rem; }
+  .ke-hero h1 { font-size: clamp(1.9rem, 6vw, 3rem); line-height: 1.1; margin: 0 0 0.35rem; }
+  .ke-lede { font-family: var(--serif); font-size: clamp(1.1rem, 3.5vw, 1.5rem); color: var(--ink); margin: 0 0 0.6rem; }
+  .ke-hero-note { font-size: 0.9rem; max-width: 40rem; }
+  main section { margin: 2.4rem 0 0; }
+  .ke-section-note { font-size: 0.9rem; max-width: 46rem; }
+
+  .ke-check { margin-top: 1.2rem; border: 1.5px solid var(--ink); border-radius: 6px; padding: 0.8rem 1rem; background: var(--paper-deep); max-width: 34rem; }
+  .ke-check-label { display: block; font-weight: 700; font-size: 0.95rem; margin-bottom: 0.5rem; }
+  .ke-check-row { display: flex; gap: 0.5rem; }
+  .ke-check-row input {
+    flex: 1; min-width: 0; font: inherit; padding: 0.45rem 0.6rem;
+    border: 1.5px solid var(--ink); border-radius: 4px; background: var(--paper); color: var(--ink);
+  }
+  .ke-check-privacy { font-size: 0.75rem; margin: 0.45rem 0 0; }
+  .ke-check-result { margin-top: 0.7rem; }
+  .ke-check-verdict { margin: 0 0 0.3rem; font-weight: 700; font-size: 0.95rem; }
+  .ke-v-confirmed { color: #227a4b; }
+  .ke-v-unlisted { color: var(--gone); }
+  .ke-check-sub { font-size: 0.82rem; margin: 0 0 0.15rem; }
+
+  @media (max-width: 720px) {
+    .ke-exhibit .exhibit-quote { font-size: 1.1rem; }
+    .ke-exhibit .exhibit-quote-after { font-size: 1.05rem; }
+  }
+  .ke-roster { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0; }
+  .ke-person { border-top: 1px solid var(--rule, #d9d2c0); padding: 0.8rem 0; }
+  .ke-person-head { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; }
+  .ke-person-head b { font-size: 1.02rem; }
+  .ke-person-head .muted { font-size: 0.85rem; }
+  .ke-site { margin: 0.45rem 0 0; }
+  .ke-site p { margin: 0; }
+  .ke-site-url { font-size: 0.95rem; display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: baseline; }
+  .ke-kind {
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em;
+    border: 1px solid var(--muted); border-radius: 3px; padding: 0.05rem 0.35rem; color: var(--muted);
+  }
+  .ke-basis, .ke-copy { font-size: 0.8rem; margin-top: 0.15rem; }
+  .ke-exits { font-size: 0.8rem; margin-top: 0.3rem; }
+  .ke-cite {
+    font: inherit; font-size: 0.8rem; padding: 0; border: 0; background: none;
+    color: var(--accent, #1a56db); text-decoration: underline; cursor: pointer;
+  }
+  .ke-cite-status { font-size: 0.75rem; }
+  .ke-none { font-size: 0.85rem; color: var(--muted); margin: 0.3rem 0 0; }
+  .ke-warn { border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper-deep); padding: 0.8rem 1rem; margin-top: 1.4rem; }
+  .ke-warn p { margin: 0 0 0.5rem; font-size: 0.9rem; }
+  .ke-warn p:last-child { margin-bottom: 0; font-size: 0.8rem; }
+  .ke-next-list, .ke-limits-list { margin: 0.8rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.55rem; font-size: 0.92rem; }
+  .ke-limits-list { font-size: 0.88rem; }
+  code { font-family: var(--mono); font-size: 0.9em; }
+</style>

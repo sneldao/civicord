@@ -1298,6 +1298,11 @@ tbody tr.is-settling {
 .door-masthead { border-top: 0; padding-top: 0; max-width: 40rem; }
 .door-lede { margin-top: 1rem; }
 .door-support { margin-top: 0.55rem; max-width: 34em; }
+.door-region-line { margin: 0.35rem 0 0; font-size: 0.85rem; }
+.door-region-line a { font-weight: 700; }
+.future-grid-proposals { grid-template-columns: repeat(3, 1fr); margin-top: 0.7rem; }
+@media (max-width: 900px) { .future-grid-proposals { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .future-grid-proposals { grid-template-columns: 1fr; } }
 .door-cta { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1.15rem; align-items: center; }
 .door-strip { margin-top: 1.35rem; }
 @media (max-width: 860px) {

@@ -1,12 +1,20 @@
 ---
 // Bottom essentials on small screens — findability without a heavy menu.
 // Jump opens the command palette (same as ⌘K on desktop).
+interface Props {
+  items?: { label: string; href: string }[];
+}
+const {
+  items = [
+    { label: "Ledger", href: "/browse" },
+    { label: "Map", href: "/uk#map" },
+    { label: "Leads", href: "/journalists" },
+    { label: "Digest", href: "/steward" },
+  ],
+} = Astro.props;
 ---
 <nav class="mobile-essentials" aria-label="Essentials">
-  <a class="me-item" href="/browse">Ledger</a>
-  <a class="me-item" href="/uk#map">Map</a>
-  <a class="me-item" href="/journalists">Leads</a>
-  <a class="me-item" href="/steward">Digest</a>
+  {items.map((item) => <a class="me-item" href={item.href}>{item.label}</a>)}
   <button type="button" class="me-item" data-palette-open aria-label="Jump to a record">Jump</button>
 </nav>
 
