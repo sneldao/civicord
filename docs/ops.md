@@ -322,6 +322,35 @@ curl -s -o /dev/null -w '%{http_code} %{size_download}\n' \
 curl -s https://civicord.pages.dev/constituencies/st-ives/ | grep -q 'St Ives' && echo "map page live" || echo "still serving homepage fallback"
 ```
 
+## Reviewing a snapshot refresh PR
+
+The monthly `refresh.yml` audit runs from GitHub's datacenter network, which
+bot-blockers treat hostilely: hundreds of live sites come back 403 and are
+recorded as `inconclusive_blocked`. **This is a vantage artifact, not decay** —
+it produced the reverted October audit and closed PR #4 (December: 377 live
+sites flipped to 403; every spot-checked one returned 200 from a residential
+connection). Never merge a refresh PR whose blocked rows were not re-verified.
+
+The workflow now opens such PRs as **drafts** with a warning and the counts
+table. To verify and un-draft, re-check from any residential connection (home
+broadband is fine — no proxy needed) in a checkout that has
+`data/out/audit_liveness.csv`:
+
+```bash
+git fetch origin && git checkout refresh/YYYY-MM-DD
+civicord audit --status inconclusive_blocked --content-check   # re-checks + merges in place
+cd frontend && node scripts/build-data.mjs && node scripts/build-map.mjs && node scripts/build-search.mjs
+git add src/data && git commit -m "Re-check blocked rows (residential vantage)" && git push
+gh pr ready
+```
+
+If the checkout lacks pipeline outputs, seed them first:
+`civicord download --full --large-json && civicord ingest`.
+
+If `CIVICORD_PROXY` is ever set as a repo secret (a paid residential proxy),
+the stage-2 re-check runs inside CI and PRs open verified. As of 2026-12 the
+secret has never been set, so the manual pass above is the only verification path.
+
 ## Refreshing the data snapshot
 
 After each pipeline run:

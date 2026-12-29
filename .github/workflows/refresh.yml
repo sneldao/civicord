@@ -77,22 +77,13 @@ jobs:
           node frontend/scripts/build-map.mjs
           node frontend/scripts/build-search.mjs
 
+      - name: Assess vantage coverage
+        id: vantage
+        run: python3 scripts/vantage_counts.py >> "$GITHUB_OUTPUT"
+
       - name: Open snapshot refresh PR
-        run: |
-          git config user.name "civicord-refresh"
-          git config user.email "civicord-refresh@users.noreply.github.com"
-          # data/out + map outputs are gitignored by policy (see .gitignore);
-          # the committable snapshot is frontend/src/data (candidates.json etc.).
-          git add frontend/src/data
-          if git diff --cached --quiet; then
-            echo "No snapshot changes — nothing to propose."
-            exit 0
-          fi
-          BRANCH="refresh/$(date -u +%Y-%m-%d)"
-          git checkout -b "$BRANCH"
-          git commit -m "Scheduled snapshot refresh ($(date -u +%Y-%m-%d))"
-          git push -u origin "$BRANCH" --force-with-lease
-          gh pr create --title "Snapshot refresh $(date -u +%Y-%m-%d)" \
-            --body "Automated refresh (monthly audit$([ "${{ inputs.full }}" = "true" ] && echo " + quarterly recrawl/claimdiff")). Review counts, then merge + deploy per docs/ops.md."
         env:
           GH_TOKEN: ${{ github.token }}
+          FULL_REFRESH: ${{ inputs.full }}
+          BLOCKED_NEW: ${{ steps.vantage.outputs.blocked_new }}
+        run: scripts/open_refresh_pr.sh
