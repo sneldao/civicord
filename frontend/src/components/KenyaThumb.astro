@@ -1,0 +1,66 @@
+---
+import countiesDataImport from "../data/kenya-counties.json";
+
+/**
+ * Static decorative thumbnail of the Kenya people-view dot map — the same
+ * phyllotaxis encode as the interactive map on /kenya (1 dot per voter group,
+ * red outer dots = registered but did not vote in 2022), coarsened so the
+ * halftone stays legible at card size. No interactivity.
+ */
+interface CountyEntry {
+  slug: string;
+  px: number;
+  py: number;
+  r: number;
+  registered2022: number;
+  didNotVote2022: number;
+}
+
+const raw: any = countiesDataImport as any;
+const counties: CountyEntry[] = Array.isArray(raw?.counties) ? raw.counties : [];
+
+const GOLDEN = 2.399963; // golden angle, radians — same as the live map
+const DOT = 20000; // one thumbnail dot per 20,000 registered voters (live map: 5,000)
+const DOT_R = 5.6; // user units; the viewBox renders at ~0.3x in the card
+
+interface Dot { x: number; y: number; red: boolean }
+const dots: Dot[] = [];
+for (const c of counties) {
+  const n = Math.round(c.registered2022 / DOT);
+  const red = Math.min(n, Math.round(c.didNotVote2022 / DOT));
+  const R = c.r * 0.92;
+  for (let i = 0; i < n; i++) {
+    const rr = R * Math.sqrt((i + 0.5) / n);
+    const a = i * GOLDEN;
+    dots.push({
+      x: Math.round((c.px + rr * Math.cos(a)) * 10) / 10,
+      y: Math.round((c.py + rr * Math.sin(a)) * 10) / 10,
+      red: i >= n - red,
+    });
+  }
+}
+
+const pad = 26;
+const minX = Math.min(...counties.map((c) => c.px - c.r)) - pad;
+const minY = Math.min(...counties.map((c) => c.py - c.r)) - pad;
+const maxX = Math.max(...counties.map((c) => c.px + c.r)) + pad;
+const maxY = Math.max(...counties.map((c) => c.py + c.r)) + pad;
+const viewBox = `${minX.toFixed(1)} ${minY.toFixed(1)} ${(maxX - minX).toFixed(1)} ${(maxY - minY).toFixed(1)}`;
+const ink = dots.filter((d) => !d.red);
+const red = dots.filter((d) => d.red);
+---
+
+<svg
+  class="kenyathumb-svg"
+  viewBox={viewBox}
+  aria-hidden="true"
+  focusable="false"
+  preserveAspectRatio="xMidYMid meet"
+>
+  <g fill="var(--ink)" fill-opacity="0.8">
+    {ink.map((d) => <circle cx={d.x} cy={d.y} r={DOT_R} />)}
+  </g>
+  <g fill="var(--gone)" fill-opacity="0.95">
+    {red.map((d) => <circle cx={d.x} cy={d.y} r={DOT_R} />)}
+  </g>
+</svg>

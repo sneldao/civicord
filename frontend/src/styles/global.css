@@ -1938,7 +1938,8 @@ h3.change-kicker {
 .exhibit-scope { margin: 0.75rem 0 0; font-size: 0.82rem; max-width: 62ch; }
 .exhibit .door-cta { margin-top: 0.85rem; }
 .fc-hexthumb { display: block; margin: 0.35rem 0 0.5rem; }
-.fc-hexthumb .hexthumb-svg {
+.fc-hexthumb .hexthumb-svg,
+.fc-hexthumb .kenyathumb-svg {
   width: 100%;
   height: auto;
   max-height: 9rem;

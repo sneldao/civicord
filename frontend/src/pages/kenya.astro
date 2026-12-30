@@ -243,6 +243,7 @@ const description =
           </button>
         </div>
         <p class="ke-lens-cap" id="ke-lens-cap" aria-live="polite">{fmtM(nat.didNotVote2022)} didn't vote</p>
+        <p class="ke-map-note">Not where people live · not coloured by candidate</p>
       </section>
 
       <article class="ke-tile ke-tile-county" id="ke-county-tile" aria-label="County">
@@ -339,6 +340,11 @@ const description =
           <span class="ke-demo-neq">≠</span>
           <code class="ke-want-code">amina2027.example</code>
         </p>
+        <ul class="ke-fraud">
+          <li><span class="ke-warn-badge">!</span><span><b>Mar 2026</b> — fake donation links for Maraga's campaign · <a href="https://www.kenyans.co.ke/news/122149-fraudulent-maraga-fundraiser-link-emerges-scammers-target-campaign-season" rel="noopener noreferrer">Kenyans.co.ke</a></span></li>
+          <li><span class="ke-warn-badge">!</span><span><b>Jun 2022</b> — fake coalition manifesto on WhatsApp · <a href="https://africacheck.org/fact-checks/spotchecks/beware-fake-and-incendiary-kenya-kwanza-coalition-manifesto" rel="noopener noreferrer">Africa Check</a></span></li>
+          <li><span class="ke-warn-badge ke-warn-badge--dim">◈</span><span>Giving money? Confirm the address with the campaign itself.</span></li>
+        </ul>
         <p class="ke-stays muted">Stays on your phone.</p>
       </section>
 
@@ -382,53 +388,8 @@ const description =
 
       <details class="ke-about">
         <summary>About this check</summary>
-        <div class="ke-fork" id="ke-fork" data-motion-evidence>
-          <div class="ke-fork-row">
-            <div class="ke-fork-origin">
-              <b>{seed.aspirants.length}</b><span>declared aspirants</span>
-            </div>
-            <svg class="ke-fork-lines" viewBox="0 0 60 60" aria-hidden="true">
-              <path class="ke-fork-path" d="M 4 30 C 28 30 32 10 56 10" />
-              <path class="ke-fork-path ke-fork-path--diff" d="M 4 30 C 28 30 32 50 56 50" />
-            </svg>
-            <div class="ke-fork-branches">
-              <div class="ke-fork-branch ke-fork-branch--same">
-                <b>{namedCount + wikiCount}</b><span>confirmed address</span>
-              </div>
-              <div class="ke-fork-branch ke-fork-branch--diff">
-                <b>{noneCount}</b><span>none yet</span>
-              </div>
-            </div>
-          </div>
-          <div class="ke-fork-row">
-            <div class="ke-fork-origin">
-              <b>{namedCount + wikiCount}</b><span>with an address</span>
-            </div>
-            <svg class="ke-fork-lines" viewBox="0 0 60 60" aria-hidden="true">
-              <path class="ke-fork-path" d="M 4 30 C 28 30 32 10 56 10" />
-              <path class="ke-fork-path ke-fork-path--diff" d="M 4 30 C 28 30 32 50 56 50" />
-            </svg>
-            <div class="ke-fork-branches">
-              <div class="ke-fork-branch ke-fork-branch--same">
-                <b>{namedCount}</b><span>named by a source</span>
-              </div>
-              <div class="ke-fork-branch ke-fork-branch--diff">
-                <b>{wikiCount}</b><span>Wikipedia only</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <ul class="ke-about-list">
-          <li><b>⌁</b><span>Checks the <b>address only</b> — not the page, not a payment request.</span></li>
-          <li><b>✓</b><span>Listed = named by the campaign, a news report or the Registrar; or, marked, Wikipedia only. <a href="/methodology#kenya">How an address gets listed</a>.</span></li>
-          <li><b>◌</b><span>Checked in your browser. Nothing you paste is sent to us.</span></li>
-          <li><b>!</b><span>In March 2026 fake donation links circulated claiming to raise funds for David Maraga's campaign — <a href="https://www.kenyans.co.ke/news/122149-fraudulent-maraga-fundraiser-link-emerges-scammers-target-campaign-season" rel="noopener noreferrer">reported by Kenyans.co.ke</a>.</span></li>
-          <li><b>!</b><span>In June 2022 a fake coalition manifesto spread on WhatsApp on the day the real one was due — <a href="https://africacheck.org/fact-checks/spotchecks/beware-fake-and-incendiary-kenya-kwanza-coalition-manifesto" rel="noopener noreferrer">reported by Africa Check</a>.</span></li>
-          <li><b>◈</b><span>Before you give money, confirm the address with the campaign itself.</span></li>
-          <li><b>≡</b><span>Roster: <a href={seed.rosterSource.url} rel="noopener noreferrer">{seed.rosterSource.label}</a></span></li>
-          <li><b>▦</b><span>We don't colour the map by candidate.</span></li>
-          <li><b>▦</b><span>Dot positions don't show where people live. Some registered voters may have died or moved.</span></li>
+          <li><b>≡</b><span>Roster: <a href={seed.rosterSource.url} rel="noopener noreferrer">{seed.rosterSource.label}</a> — not an IEBC candidate list. <a href="/methodology#kenya">How an address gets listed</a>.</span></li>
           <li><b>▦</b><span>Register figures are IEBC status figures, not a certified register.</span></li>
           <li><b>◍</b><span>Not covered yet: social media, rallies, races other than president, Swahili.</span></li>
           <li><b>§</b><span>Sources: {counties.sources.map((s: any, i: number) => (<><a href={s.url} rel="noopener noreferrer">{s.label}</a>{" · "}</>))}<a href={counties.registration.source} rel="noopener noreferrer">{counties.registration.sourceLabel}</a></span></li>
@@ -1359,6 +1320,23 @@ const description =
   .ke-dates { font-size: 0.72rem; margin: 0.5rem 0 0; }
 
   /* ── check tile ──────────────────────────────────────────────────── */
+  .ke-fraud {
+    list-style: none; margin: 0.55rem 0 0; padding: 0;
+    display: grid; gap: 0.25rem;
+  }
+  .ke-fraud li {
+    display: flex; gap: 0.45rem; align-items: baseline;
+    padding: 0.22rem 0.5rem; font-size: 0.73rem; line-height: 1.3;
+    border-left: 3px solid var(--gone);
+    background: color-mix(in srgb, var(--paper-deep) 55%, #fff);
+  }
+  .ke-fraud li:last-child { border-left-color: var(--rule); }
+  .ke-fraud a { color: var(--ink); }
+  .ke-fraud .ke-warn-badge { flex: none; }
+  .ke-warn-badge--dim { opacity: 0.55; }
+  .ke-map-note {
+    margin: 0.2rem 0 0; font-size: 0.68rem; color: var(--muted); line-height: 1.3;
+  }
   .ke-composer { display: flex; gap: 0.5rem; align-items: stretch; }
   .ke-composer input {
     flex: 1; min-width: 0; font: inherit; font-size: 1rem; padding: 0.6rem 0.75rem;
@@ -1421,57 +1399,9 @@ const description =
     .ke-demo-bad { background: rgba(180, 54, 30, 0.18); }
   }
 
-  /* ── aspirant hexes + drawn fork (fork lives in About) ───────────── */
+  /* ── aspirant hexes ───────────── */
   .ke-asp-count { font-size: 0.85rem; margin: 0 0 0.6rem; color: var(--muted); }
   .ke-asp-count b { color: var(--ink); font-variant-numeric: tabular-nums; }
-  .ke-fork {
-    margin: 0.7rem 0 0.9rem; padding: 0.7rem 0.8rem;
-    border: 1px solid var(--rule); border-radius: 6px;
-    background: color-mix(in srgb, var(--paper-deep) 55%, #fff);
-    display: grid; gap: 0.6rem;
-  }
-  .ke-fork-row {
-    display: grid; grid-template-columns: minmax(4.6rem, auto) 3rem 1fr;
-    gap: 0.4rem 0.55rem; align-items: center;
-  }
-  .ke-fork .ke-fork-origin,
-  .ke-fork .ke-fork-branch { min-width: 0; padding: 0.15rem 0.2rem; }
-  .ke-fork .ke-fork-origin b,
-  .ke-fork .ke-fork-branch b {
-    display: inline; font-family: var(--serif);
-    font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1;
-    letter-spacing: -0.035em; font-variant-numeric: tabular-nums;
-  }
-  .ke-fork .ke-fork-origin span,
-  .ke-fork .ke-fork-branch span {
-    color: var(--muted); font-size: 0.66rem; font-weight: 750;
-    letter-spacing: 0.05em; line-height: 1.25; text-transform: uppercase;
-  }
-  .ke-fork .ke-fork-origin b,
-  .ke-fork .ke-fork-branch b { margin-right: 0.35rem; }
-  .ke-fork .ke-fork-branches { display: grid; gap: 0.3rem; }
-  .ke-fork .ke-fork-origin { color: var(--warn); }
-  .ke-fork .ke-fork-branch--same b { color: var(--live); }
-  .ke-fork .ke-fork-branch--diff b { color: var(--gone); }
-  .ke-fork .ke-fork-lines { width: 3rem; height: 3rem; }
-  .ke-fork .ke-fork-path {
-    fill: none; stroke: var(--live); stroke-width: 4; stroke-linecap: round;
-    stroke-dasharray: 110; stroke-dashoffset: 110;
-    transition: stroke-dashoffset 760ms var(--ease-out) 180ms;
-  }
-  .ke-fork .ke-fork-path--diff { stroke: var(--gone); transition-delay: 330ms; }
-  .ke-fork.motion-done .ke-fork-path { stroke-dashoffset: 0; }
-  @media (prefers-reduced-motion: reduce) {
-    .ke-fork .ke-fork-path { stroke-dashoffset: 0; transition: none; }
-  }
-  @media (max-width: 460px) {
-    .ke-fork { padding: 0.6rem 0.6rem; gap: 0.5rem; }
-    .ke-fork-row { grid-template-columns: minmax(4.2rem, auto) 1.7rem 1fr; gap: 0.3rem 0.4rem; }
-    .ke-fork .ke-fork-lines { width: 1.7rem; height: 2.6rem; }
-    .ke-fork .ke-fork-origin b, .ke-fork .ke-fork-branch b { font-size: 1.3rem; }
-    .ke-fork .ke-fork-origin span, .ke-fork .ke-fork-branch span { font-size: 0.56rem; }
-  }
-
   .ke-hexes {
     display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.6rem 0.3rem;
     margin-top: 0.5rem;
