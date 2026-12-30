@@ -5,10 +5,11 @@ it's safe to commit (no secrets), but unlike `architecture.md` /
 `onchain-plan.md` it documents *how we run* the project rather than what it is.
 
 Last updated: 2026-12-30 UTC — **Landing restructure deployed**.
-Canonical Cloudflare Pages deployment `2e3f30dd.civicord.pages.dev`
-(source commit `2439ce9`), built locally and deployed manually with
+Canonical Cloudflare Pages deployment `c1650331.civicord.pages.dev`
+(source commit `021d198`), built locally and deployed manually with
 wrangler 4.172.1 after a `wrangler whoami` check; live-verified: homepage
-`audit-strip` present, `hero-instrument` gone, 200 on `/`.
+`audit-strip` present, candidates persona card routes to `/claim`,
+`hero-instrument` gone, 200 on `/`.
 
 Prior same day: `86c80889` — **experience-canon migration deployed**
 (commits `e9dcd36` hub grammar, `2f71df9` mechanics kit, `96c4d85` /uk
@@ -54,7 +55,7 @@ documentation is [deweb-mirror.md](deweb-mirror.md).
 
 | Layer | Service | Notes |
 | --- | --- | --- |
-| Frontend (5,416 pages incl. candidate reply pages + API JSON + 650 OG SVGs) | Cloudflare Pages — project `civicord` | Live at https://civicord.pages.dev; **deployed manually** from local `frontend/dist` with `wrangler pages deploy` (see below). Current deployment: `2e3f30dd` (2026-12-30, landing restructure on the canon migration) |
+| Frontend (5,416 pages incl. candidate reply pages + API JSON + 650 OG SVGs) | Cloudflare Pages — project `civicord` | Live at https://civicord.pages.dev; **deployed manually** from local `frontend/dist` with `wrangler pages deploy` (see below). Current deployment: `c1650331` (2026-12-30, landing polish on the canon migration; prior same-day `2e3f30dd` = landing restructure `2439ce9`) |
 | Data snapshots | Cloudflare R2 — bucket `civicord-data` (account e738) | Served same-origin at `/data/*` by `frontend/public/_worker.js` (5-min cache) |
 | Legacy/unused | Vercel (`civicord.vercel.app`) | `vercel.json` still present; superseded by Pages — delete when confident |
 | Future | VPS available for pipeline cron + FastAPI search API | Not yet used |

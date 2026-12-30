@@ -170,8 +170,10 @@ move. `kenya.astro`'s artifact tile shows the pattern.
 **Deployed 2026-12-30** — Cloudflare Pages `86c80889.civicord.pages.dev`
 (commits `96c4d85` + `256ebde`); live-verified markers on `/uk`, candidate
 and seat records, `/browse`, `/morning`, `/kenya`. Landing restructure
-followed same day (`2439ce9`, Pages `2e3f30dd`): exhibit is the
-first-screen artifact at every width, 31 pre-exhibit words on mobile.
+followed same day (`2439ce9`, Pages `2e3f30dd`), then polish
+(`021d198`, Pages `c1650331`): exhibit is the first-screen artifact at
+every width, 31 pre-exhibit words on mobile, persona routing
+de-duplicated (candidates → `/claim`).
 Deploy records in [ops.md](ops.md). The program is complete: extraction →
 pilot hub → homepage slimming → records → utilities → landing, each
 independently shipped.
