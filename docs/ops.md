@@ -4,17 +4,24 @@ Infrastructure and deployment notes for Civicord. This doc is **internal** —
 it's safe to commit (no secrets), but unlike `architecture.md` /
 `onchain-plan.md` it documents *how we run* the project rather than what it is.
 
-Last updated: 2026-12-15 UTC — **Watchroom production deployed**. Canonical
-Cloudflare Pages deployment `d4dcf52d.civicord.pages.dev` was built in Daytona
-with `PUBLIC_CONVEX_URL=https://fleet-barracuda-329.convex.cloud` and deployed
-manually with wrangler 4.172.1; live verification returned 200 for `/`,
-`/morning`, `/watch` and `/steward`. `/watch` connected to production Convex,
-showed `live Convex index · artifact hash verified`, paginated 60 → 120 rows,
-filtered the 34-row domain-signal class, returned the Ammar Waraich search row,
-and had no desktop/mobile horizontal overflow. Production Convex imported the
-same immutable 598-row snapshot; repeat import skipped all 598 with zero
-conflicts.
+Last updated: 2026-12-30 UTC — **Experience-canon migration deployed**.
+Canonical Cloudflare Pages deployment `86c80889.civicord.pages.dev`, built
+locally (`frontend/dist`, 5,416 pages; `PUBLIC_CONVEX_URL` from
+`.env.local`) and deployed manually with wrangler 4.172.1 after a
+`wrangler whoami` check confirmed the `e7383c0c…` account. Live-verified on
+the canonical domain: `/uk/` hub board (`uk-seat-tile`), candidate record
+figure/kicker, seat dossier figure, `/browse` + `/morning` utility kickers,
+`/kenya`, `/api/summary.json` — all 200. This ships commits `e9dcd36`
+(hub grammar), `2f71df9` (mechanics kit), `96c4d85` (/uk pilot),
+`256ebde` (records + utilities). Note the deploy lag this creates: pushes
+to `main` do not go live until someone runs the deploy below — the
+2026-12-15 Watchroom deployment stayed canonical for two weeks.
 
+Prior: 2026-12-15 UTC — **Watchroom production deployed** (`d4dcf52d`,
+built in Daytona with `PUBLIC_CONVEX_URL=…fleet-barracuda-329…`; `/watch`
+verified against production Convex: live index, artifact hash verified,
+60 → 120 pagination, 34-row domain-signal filter, no overflow; Convex
+import skipped all 598 rows with zero conflicts).
 Prior: 2026-11-30 UTC — campaign lens + claim acceptance flow deployed
 (`8c1e26c8`, manual `wrangler pages deploy dist` after `8d09c17`/`276a56f`;
 verified live: `campaign-lens` on seat pages, `?personId=` filter on
@@ -46,7 +53,7 @@ documentation is [deweb-mirror.md](deweb-mirror.md).
 
 | Layer | Service | Notes |
 | --- | --- | --- |
-| Frontend (current local build shape: 5,412 html including candidate reply pages + 3,027 API JSON + 650 OG SVGs, ~127M `dist`) | Cloudflare Pages — project `civicord` | Live at https://civicord.pages.dev; **deployed manually** from local `frontend/dist` with `wrangler pages deploy` (see below). The current deployment (`b20692a7`) includes reply/API routes plus the evidence-led UX redesign and compressed TapeOut verification panel |
+| Frontend (5,416 pages incl. candidate reply pages + API JSON + 650 OG SVGs) | Cloudflare Pages — project `civicord` | Live at https://civicord.pages.dev; **deployed manually** from local `frontend/dist` with `wrangler pages deploy` (see below). Current deployment: `86c80889` (2026-12-30, experience-canon migration) |
 | Data snapshots | Cloudflare R2 — bucket `civicord-data` (account e738) | Served same-origin at `/data/*` by `frontend/public/_worker.js` (5-min cache) |
 | Legacy/unused | Vercel (`civicord.vercel.app`) | `vercel.json` still present; superseded by Pages — delete when confident |
 | Future | VPS available for pipeline cron + FastAPI search API | Not yet used |

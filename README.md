@@ -16,6 +16,15 @@ web-monitoring and the Library of Congress's Elections Web Archive — see
 
 ## Status
 
+**2026-12-30 UTC · Experience canon migration complete and deployed**
+(`86c80889.civicord.pages.dev`). The Kenya page's design system is now the
+app-wide standard ([docs/experience.md](docs/experience.md)): `/uk` rebuilt
+as a hub board with linked hex-tap state, homepage audit anatomy slimmed to
+a pointer, records gained the serif figure + per-entry provenance grammar,
+and utilities aligned by species kicker. Manual Pages deploy per
+[docs/ops.md](docs/ops.md); verified live on `/uk`, candidate and seat
+records, `/browse`, `/watch`, `/morning`, `/kenya`.
+
 **2026-12-15 UTC · Archil evidence-refresh agent built and full roster run completed.** For the Archil Holiday Hackathon, `scripts/archil/` now fans the committed UK roster across serverless Archil microVMs: 2,136 unique URLs (2,375 candidate rows) split into 72 host-aware shards, each fetched once through the existing robots-aware `recrawl-v1` protocol, with durable JSONL, normalized-text and digest artifacts on shared disk `dsk-00000000002bb44a`. The full run returned **72/72 shards, zero worker errors, 1,127 normalized bodies**; status counts were 1,127 live, 432 http_error, 338 dns_error, 105 connection_error, 69 timeout, 62 robot_denied, 3 other_error, with **598 candidate rows** changed against the prior published audit. This is operational refresh evidence, not a permanence or removal claim. Operating record and caveats: [docs/archil-holiday-hackathon.md](docs/archil-holiday-hackathon.md).
 
 **2026-12-14 UTC · NLnet Restack application submitted — code `2027-01-1c5`.**
@@ -324,6 +333,8 @@ Deployed via Cloudflare Pages (https://civicord.pages.dev); see
 
 | Doc | Purpose |
 | --- | --- |
+| [docs/README.md](docs/README.md) | **Docs index**: canonical vs archive — start there |
+| [docs/experience.md](docs/experience.md) | **Experience canon**: surface species (hub/record/utility), composition principles, shared kit, honesty invariants, migration ledger |
 | [docs/personas.md](docs/personas.md) | **North star**: who actually uses this, their cadence and jobs; roadmap re-derived from it |
 | [docs/stakeholder-usability.md](docs/stakeholder-usability.md) | Stakeholder usability: one idea per door, per-persona barriers/fixes, homepage contract audit |
 | [docs/persona-recipes.md](docs/persona-recipes.md) | Copy-paste recipes: public 30s, journalist 60s, steward 2min, candidate 2min, researcher bulk |

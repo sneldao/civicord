@@ -149,9 +149,13 @@ move. `kenya.astro`'s artifact tile shows the pattern.
   earn its place it goes.
 - Zero horizontal overflow at 360/390/1024/1280/1440. No tile ever clips
   or scrolls internally.
-- Verification is remote-first (Daytona): build, tests, link check, and
-  browser assertions at the five widths, with screenshots a human actually
-  inspects. No deploy without explicit approval.
+- Verification is browser-first: build, tests, link check, and browser
+  assertions at the five widths, with screenshots a human actually
+  inspects. Remote (Daytona) by default; local Chrome with equivalent
+  assertions is acceptable when disclosed in the commit (done for the
+  `/uk` pilot and records passes, 2026-12-30). Deployment is manual
+  (`wrangler pages deploy`, see ops.md) and needs explicit approval —
+  a push to `main` is not a deploy.
 
 ## 9. Migration ledger
 
@@ -162,3 +166,9 @@ move. `kenya.astro`'s artifact tile shows the pattern.
 | `/` | routing layer | audit anatomy slimmed to a pointer strip at `/uk` (`audit-pointer`); hero instrument + exhibit remain as the taste |
 | `/candidates/*`, `/constituencies/*` | record | migrated 2026-12-30 — species kicker in the head, serif `.record-figure` (share responding at audit), `.record-prov` provenance line on every entry (scrape + audit date + "not a live check") adjacent to its facts; verdict/entry status accents were already canonical. Also fixed a latent record bug: claim-pair columns blew past a 390px viewport (`.pair` now `minmax(0,…)` with `overflow-wrap:anywhere` on `.pair-side`) |
 | `/browse`, `/steward`, `/watch`, `/morning` | utility | assessed + aligned 2026-12-30 — no collage added (canon §2). Browse/steward gained the species kicker (`Utility · …`); watch/morning kickers prefixed `Utility ·`. All four already carried the honesty conventions (responding≠survived / operational-fetch caveats) adjacent to their data; density and workbench behaviour unchanged |
+
+**Deployed 2026-12-30** — Cloudflare Pages `86c80889.civicord.pages.dev`
+(commits `96c4d85` + `256ebde`); live-verified markers on `/uk`, candidate
+and seat records, `/browse`, `/morning`, `/kenya`. Deploy record in
+[ops.md](ops.md). The program is complete: extraction → pilot hub →
+homepage slimming → records → utilities, each independently shipped.
