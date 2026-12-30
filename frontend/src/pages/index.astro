@@ -42,26 +42,7 @@ const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);
 const GONE_CLASSES = ["dns_error", "connection_error"];
 const gone = audited.filter((w) => GONE_CLASSES.includes(w.audit?.statusClass ?? ""));
 const livePct = audited.length ? pct(live.length, audited.length) : 0;
-const liveWithoutRedirect = audited.filter((w) => w.audit?.statusClass === "live" && !w.audit.redirected);
-const otherAuditOutcomes = Math.max(0, audited.length - liveWithoutRedirect.length - gone.length - redirected.length);
 const randomIds = candidates.map((c) => c.id);
-const hostnameOf = (value: string) => {
-  try {
-    return new URL(value).hostname.replace(/^www\./, "").toLowerCase();
-  } catch {
-    return "";
-  }
-};
-const redirectFork = redirected.reduce(
-  (acc, site) => {
-    const before = hostnameOf(site.url);
-    const after = hostnameOf(site.audit?.finalUrl ?? "");
-    if (before && before === after) acc.sameHost += 1;
-    else acc.differentHost += 1;
-    return acc;
-  },
-  { sameHost: 0, differentHost: 0 }
-);
 
 const refreshTransitions = Object.entries(REFRESH_TOTALS.transitionCounts)
   .map(([transition, count]) => {
@@ -226,58 +207,11 @@ const scopeText = structural && lead?.afterText
         </div>
       </section>
 
-      <section class="audit-anatomy" aria-labelledby="audit-anatomy-title" data-reveal data-motion-evidence>
-        <div class="anatomy-head">
-          <p class="evidence-kicker">The audit, made legible</p>
-          <h2 id="audit-anatomy-title">2,375 campaign addresses. Four technical classes.</h2>
-          <p>
-            These are observations from one audit pass, not verdicts about intent. For readability each URL is assigned once:
-            redirects first, then failures, unredirected responses and other HTTP outcomes.
-          </p>
-        </div>
-        <div class="anatomy-ledger" role="list" aria-label="Audit outcome counts">
-          <div class="anatomy-row is-live" role="listitem">
-            <b>{liveWithoutRedirect.length.toLocaleString("en-GB")}</b>
-            <span>responding, no redirect</span>
-            <i style={`--w:${pct(liveWithoutRedirect.length, audited.length)}%`} aria-hidden="true"></i>
-          </div>
-          <div class="anatomy-row is-gone" role="listitem">
-            <b>{gone.length.toLocaleString("en-GB")}</b>
-            <span>DNS or connection failures</span>
-            <i style={`--w:${pct(gone.length, audited.length)}%`} aria-hidden="true"></i>
-          </div>
-          <div class="anatomy-row is-redirected" role="listitem">
-            <b>{redirected.length.toLocaleString("en-GB")}</b>
-            <span>redirected URLs</span>
-            <i style={`--w:${pct(redirected.length, audited.length)}%`} aria-hidden="true"></i>
-          </div>
-          <div class="anatomy-row is-other" role="listitem">
-            <b>{otherAuditOutcomes.toLocaleString("en-GB")}</b>
-            <span>other HTTP outcomes</span>
-            <i style={`--w:${pct(otherAuditOutcomes, audited.length)}%`} aria-hidden="true"></i>
-          </div>
-        </div>
-        <div class="redirect-fork" aria-label="Redirect fork by exact hostname">
-          <div class="fork-origin">
-            <b>{redirected.length.toLocaleString("en-GB")}</b>
-            <span>redirects observed</span>
-          </div>
-          <svg class="fork-lines" viewBox="0 0 240 132" aria-hidden="true" focusable="false">
-            <path class="fork-path" d="M8 66 C72 66 82 24 150 24" />
-            <path class="fork-path fork-path--diff" d="M8 66 C72 66 82 108 150 108" />
-          </svg>
-          <div class="fork-branch fork-branch--same">
-            <b>{redirectFork.sameHost.toLocaleString("en-GB")}</b>
-            <span>same hostname</span>
-          </div>
-          <div class="fork-branch fork-branch--diff">
-            <b>{redirectFork.differentHost.toLocaleString("en-GB")}</b>
-            <span>different hostname</span>
-          </div>
-        </div>
-        <p class="fork-caveat">
-          Exact-hostname comparison: {redirectFork.sameHost.toLocaleString("en-GB")} redirects stayed on the same host;{" "}
-          {redirectFork.differentHost.toLocaleString("en-GB")} ended on a different host. Neither branch proves what the content now says.
+      <section class="audit-pointer" aria-label="The audit, on the UK hub" data-reveal>
+        <p class="evidence-kicker">The audit, made legible</p>
+        <p>
+          {audited.length.toLocaleString("en-GB")} campaign addresses, four technical classes, one redirect fork —
+          the full anatomy lives on the <a href="/uk">UK hub</a>, next to the seats and parties it describes.
         </p>
       </section>
 

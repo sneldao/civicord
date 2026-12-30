@@ -2,6 +2,12 @@
 import hexDataImport from "../data/hexes.json";
 import { hexFillFor as fillFor, hexOpacityFor as opacityFor, hexDotCountFor as dotCountFor } from "../lib/hex-style";
 
+// hub: the map is the interface (docs/experience.md §3.2) — a tap selects the
+// seat in place and dispatches `civicord:uk-seat` for the host hub page to
+// react (seat tile, party rows, URL hash) instead of opening the peek sheet
+// or navigating away. Off by default: /browse keeps its peek behaviour.
+const { hub = false } = Astro.props as { hub?: boolean };
+
 interface HexStat {
   sites: number;
   candidates: number;
@@ -54,10 +60,10 @@ const emptyCount = hexes.filter((h) => h.stats.sites === 0).length;
 ---
 
 {hasHexes ? (
-  <section class="hexmap-wrap" id="map" aria-label={`Jurisdiction map — ${hexes.length || 650} equal hexes, halftone by HTTP response rate`}>
+  <section class="hexmap-wrap" id="map" data-uk-hub={hub ? "1" : undefined} aria-label={`Jurisdiction map — ${hexes.length || 650} equal hexes, halftone by HTTP response rate`}>
     <div class="hexmap-head">
       <h2>One hex, one seat</h2>
-      <p class="muted hexmap-lede">Colour and dots encode HTTP response rate at the audit, not content survival. Click to peek.</p>
+      <p class="muted hexmap-lede">Colour and dots encode HTTP response rate at the audit, not content survival. {hub ? "Tap a seat — the board reacts." : "Click to peek."}</p>
       <div class="hex-legend" role="group" aria-label="Map legend">
         <span class="hl"><i class="sq" style="background: var(--live)"></i> 66–100% responding <b class="dotmark">·</b></span>
         <span class="hl"><i class="sq" style="background: var(--warn)"></i> 40–65% responding <b class="dotmark">··</b></span>
@@ -89,7 +95,14 @@ const emptyCount = hexes.filter((h) => h.stats.sites === 0).length;
               data-name={h.name}
               data-live-pct={String(h.stats.livePct)}
               data-sites={String(h.stats.sites)}
+              data-live={String(h.stats.live)}
               data-gone={String(h.stats.gone)}
+              data-redirected={String(h.stats.redirected)}
+              data-onchain={String(h.stats.onchain)}
+              data-candidates={String(h.stats.candidates)}
+              data-region={h.region}
+              data-country={h.country}
+              data-gss={h.gssCode}
               tabindex="0"
               role="button"
               aria-label={`${h.name}: ${h.stats.sites ? `${h.stats.live} of ${h.stats.sites} sites responding (${h.stats.livePct}%)` : 'no scraped site'}`}
@@ -218,6 +231,16 @@ const emptyCount = hexes.filter((h) => h.stats.sites === 0).length;
       el.addEventListener("click", () => {
         const slug = el.dataset.slug;
         if (!slug) return;
+
+        // Hub mode (e.g. /uk): select in place; the host page drives its
+        // tiles from the event. Checked before the peek sheet so a hub
+        // page never pops a modal over its own board — and before the
+        // navigation fallthrough so a tap never leaves the hub.
+        if (document.querySelector("[data-uk-hub]")) {
+          selectHex(el);
+          window.dispatchEvent(new CustomEvent("civicord:uk-seat", { detail: { slug } }));
+          return;
+        }
 
         // Progressive disclosure: when the peek sheet is on the page, inspect the
         // jurisdiction in place instead of navigating away. The sheet then offers

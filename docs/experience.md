@@ -96,7 +96,8 @@ document, don't freestyle.
 rectangular, gapless, the artifact always present):
 
 - Board layout policy — tile visibility → grid areas:
-  `frontend/src/lib/<region>-board.ts` (reference: `kenya-board.ts`, tested)
+  `frontend/src/lib/<region>-board.ts` (references: `kenya-board.ts`,
+  `uk-board.ts`, both tested)
 
 **Styles**:
 
@@ -109,8 +110,18 @@ rectangular, gapless, the artifact always present):
   the region page (the canonical default areas live next to the layout
   function they mirror).
 - Lens chips, exhibit rows and the pinned artifact tile (`.ke-tile-map`,
-  `.ke-lens`, `.ke-fraud`) are still regional in `/kenya`; they canonicalise
-  when the second hub consumer — `/uk` — shows what shape they truly share.
+  `.ke-lens`, `.ke-fraud`) are still regional in `/kenya`. The `/uk` pilot
+  (2026-12-30) is the second hub consumer: its pinned artifact
+  (`.uk-tile-map` inside `HalftoneHexMap`, sticky at 48svh on phones, static
+  in the board at desktop) and exhibit rows (`.uk-exhibits`) deliberately
+  mirror the Kenya shapes under a region prefix. Promotion to `hub-*` names
+  waits for the third consumer or a records-species need — two consumers
+  proved the shape, but renaming both in one pass would have churned
+  Kenya's pixel-verified styles for no user gain.
+- Hub-mode hex map: `HalftoneHexMap` accepts a `hub` prop — a tap dispatches
+  `civicord:uk-seat` and selects in place instead of opening the peek sheet
+  or navigating. Off by default; `/browse` keeps its peek behaviour. This is
+  the §3.2 "artifact is the interface" pattern for SVG registers.
 
 **Cascade warning (learned the hard way):** Astro page styles are scoped,
 and the scope attribute adds specificity — so a regional rule in a page
@@ -147,7 +158,7 @@ move. `kenya.astro`'s artifact tile shows the pattern.
 | Surface | Species | Status |
 |---|---|---|
 | `/kenya` | hub | reference implementation — mechanics + board grammar extracted |
-| `/uk` | hub | pre-migration (long-scroll idiom; duplicates homepage audit anatomy) |
-| `/` | routing layer | close; slims further once `/uk` carries its evidence |
+| `/uk` | hub | pilot migration done 2026-12-30 — hex-board with linked seat state (tap → seat tile + party rows + `#seat=` hash), audit anatomy + fork + exhibits in context, dock/jumpbar from the shared kit (`uk-board.ts`); homepage duplication resolved in favour of the hub |
+| `/` | routing layer | audit anatomy slimmed to a pointer strip at `/uk` (`audit-pointer`); hero instrument + exhibit remain as the taste |
 | `/candidates/*`, `/constituencies/*` | record | pre-migration |
 | `/browse`, `/steward`, `/watch`, `/morning` | utility | assess after hubs |

@@ -4,9 +4,7 @@ import { ClientRouter } from "astro:transitions";
 import { cohortStats, statusCohorts } from "../lib/cohorts";
 import HalftoneHexMap from "../components/HalftoneHexMap.astro";
 import RegionPicker from "../components/RegionPicker.astro";
-import PeekSheet from "../components/PeekSheet.astro";
 import CommandPalette from "../components/CommandPalette.astro";
-import MobileEssentials from "../components/MobileEssentials.astro";
 import ScrollReveal from "../components/ScrollReveal.astro";
 import WebMCP from "../components/WebMCP.astro";
 import "../styles/global.css";
@@ -19,6 +17,7 @@ try {
   if (arr.length) constituencies = arr;
 } catch {}
 const constituenciesForSearch = constituencies.map((c) => ({ slug: c.slug, name: c.name }));
+const seatsNoSites = constituencies.filter((c) => c.stats?.sites === 0).length;
 
 const all = await getCollection("candidates");
 const candidates = all.map((e) => e.data).sort((a, b) => a.name.localeCompare(b.name));
@@ -30,13 +29,32 @@ const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);
 const GONE_CLASSES = ["dns_error", "connection_error"];
 const gone = audited.filter((w) => GONE_CLASSES.includes(w.audit?.statusClass ?? ""));
 const liveAndRedirected = live.filter((w) => w.audit?.redirected).length;
-const onchain = candidates.filter((c) => c.onchain);
+const liveWithoutRedirect = audited.filter((w) => w.audit?.statusClass === "live" && !w.audit.redirected);
+const otherOutcomes = Math.max(0, audited.length - liveWithoutRedirect.length - gone.length - redirected.length);
+const hostnameOf = (value: string) => {
+  try { return new URL(value).hostname.replace(/^www\./, "").toLowerCase(); } catch { return ""; }
+};
+const redirectFork = redirected.reduce(
+  (acc, site) => {
+    const before = hostnameOf(site.url);
+    const after = hostnameOf(site.audit?.finalUrl ?? "");
+    if (before && before === after) acc.sameHost += 1;
+    else acc.differentHost += 1;
+    return acc;
+  },
+  { sameHost: 0, differentHost: 0 }
+);
 const sampleOnchain =
-  onchain.find((c) => c.id === "5693") ??
-  (onchain.length ? onchain[Math.floor(onchain.length / 2)] : null);
+  candidates.find((c) => c.id === "5693") ??
+  (candidates.filter((c) => c.onchain).length
+    ? candidates.filter((c) => c.onchain)[Math.floor(candidates.filter((c) => c.onchain).length / 2)]
+    : null);
 const seatsTotal = constituencies.length || 650;
-const officialSeats = constituencies.some((c) => c.gssCode);
-const seatCountLabel = officialSeats || !constituencies.length ? `${seatsTotal} seats` : `${seatsTotal.toLocaleString("en-GB")} places in the snapshot`;
+const lowestSeats = constituencies
+  .filter((c) => c.stats?.sites >= 3)
+  .sort((a, b) => a.stats.livePct - b.stats.livePct)
+  .slice(0, 3);
+const seatCountLabel = `${seatsTotal} seats`;
 const livePctNow = audited.length ? pct(live.length, audited.length) : 0;
 
 const stats = await cohortStats();
@@ -53,12 +71,12 @@ const randomIds = candidates.map((c) => c.id);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="UK genesis dataset: candidate campaign sites scraped April 2025, re-checked in September 2026, recorded under public names. Browse the ledger, map, and cohorts."
+      content="UK genesis dataset: candidate campaign sites scraped April 2025, re-checked in September 2026, recorded under public names. Tap a seat on the hex map — the audit, parties and ledger react."
     />
     <meta property="og:title" content="United Kingdom — Civicord genesis dataset" />
     <meta
       property="og:description"
-      content="UK candidate campaign sites, audited and recorded. Browse the ledger, map the seats, and verify each claim."
+      content="UK candidate campaign sites, audited and recorded. Tap a seat; verify each claim."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary" />
@@ -76,163 +94,218 @@ const randomIds = candidates.map((c) => c.id);
           <a href="/" aria-label="Civicord home">Civicord<span class="dot">.</span></a>
         </p>
         <RegionPicker current="uk" ukMeta={seatCountLabel} />
+        <nav class="hub-dock" aria-label="Board tiles">
+          <button type="button" class="hub-dock-chip" data-tile="seat" aria-pressed="true">Seat</button>
+          <button type="button" class="hub-dock-chip" data-tile="audit" aria-pressed="true">Audit</button>
+          <button type="button" class="hub-dock-chip" data-tile="parties" aria-pressed="true">Parties</button>
+          <button type="button" class="hub-dock-chip" data-tile="find" aria-pressed="true">Find</button>
+        </nav>
       </div>
-
-      <p class="crumb region-crumb"><a href="/">Civicord</a> / <b>United Kingdom</b></p>
-      <h1 class="region-title vt-uk-title">United Kingdom</h1>
-      <p class="lede region-lede">
-        Genesis dataset — candidate sites scraped April 2025, audited September 2026,
-        recorded under public names.
-      </p>
-      <p class="tagline">
-        ENS fields on Sepolia testnet ·
-        <a href="/methodology#permanence">permanent content storage planned ↗</a>. No account, no wallet.
-      </p>
     </header>
 
     <main id="main" tabindex="-1">
-    <section class="browse-cta browse-cta-top" aria-label="Search and browse the ledger">
-      <div class="search-hero" role="search">
-        <input
-          id="q-hero-top"
-          type="search"
-          placeholder={`Search candidates — try “Farage”, “Leeds Central” or “labour.org.uk”`}
-          autocomplete="off"
-          aria-label="Search candidates"
-          list="hero-constituencies-top"
-        />
-        <datalist id="hero-constituencies-top">
-          {constituenciesForSearch.map((c) => <option value={c.name}></option>)}
-        </datalist>
-        <button type="button" id="q-go-top">Search ledger →</button>
-      </div>
-      <p class="muted" style="font-size:0.85rem">Exact constituency names open the seat — anything else filters the ledger.</p>
-      <div class="browse-actions" style="margin-top:0.55rem">
-        <a class="btn-primary" href="/browse">Browse the ledger ↗</a>
-        <button type="button" id="random-home-top" class="btn-ghost">Surprise me — random record</button>
-      </div>
-    </section>
+      <section class="uk-hero" aria-label="Audit headline">
+        <p class="hub-kicker">United Kingdom · Genesis dataset</p>
+        <div class="uk-hero-line">
+          <b class="uk-hero-num">{livePctNow}%</b>
+          <h1>of audited campaign URLs responded in September 2026.</h1>
+        </div>
+        <p class="uk-hero-sub">Scraped April 2025 → audited September 2026. <b>Tap a seat.</b></p>
+      </section>
 
-    <!-- Stats strip owns the corpus numbers — first and only summary. -->
-    <section class="stats" aria-label="Audit summary" data-reveal>
-      <div class="stat"><b>{candidates.length.toLocaleString("en-GB")}</b><span>Candidates</span></div>
-      <div class="stat"><b>{websites.length.toLocaleString("en-GB")}</b><span>Websites</span></div>
-      <div class="stat"><b>{audited.length ? pct(live.length, audited.length) : "—"}%</b><span>URLs responding</span></div>
-      <div class="stat"><b>{gone.length.toLocaleString("en-GB")}</b><span>DNS / connection failures</span></div>
-      <div class="stat" title={`Redirect cuts across outcomes — ${liveAndRedirected.toLocaleString("en-GB")} still count as responding`}>
-        <b>{redirected.length.toLocaleString("en-GB")}</b><span>Redirect elsewhere</span>
-      </div>
-    </section>
+      <div class="hub-board" id="uk-board">
+        <section class="hub-tile uk-tile-map" id="uk-map" aria-label="Hex map of UK seats">
+          <HalftoneHexMap hub />
+        </section>
 
-    <p class="decay-line" aria-label="Decay over time" data-reveal>
-      <span class="decay-when"><b>April 2025</b></span>
-      <span class="decay-arrow" aria-hidden="true">→</span>
-      <span class="decay-when"><b>September 2026</b> — <b class="decay-now">{livePctNow}%</b> responding</span>
-    </p>
+        <article class="hub-tile uk-tile-seat" id="uk-seat-tile" aria-label="Seat">
+          <p class="hub-kicker">Seat</p>
+          <div id="uk-seat-empty">
+            <p class="uk-seat-hint">Tap a hex — or pick a seat.</p>
+            <select id="uk-seat-select" aria-label="Find a constituency">
+              <option value="">{seatsTotal} seats…</option>
+              {constituenciesForSearch.map((c) => <option value={c.slug}>{c.name}</option>)}
+            </select>
+            <p class="uk-seat-note muted">{seatsNoSites} seats had no scraped site.</p>
+            <ol class="uk-seat-picks" aria-label="Seats where least responded">
+              {lowestSeats.map((c) => (
+                <li>
+                  <button type="button" class="uk-seat-pick" data-slug={c.slug}>
+                    <span class="uk-seat-pick-name">{c.name}</span>
+                    <span class="uk-seat-pick-bar" aria-hidden="true"><i style={`width:${c.stats.livePct}%`}></i></span>
+                    <b>{c.stats.livePct}%</b>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div id="uk-seat-sel" hidden>
+            <div class="uk-seat-selhead">
+              <p class="hub-kicker" id="uk-seat-region"></p>
+              <button type="button" class="uk-act" id="uk-seat-back">‹ back</button>
+            </div>
+            <h3 id="uk-seat-name"></h3>
+            <p class="uk-seat-meta muted" id="uk-seat-meta" role="status"></p>
+            <p class="uk-seat-big"><b id="uk-seat-pct"></b><span id="uk-seat-pct-cap">responding</span></p>
+            <div class="uk-seat-stats" id="uk-seat-stats">
+              <div class="uk-seat-stat"><b id="uk-st-sites"></b><span>sites</span></div>
+              <div class="uk-seat-stat"><b id="uk-st-live"></b><span>responding</span></div>
+              <div class="uk-seat-stat"><b id="uk-st-gone"></b><span>unreachable</span></div>
+              <div class="uk-seat-stat"><b id="uk-st-redir"></b><span>redirected</span></div>
+            </div>
+            <ul class="uk-seat-cands" id="uk-seat-cands" aria-label="Candidates in this seat"></ul>
+            <p class="uk-seat-actions">
+              <a class="btn-primary btn-sm" id="uk-seat-open" href="#">Open full record ↗</a>
+              <a class="btn-ghost btn-sm" id="uk-seat-filter" href="#">Filter the ledger</a>
+            </p>
+          </div>
+        </article>
 
-    <section class="cohort-features" aria-label="Explore by outcome" data-reveal>
-      <h2>What happened to the sites?</h2>
-      <p class="muted">Pick a lane, then drill to the ledger.</p>
-      <div class="feature-grid" data-reveal-stagger>
-        <a class="feature-card f-gone" href="/cohorts/gone">
-          <span class="f-label">Unreachable</span>
-          <b class="f-num">{bySlug.gone.sites.toLocaleString("en-GB")}</b>
-          <span class="f-meta">{bySlug.gone.share}% · DNS or connection failures at the audit</span>
-          <span class="f-cta">Inspect unreachable URLs ↗</span>
-        </a>
-        <a class="feature-card f-redirected" href="/cohorts/redirected">
-          <span class="f-label">Redirected</span>
-          <b class="f-num">{bySlug.redirected.sites.toLocaleString("en-GB")}</b>
-          <span class="f-meta">{bySlug.redirected.share}% · overlaps HTTP outcomes · {liveAndRedirected.toLocaleString("en-GB")} responding</span>
-          <span class="f-cta">Where they went ↗</span>
-        </a>
-        <a class="feature-card f-live" href="/cohorts/live">
-          <span class="f-label">Responding</span>
-          <b class="f-num">{bySlug.live.sites.toLocaleString("en-GB")}</b>
-          <span class="f-meta">{bySlug.live.share}% · successful HTTP responses at the audit; content may have changed</span>
-          <span class="f-cta">Inspect responding URLs ↗</span>
-        </a>
-      </div>
-    </section>
-
-    <div data-reveal>
-      <HalftoneHexMap />
-    </div>
-
-    <section class="cohorts" aria-label="HTTP response rate by party" data-reveal>
-      <h2>Which parties’ URLs responded?</h2>
-      <p class="muted">Click a row to filter the ledger.</p>
-      <ol class="board" id="party-board">
-        {board.map((r) => (
-          <li>
-            <a href={`/browse?party=${encodeURIComponent(r.party.toLowerCase())}`} data-party-link={r.party.toLowerCase()}>
-              <span class="board-party">{r.party}</span>
-              <span class="board-bar" aria-hidden="true">
-                <b style={`--w:${Math.round((r.sites / maxBoard) * 100)}%;--live:${r.livePct}%`} class={r.livePct >= 60 ? "ok" : r.livePct >= 40 ? "mid" : "low"}></b>
-              </span>
-              <span class="board-num"><b>{r.livePct}%</b> responding · {r.sites.toLocaleString("en-GB")} sites</span>
+        <section class="hub-tile uk-tile-audit" id="uk-audit-tile" aria-label="The audit">
+          <p class="hub-kicker">The audit</p>
+          <p class="uk-audit-big"><b>{audited.length.toLocaleString("en-GB")}</b><span>audited URLs · 4 classes</span></p>
+          <div class="uk-audit-rows" role="list" aria-label="Audit outcome counts">
+            <a class="uk-audit-row is-live" role="listitem" href="/cohorts/live">
+              <b>{liveWithoutRedirect.length.toLocaleString("en-GB")}</b>
+              <span>responding, no redirect</span>
+              <i style={`width:${pct(liveWithoutRedirect.length, audited.length)}%`} aria-hidden="true"></i>
             </a>
-          </li>
-        ))}
-      </ol>
-    </section>
+            <a class="uk-audit-row is-gone" role="listitem" href="/cohorts/gone">
+              <b>{gone.length.toLocaleString("en-GB")}</b>
+              <span>DNS or connection failures</span>
+              <i style={`width:${pct(gone.length, audited.length)}%`} aria-hidden="true"></i>
+            </a>
+            <a class="uk-audit-row is-redirected" role="listitem" href="/cohorts/redirected">
+              <b>{redirected.length.toLocaleString("en-GB")}</b>
+              <span>redirected URLs</span>
+              <i style={`width:${pct(redirected.length, audited.length)}%`} aria-hidden="true"></i>
+            </a>
+            <div class="uk-audit-row is-other" role="listitem">
+              <b>{otherOutcomes.toLocaleString("en-GB")}</b>
+              <span>other HTTP outcomes</span>
+              <i style={`width:${pct(otherOutcomes, audited.length)}%`} aria-hidden="true"></i>
+            </div>
+          </div>
+          <p class="uk-fork muted">
+            Redirects by exact hostname: <b>{redirectFork.sameHost.toLocaleString("en-GB")} same host</b> ·
+            <b>{redirectFork.differentHost.toLocaleString("en-GB")} different host</b> ·
+            {liveAndRedirected.toLocaleString("en-GB")} redirected still respond.
+          </p>
+          <ul class="uk-exhibits">
+            <li><span><b>Dawn Furness</b> led to a domain-sale page at the audit · <a href="/candidates/5693">record ↗</a></span></li>
+            <li><span><b>Adam Pugh</b> redirected to about.me at the audit · <a href="/candidates/111463">record ↗</a></span></li>
+          </ul>
+          <p class="uk-audit-note muted">A response is not proof that campaign content survived.</p>
+        </section>
 
-    <details class="how how-disclosure" data-reveal>
-      <summary>How the record is made</summary>
-      <ol>
-        <li>
-          <b>Collect.</b> National roster (Democracy Club) + Campaign Lab’s April 2025 crawl of candidate sites.
-        </li>
-        <li>
-          <b>Audit.</b> Re-request every URL. “Responding” means a successful HTTP response at the audit.
-          Candidate-name matching is a separate heuristic, not proof of campaign content —
-          <a href="/candidates/5693">Dawn Furness</a> led to a domain-sale page at the audit;
-          <a href="/candidates/111463">Adam Pugh</a> redirected to about.me at the audit.
-        </li>
-        <li>
-          <b>Record.</b> Each candidate gets a public name —
-          {sampleOnchain?.onchain ? (
-            <><code>{(sampleOnchain.onchain as any).ens}</code> (<a href={`/candidates/${sampleOnchain.id}`}>see record ↗</a>)</>
-          ) : (
-            <code>p5693.civicord.eth</code>
-          )}
-          — website URL, HTTP status and candidate name on Sepolia testnet. Path in <a href="/methodology#permanence">Methodology</a>.
-        </li>
-        <li>
-          <b>Index.</b> Publish a change log so the record can be queried — by researchers, journalists, and agents.
-        </li>
-        <li>
-          <b>Verify.</b> No account, no wallet, no permission. Inspect the recorded fields and source evidence separately.
-        </li>
-      </ol>
+        <section class="hub-tile uk-tile-parties" id="uk-parties-tile" aria-label="Response rate by party">
+          <p class="hub-kicker">By party</p>
+          <p class="uk-party-note" id="uk-party-note" aria-live="polite" hidden></p>
+          <ol class="board" id="party-board">
+            {board.map((r) => (
+              <li data-party-row={r.party}>
+                <a href={`/browse?party=${encodeURIComponent(r.party.toLowerCase())}`} data-party-link={r.party.toLowerCase()}>
+                  <span class="board-party">{r.party}</span>
+                  <span class="board-bar" aria-hidden="true">
+                    <b style={`--w:${Math.round((r.sites / maxBoard) * 100)}%;--live:${r.livePct}%`} class={r.livePct >= 60 ? "ok" : r.livePct >= 40 ? "mid" : "low"}></b>
+                  </span>
+                  <span class="board-num"><b>{r.livePct}%</b> responding · {r.sites.toLocaleString("en-GB")} sites</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-      <div class="infra-strip">
-        <p class="infra-title">Held by public infrastructure</p>
-        <ul class="infra-list">
-          <li>
-            <span class="infra-k">ENSv2 registry</span>
-            <code>0x097b…1428</code>
-            <a href="https://sepolia.etherscan.io/address/0x097bdb198cb1a40cbd0c05ff801efe83bb151428" rel="noopener">verify ↗</a>
-          </li>
-          <li>
-            <span class="infra-k">PermissionedResolver</span>
-            <code>0xa907…d630</code>
-            <a href="https://sepolia.etherscan.io/address/0xa90747f2d95a9c4d0cad151669a9af31a3cad630" rel="noopener">verify ↗</a>
-          </li>
-          <li>
-            <span class="infra-k">Change log (Subgraph)</span>
-            <code>QmTbf2Vj…</code>
-            <a href="https://thegraph.com/studio/subgraph/civicord" rel="noopener">verify ↗</a>
-          </li>
-          <li>
-            <span class="infra-k">Agent gateway</span>
-            <code>civicord-aieyq</code>
-            <a href="https://civicord-aieyq.bazgateway.com/api/summary" rel="noopener">try it ↗</a>
-          </li>
-        </ul>
+        <section class="hub-tile uk-tile-find" id="uk-find-tile" aria-label="Find a record">
+          <p class="hub-kicker">Find a record</p>
+          <div class="search-hero" role="search">
+            <input
+              id="q-hero-top"
+              type="search"
+              placeholder={`Candidate or seat — try “Farage”, “Leeds Central”`}
+              autocomplete="off"
+              aria-label="Search candidates"
+              list="hero-constituencies-top"
+            />
+            <datalist id="hero-constituencies-top">
+              {constituenciesForSearch.map((c) => <option value={c.name}></option>)}
+            </datalist>
+            <button type="button" id="q-go-top">Search →</button>
+          </div>
+          <p class="muted uk-find-hint">Exact seat names open the seat; anything else filters the ledger.</p>
+          <p class="uk-find-actions">
+            <a class="btn-primary btn-sm" href="/browse">Browse the ledger ↗</a>
+            <button type="button" id="random-home-top" class="btn-ghost btn-sm">Surprise me</button>
+          </p>
+          <p class="uk-outcomes muted">
+            Lanes: <a href="/cohorts/gone">unreachable {gone.length.toLocaleString("en-GB")}</a> ·
+            <a href="/cohorts/redirected">redirected {bySlug.redirected.sites.toLocaleString("en-GB")}</a> ·
+            <a href="/cohorts/live">responding {bySlug.live.sites.toLocaleString("en-GB")}</a>
+          </p>
+        </section>
       </div>
-    </details>
+
+      <details class="how how-disclosure uk-how" data-reveal>
+        <summary>How the record is made</summary>
+        <ol>
+          <li>
+            <b>Collect.</b> National roster (Democracy Club) + Campaign Lab’s April 2025 crawl of candidate sites.
+          </li>
+          <li>
+            <b>Audit.</b> Re-request every URL. “Responding” means a successful HTTP response at the audit.
+            Candidate-name matching is a separate heuristic, not proof of campaign content — see the audit tile.
+          </li>
+          <li>
+            <b>Record.</b> Each candidate gets a public name —
+            {sampleOnchain?.onchain ? (
+              <><code>{(sampleOnchain.onchain as any).ens}</code> (<a href={`/candidates/${sampleOnchain.id}`}>see record ↗</a>)</>
+            ) : (
+              <code>p5693.civicord.eth</code>
+            )}
+            — website URL, HTTP status and candidate name on Sepolia testnet. Path in <a href="/methodology#permanence">Methodology</a>.
+          </li>
+          <li>
+            <b>Index.</b> Publish a change log so the record can be queried — by researchers, journalists, and agents.
+          </li>
+          <li>
+            <b>Verify.</b> No account, no wallet, no permission. Inspect the recorded fields and source evidence separately.
+          </li>
+        </ol>
+
+        <div class="infra-strip">
+          <p class="infra-title">Held by public infrastructure</p>
+          <ul class="infra-list">
+            <li>
+              <span class="infra-k">ENSv2 registry</span>
+              <code>0x097b…1428</code>
+              <a href="https://sepolia.etherscan.io/address/0x097bdb198cb1a40cbd0c05ff801efe83bb151428" rel="noopener">verify ↗</a>
+            </li>
+            <li>
+              <span class="infra-k">PermissionedResolver</span>
+              <code>0xa907…d630</code>
+              <a href="https://sepolia.etherscan.io/address/0xa90747f2d95a9c4d0cad151669a9af31a3cad630" rel="noopener">verify ↗</a>
+            </li>
+            <li>
+              <span class="infra-k">Change log (Subgraph)</span>
+              <code>QmTbf2Vj…</code>
+              <a href="https://thegraph.com/studio/subgraph/civicord" rel="noopener">verify ↗</a>
+            </li>
+            <li>
+              <span class="infra-k">Agent gateway</span>
+              <code>civicord-aieyq</code>
+              <a href="https://civicord-aieyq.bazgateway.com/api/summary" rel="noopener">try it ↗</a>
+            </li>
+          </ul>
+        </div>
+      </details>
     </main>
+
+    <nav class="hub-jumpbar" aria-label="Jump to">
+      <a href="#uk-seat-tile" data-jump="seat">Seat</a>
+      <a href="#uk-audit-tile" data-jump="audit">Audit</a>
+      <a href="#uk-parties-tile" data-jump="parties">Parties</a>
+      <a href="#uk-find-tile" data-jump="find">Find</a>
+    </nav>
 
     <footer>
       <p>
@@ -242,28 +315,218 @@ const randomIds = candidates.map((c) => c.id);
       </p>
     </footer>
 
+    <script>
+      import { boardTemplate, TILE_ORDER, type TileId } from "../lib/uk-board";
+      import { initHubDock } from "../lib/hub-dock";
+      import { initHubMobile } from "../lib/hub-mobile";
+
+      function bindUk() {
+        const board = document.getElementById("uk-board");
+        if (!board || board.dataset.bound) return;
+        board.dataset.bound = "1";
+
+        const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const dock = initHubDock<TileId>({
+          board,
+          tileSelectors: {
+            seat: "#uk-seat-tile",
+            audit: "#uk-audit-tile",
+            parties: "#uk-parties-tile",
+            find: "#uk-find-tile",
+          },
+          order: TILE_ORDER,
+          template: boardTemplate,
+          storageKey: "uk-tiles",
+          chipSelector: ".hub-dock-chip",
+          reduced,
+        });
+
+        initHubMobile<TileId>({
+          tiles: {
+            seat: "#uk-seat-tile",
+            audit: "#uk-audit-tile",
+            parties: "#uk-parties-tile",
+            find: "#uk-find-tile",
+          },
+          jumpLinkSelector: ".hub-jumpbar a",
+          onCardActive: () => {},
+        });
+
+        const hexFor = (slug: string) =>
+          document.querySelector<HTMLElement>(`[data-slug="${CSS.escape(slug)}"].hex`);
+        const partyRoot = (p: string) => (p.toLowerCase().match(/[a-z]+/)?.[0] ?? "");
+        const partyMatches = (rowParty: string, seatParties: string[]) =>
+          seatParties.some((p) => {
+            const a = rowParty.toLowerCase();
+            const b = p.toLowerCase();
+            return a === b || (partyRoot(a).length > 3 && partyRoot(a) === partyRoot(b));
+          });
+
+        const emptyEl = document.getElementById("uk-seat-empty");
+        const selEl = document.getElementById("uk-seat-sel");
+        const selectEl = document.querySelector<HTMLSelectElement>("#uk-seat-select");
+        const nameEl = document.getElementById("uk-seat-name");
+        const regionEl = document.getElementById("uk-seat-region");
+        const metaEl = document.getElementById("uk-seat-meta");
+        const pctEl = document.getElementById("uk-seat-pct");
+        const pctCapEl = document.getElementById("uk-seat-pct-cap");
+        const candsEl = document.getElementById("uk-seat-cands");
+        const openEl = document.querySelector<HTMLAnchorElement>("#uk-seat-open");
+        const filterEl = document.querySelector<HTMLAnchorElement>("#uk-seat-filter");
+        const noteEl = document.getElementById("uk-party-note");
+        const partyBoard = document.getElementById("party-board");
+        let fetchToken = 0;
+
+        const setPartyLink = (slug: string | null, seatParties: string[] | null) => {
+          if (!partyBoard) return;
+          partyBoard.classList.toggle("has-seat", !!slug);
+          partyBoard.querySelectorAll<HTMLElement>("[data-party-row]").forEach((li) => {
+            const on = !!slug && !!seatParties && partyMatches(li.dataset.partyRow ?? "", seatParties);
+            li.classList.toggle("is-in-seat", on);
+          });
+          if (noteEl) {
+            if (slug && seatParties) {
+              const inBoard = [...partyBoard.querySelectorAll("[data-party-row]")]
+                .filter((li) => (li as HTMLElement).classList.contains("is-in-seat"))
+                .map((li) => (li as HTMLElement).dataset.partyRow ?? "");
+              noteEl.hidden = false;
+              noteEl.textContent = inBoard.length
+                ? `In this seat: ${inBoard.join(" · ")}`
+                : `No top-eight party here — ${seatParties.join(" · ") || "no candidates recorded"}`;
+            } else {
+              noteEl.hidden = true;
+              noteEl.textContent = "";
+            }
+          }
+        };
+
+        const showSeat = (slug: string, opts: { scroll?: boolean } = {}) => {
+          const hex = hexFor(slug);
+          if (!hex || !emptyEl || !selEl) return;
+          dock.ensure("seat");
+          dock.ensure("parties");
+          document.querySelectorAll(".hex.is-selected").forEach((h) => h.classList.remove("is-selected"));
+          hex.classList.add("is-selected");
+          window.dispatchEvent(new CustomEvent("civicord:uk-seat-selected", { detail: { slug } }));
+
+          const d = hex.dataset;
+          const sites = Number(d.sites ?? 0);
+          if (nameEl) nameEl.textContent = d.name ?? slug;
+          if (regionEl) regionEl.textContent = [d.region, d.country].filter(Boolean).join(" · ");
+          if (metaEl) metaEl.textContent = [d.gss, d.candidates ? `${d.candidates} candidates recorded` : ""].filter(Boolean).join(" · ");
+          if (pctEl) pctEl.textContent = sites ? `${d.livePct}%` : "—";
+          if (pctCapEl) pctCapEl.textContent = sites ? "responding" : "no scraped site";
+          const set = (id: string, v: string) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+          set("uk-st-sites", d.sites ?? "0");
+          set("uk-st-live", d.live ?? "0");
+          set("uk-st-gone", d.gone ?? "0");
+          set("uk-st-redir", d.redirected ?? "0");
+          if (openEl) openEl.href = `/constituencies/${slug}`;
+          if (filterEl) filterEl.href = `/browse?constituency=${encodeURIComponent(slug)}`;
+          if (candsEl) candsEl.innerHTML = "";
+          if (selectEl) selectEl.value = slug;
+          emptyEl.hidden = true;
+          selEl.hidden = false;
+          history.replaceState(null, "", `#seat=${slug}`);
+
+          setPartyLink(slug, null);
+          const token = ++fetchToken;
+          fetch(`/api/constituencies/${encodeURIComponent(slug)}.json`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((c: any) => {
+              if (!c || token !== fetchToken) return;
+              if (metaEl) {
+                const bits = [d.gss, c.electorate ? `${Number(c.electorate).toLocaleString("en-GB")} electorate` : "", c.candidates?.length ? `${c.candidates.length} candidates recorded` : ""].filter(Boolean);
+                metaEl.textContent = bits.join(" · ");
+              }
+              const cands: any[] = Array.isArray(c.candidates) ? c.candidates : [];
+              if (candsEl) {
+                candsEl.innerHTML = "";
+                for (const cd of cands.slice(0, 8)) {
+                  const li = document.createElement("li");
+                  const a = document.createElement("a");
+                  a.href = `/candidates/${cd.id}`;
+                  a.textContent = cd.name;
+                  li.append(a);
+                  const party = document.createElement("span");
+                  party.className = "muted";
+                  party.textContent = ` ${cd.party ?? ""}`;
+                  li.append(party);
+                  candsEl.append(li);
+                }
+              }
+              const seatParties = [...new Set(cands.map((x: any) => x.party).filter(Boolean))] as string[];
+              setPartyLink(slug, seatParties);
+            })
+            .catch(() => {});
+
+          if (opts.scroll) {
+            const isMobile = matchMedia("(max-width: 899px)").matches;
+            document.getElementById("uk-seat-tile")?.scrollIntoView({
+              block: isMobile ? "start" : "nearest",
+              behavior: reduced() ? "auto" : "smooth",
+            });
+          }
+        };
+
+        const clearSeat = () => {
+          fetchToken++;
+          document.querySelectorAll(".hex.is-selected").forEach((h) => h.classList.remove("is-selected"));
+          if (emptyEl) emptyEl.hidden = false;
+          if (selEl) selEl.hidden = true;
+          if (selectEl) selectEl.value = "";
+          setPartyLink(null, null);
+          history.replaceState(null, "", location.pathname + location.search);
+        };
+
+        window.addEventListener("civicord:uk-seat", (e: any) => {
+          const slug = e.detail?.slug;
+          if (slug) showSeat(slug, { scroll: true });
+        });
+        selectEl?.addEventListener("change", () => {
+          if (selectEl.value) showSeat(selectEl.value, { scroll: true });
+        });
+        document.querySelectorAll<HTMLElement>(".uk-seat-pick").forEach((b) => {
+          b.addEventListener("click", () => { if (b.dataset.slug) showSeat(b.dataset.slug, { scroll: true }); });
+        });
+        document.getElementById("uk-seat-back")?.addEventListener("click", clearSeat);
+
+        // #seat=slug — once per page load, after the map exists
+        const m = location.hash.match(/^#seat=([a-z0-9-]+)$/);
+        if (m) showSeat(m[1]);
+
+        const pb = document.getElementById("party-board");
+        if (pb && "IntersectionObserver" in window) {
+          const io = new IntersectionObserver(
+            (entries) => { for (const e of entries) if (e.isIntersecting) { pb.classList.add("is-on"); io.disconnect(); } },
+            { threshold: 0.25 }
+          );
+          io.observe(pb);
+        } else if (pb) {
+          pb.classList.add("is-on");
+        }
+      }
+      document.addEventListener("astro:page-load", bindUk);
+    </script>
+
     <script define:vars={{ randomIds, constituenciesForSearch }}>
       const HOME_IDS = randomIds;
       const CONS = constituenciesForSearch;
       const consByNameLower = new Map(CONS.map((c) => [c.name.toLowerCase(), c.slug]));
       document.addEventListener("astro:page-load", () => {
-        const wireSearch = (inputId, btnId) => {
-          const input = document.getElementById(inputId);
-          const btn = document.getElementById(btnId);
-          const go = () => {
-            const v = (input?.value ?? "").trim().slice(0, 120);
-            if (!v) { location.href = "/browse"; return; }
-            const slug = consByNameLower.get(v.toLowerCase());
-            if (slug) { location.href = `/constituencies/${slug}`; return; }
-            location.href = `/browse?q=${encodeURIComponent(v)}`;
-          };
-          if (input && btn) {
-            input.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-            btn.addEventListener("click", go);
-          }
-          return input;
+        const input = document.getElementById("q-hero-top");
+        const btn = document.getElementById("q-go-top");
+        const go = () => {
+          const v = (input?.value ?? "").trim().slice(0, 120);
+          if (!v) { location.href = "/browse"; return; }
+          const slug = consByNameLower.get(v.toLowerCase());
+          if (slug) { location.href = `/constituencies/${slug}`; return; }
+          location.href = `/browse?q=${encodeURIComponent(v)}`;
         };
-        const input = wireSearch("q-hero-top", "q-go-top");
+        if (input && btn) {
+          input.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+          btn.addEventListener("click", go);
+        }
 
         document.getElementById("random-home-top")?.addEventListener("click", () => {
           const id = HOME_IDS[Math.floor(Math.random() * HOME_IDS.length)];
@@ -292,33 +555,184 @@ const randomIds = candidates.map((c) => c.id);
           addEventListener("scroll", onScroll, { passive: true });
           onScroll();
         }
-
-        const board = document.getElementById("party-board");
-        if (board && "IntersectionObserver" in window) {
-          const io = new IntersectionObserver(
-            (entries) => {
-              for (const e of entries) {
-                if (e.isIntersecting) {
-                  board.classList.add("is-on");
-                  io.disconnect();
-                }
-              }
-            },
-            { threshold: 0.25 }
-          );
-          io.observe(board);
-        } else if (board) {
-          board.classList.add("is-on");
-        }
-
-        // Numbers render at their final values — a count-up would put
-        // figures on screen that were never observed.
       });
     </script>
-    <PeekSheet />
-    <CommandPalette />
-    <MobileEssentials />
+
+    <style>
+      .masthead { margin-bottom: 0.4rem; }
+      .masthead-top { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+      main { max-width: 44rem; }
+      main > section { margin: 1.6rem 0 0; }
+
+      /* ── hero ─────────────────────────────────────────────────── */
+      .uk-hero { margin-top: 0.6rem; }
+      .uk-hero-line { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 1.1rem; }
+      .uk-hero-num {
+        font-family: var(--serif); font-weight: 700; letter-spacing: -0.03em;
+        font-size: clamp(2.6rem, 11vw, 4.4rem); line-height: 1; color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .uk-hero-line h1 {
+        font-size: clamp(1.15rem, 4.6vw, 1.6rem); font-weight: 500; line-height: 1.25;
+        margin: 0; max-width: 16em; flex: 1 1 12rem;
+      }
+      .uk-hero-sub { font-family: var(--serif); font-size: clamp(1.05rem, 3.6vw, 1.35rem); margin: 0.5rem 0 0; }
+      .uk-hero-sub b { color: var(--gone); }
+
+      /* ── map tile: pinned artifact on phones, board artifact on desktop ── */
+      .uk-tile-map {
+        position: sticky; top: 0; z-index: 6;
+        height: 48svh; display: flex; flex-direction: column;
+        background: var(--paper);
+      }
+      @media (max-width: 899px) {
+        .uk-tile-map { border-top: 0; border-bottom: 2px solid var(--ink); padding: 0.4rem 0 0.45rem; }
+      }
+      .uk-tile-map :global(.hexmap-wrap) {
+        margin: 0; border-top: 0; padding-top: 0;
+        display: flex; flex-direction: column; flex: 1; min-height: 0;
+      }
+      .uk-tile-map :global(.hexmap-head h2),
+      .uk-tile-map :global(.hexmap-lede),
+      .uk-tile-map :global(.hexmap-foot) { display: none; }
+      .uk-tile-map :global(.hex-legend) { font-size: 0.68rem; gap: 0.3rem 0.7rem; margin: 0 0 0.35rem; }
+      .uk-tile-map :global(.hexmap-frame) { flex: 1; min-height: 0; display: flex; padding: 0.35rem; }
+      .uk-tile-map :global(.hexmap-svg) { height: 100%; width: 100%; }
+      body.hub-nostick .uk-tile-map { position: static; }
+      @media (max-height: 560px) { .uk-tile-map { position: static; height: auto; } }
+
+      /* ── seat tile ────────────────────────────────────────────── */
+      .uk-seat-hint { font-size: 0.82rem; margin: 0 0 0.4rem; color: var(--muted); }
+      #uk-seat-select {
+        font: inherit; font-size: 0.85rem; padding: 0.25rem 0.5rem; max-width: 100%;
+        border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink);
+      }
+      .uk-seat-note { font-size: 0.78rem; margin: 0.55rem 0 0; }
+      .uk-seat-picks { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.15rem; }
+      .uk-seat-pick {
+        display: grid; grid-template-columns: 7.5rem 1fr auto; align-items: center; gap: 0.5rem;
+        width: 100%; font: inherit; font-size: 0.8rem; text-align: left; cursor: pointer;
+        background: none; border: 0; padding: 0.2rem 0.15rem; border-radius: 4px; color: var(--ink);
+      }
+      .uk-seat-pick:hover { background: var(--paper-deep); }
+      .uk-seat-pick-bar { height: 6px; background: var(--paper-deep); border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
+      .uk-seat-pick-bar i { display: block; height: 100%; background: var(--gone); }
+      .uk-seat-pick b { font-variant-numeric: tabular-nums; font-size: 0.78rem; }
+      .uk-seat-selhead { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+      .uk-seat-selhead .hub-kicker { margin: 0; }
+      .uk-act {
+        font: inherit; font-size: 0.72rem; padding: 0.15rem 0.55rem; cursor: pointer;
+        border: 1.5px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink);
+      }
+      .uk-seat-meta { font-size: 0.78rem; margin: 0 0 0.3rem; }
+      .uk-tile-seat h3 { font-size: 1.4rem; margin-bottom: 0.15rem; }
+      .uk-seat-big { display: flex; align-items: baseline; gap: 0.5rem; margin: 0.1rem 0 0.3rem; }
+      .uk-seat-big b {
+        font-family: var(--serif); font-weight: 700; letter-spacing: -0.03em;
+        font-size: 2.5rem; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums;
+      }
+      .uk-seat-big span { font-size: 0.82rem; color: var(--muted); }
+      .uk-seat-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1rem; margin: 0.2rem 0 0.5rem; }
+      .uk-seat-stat b { display: block; font-family: var(--serif); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+      .uk-seat-stat span { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+      .uk-seat-cands { list-style: none; margin: 0 0 0.5rem; padding: 0; display: grid; gap: 0.15rem; font-size: 0.85rem; }
+      .uk-seat-cands:empty { display: none; }
+      .uk-seat-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; margin: 0; }
+
+      /* ── audit tile ───────────────────────────────────────────── */
+      .uk-audit-big { display: flex; align-items: baseline; gap: 0.5rem; margin: 0.1rem 0 0.4rem; }
+      .uk-audit-big b {
+        font-family: var(--serif); font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums;
+      }
+      .uk-audit-big span { font-size: 0.82rem; color: var(--muted); }
+      .uk-audit-rows { display: grid; gap: 0.3rem; }
+      .uk-audit-row {
+        display: grid; grid-template-columns: 4.2rem 1fr; gap: 0.1rem 0.6rem; align-items: baseline;
+        padding: 0.3rem 0.4rem; border-left: 3px solid var(--rule); text-decoration: none; color: var(--ink);
+        background: color-mix(in srgb, var(--paper-deep) 45%, #fff);
+        position: relative; overflow: hidden;
+      }
+      a.uk-audit-row:hover { border-left-color: var(--ink); }
+      .uk-audit-row b { font-variant-numeric: tabular-nums; font-size: 0.95rem; }
+      .uk-audit-row span { font-size: 0.78rem; color: var(--muted); }
+      .uk-audit-row i { grid-column: 1 / -1; display: block; height: 5px; border-radius: 3px; background: var(--rule); }
+      .uk-audit-row.is-live { border-left-color: var(--live); }
+      .uk-audit-row.is-live i { background: var(--live); }
+      .uk-audit-row.is-gone { border-left-color: var(--gone); }
+      .uk-audit-row.is-gone i { background: var(--gone); }
+      .uk-audit-row.is-redirected { border-left-color: var(--warn); }
+      .uk-audit-row.is-redirected i { background: var(--warn); }
+      .uk-fork { font-size: 0.76rem; margin: 0.55rem 0 0; line-height: 1.4; }
+      .uk-fork b { color: var(--ink); }
+      .uk-exhibits { list-style: none; margin: 0.55rem 0 0; padding: 0; display: grid; gap: 0.25rem; }
+      .uk-exhibits li {
+        padding: 0.22rem 0.5rem; font-size: 0.78rem; line-height: 1.35;
+        border-left: 3px solid var(--gone);
+        background: color-mix(in srgb, var(--paper-deep) 55%, #fff);
+      }
+      .uk-exhibits a { color: var(--ink); }
+      .uk-audit-note { font-size: 0.78rem; margin: 0.5rem 0 0; }
+
+      /* ── parties tile: rows reflow for half-board width; bar drops to its own line ── */
+      .uk-tile-parties .board a { grid-template-columns: minmax(9em, 1fr) minmax(7em, auto); }
+      .uk-tile-parties .board-bar { grid-column: 1 / -1; grid-row: 2; display: block; }
+      .uk-tile-parties .board-num { grid-row: 1; grid-column: 2; }
+      @media (max-width: 640px) {
+        .uk-tile-parties .board-bar { display: none; }
+      }
+
+      /* ── parties tile: linked dimming from the seat tile ──────── */
+      .uk-party-note { font-size: 0.85rem; font-weight: 700; margin: 0 0 0.4rem; }
+      #party-board li { transition: opacity 200ms ease; }
+      #party-board.has-seat li { opacity: 0.4; }
+      #party-board.has-seat li.is-in-seat { opacity: 1; }
+      #party-board li.is-in-seat .board-party { box-shadow: inset 3px 0 0 var(--accent); padding-left: 0.35rem; }
+
+      /* ── find tile ────────────────────────────────────────────── */
+      .uk-find-hint { font-size: 0.82rem; margin: 0.45rem 0 0; }
+      .uk-find-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; margin: 0.55rem 0 0; }
+      .uk-outcomes { font-size: 0.82rem; margin: 0.6rem 0 0; }
+      .uk-outcomes a { color: var(--ink); }
+
+      .uk-how { margin-top: 1.6rem; border-top: 1px solid var(--rule); padding-top: 0.6rem; }
+      .uk-how summary { cursor: pointer; font-size: 0.9rem; font-weight: 700; }
+      footer { margin-top: 2rem; border-top: 1px solid var(--rule); padding-top: 0.7rem; }
+      footer p { font-size: 0.82rem; color: var(--muted); margin: 0; }
+
+      /* ── mid range: simple 2-column stack, map full width ─────── */
+      @media (min-width: 900px) and (max-width: 1023px) {
+        .uk-tile-map { position: static; height: auto; grid-column: 1 / -1; }
+        .uk-tile-map :global(.hexmap-svg) { height: auto; }
+        .uk-tile-map :global(.hexmap-head h2),
+        .uk-tile-map :global(.hexmap-lede),
+        .uk-tile-map :global(.hexmap-foot) { display: block; }
+      }
+
+      /* ── desktop board ────────────────────────────────────────── */
+      @media (min-width: 1024px) {
+        .hub-board { grid-template-areas: "m m s a" "m m p p" "m m f f"; }
+        main { max-width: none; padding: 0 1.2rem; }
+        .uk-hero-num { font-size: 3rem; }
+        .uk-tile-map { grid-area: m; position: static; height: auto; display: flex; flex-direction: column; border-bottom-width: 1.5px; padding: 0.55rem 0.8rem; }
+        .uk-tile-seat { grid-area: s; }
+        .uk-tile-audit { grid-area: a; }
+        .uk-tile-parties { grid-area: p; }
+        .uk-tile-find { grid-area: f; }
+        .uk-tile-map :global(.hexmap-svg) { height: auto; }
+        .uk-tile-map :global(.hexmap-head h2) { display: block; }
+        .uk-tile-map :global(.hexmap-lede),
+        .uk-tile-map :global(.hexmap-foot) { display: block; }
+        .uk-seat-stats { grid-template-columns: 1fr 1fr; gap: 0.4rem 0.6rem; }
+        .uk-seat-stat b { font-size: 1rem; }
+        .uk-seat-stat span { font-size: 0.58rem; }
+        .uk-seat-big b { font-size: 2rem; }
+        .hub-tile { padding: 0.5rem 0.75rem; }
+        .uk-audit-big b { font-size: 1.6rem; }
+        ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
+      }
+    </style>
     <ScrollReveal />
+    <CommandPalette />
     <WebMCP />
   </body>
 </html>

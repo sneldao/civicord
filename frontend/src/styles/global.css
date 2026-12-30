@@ -2252,6 +2252,19 @@ h3.change-kicker {
 }
 .evidence-context--compact .evidence-fact { min-height: 0; }
 
+/* Homepage pointer to the audit anatomy, which lives on the UK hub since
+   the /uk pilot migration (docs/experience.md §9) — one home for the full
+   evidence, the homepage keeps only a taste. */
+.audit-pointer {
+  margin: 1.7rem 0 1.4rem;
+  padding: 0.9rem 1.05rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 5px 5px 0 var(--rule);
+}
+.audit-pointer p { margin: 0.35rem 0 0; max-width: 42em; }
+
 /* Audit anatomy: the cohort numbers as a readable instrument, not a stat row. */
 .audit-anatomy {
   margin: 1.7rem 0 1.4rem;
