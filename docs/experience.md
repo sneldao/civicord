@@ -98,13 +98,28 @@ rectangular, gapless, the artifact always present):
 - Board layout policy — tile visibility → grid areas:
   `frontend/src/lib/<region>-board.ts` (reference: `kenya-board.ts`, tested)
 
-**Styles** (in migration — target state):
+**Styles**:
 
-- Board + tile + kicker + lens + exhibit + stat styles live in `global.css`
-  under unprefixed canonical class names (`hub-tile`, `hub-kicker`, …);
-  region-specific variants keep their region prefix (`ke-tile-county`).
-  Reference implementation `/kenya` currently carries these as `ke-` classes
-  in-page; the rename is part of its extraction and lands before `/uk`.
+- Board + tile + kicker + dock + jumpbar styles live in `global.css` under
+  unprefixed canonical class names (`hub-board`, `hub-tile`, `hub-kicker`,
+  `hub-dock`, `hub-dock-chip`, `hub-jumpbar`); region-specific variants keep
+  their region prefix (`ke-tile-county`). A hub tile's markup pairs them:
+  `class="hub-tile ke-tile-county"`.
+- Grid-area assignment and layout sizing are per-region policy and stay in
+  the region page (the canonical default areas live next to the layout
+  function they mirror).
+- Lens chips, exhibit rows and the pinned artifact tile (`.ke-tile-map`,
+  `.ke-lens`, `.ke-fraud`) are still regional in `/kenya`; they canonicalise
+  when the second hub consumer — `/uk` — shows what shape they truly share.
+
+**Cascade warning (learned the hard way):** Astro page styles are scoped,
+and the scope attribute adds specificity — so a regional rule in a page
+always beats an unscoped grammar rule in `global.css` at equal specificity,
+regardless of order. Two consequences: regional overrides of grammar must
+be *intentional* (they will win), and breakpoint-specific declarations on
+regional tiles must be media-scoped rather than relying on later rules to
+override them — the original order-dependent layering does not survive the
+move. `kenya.astro`'s artifact tile shows the pattern.
 
 **Patterns** (no shared code, one shape):
 
@@ -131,7 +146,7 @@ rectangular, gapless, the artifact always present):
 
 | Surface | Species | Status |
 |---|---|---|
-| `/kenya` | hub | reference implementation |
+| `/kenya` | hub | reference implementation — mechanics + board grammar extracted |
 | `/uk` | hub | pre-migration (long-scroll idiom; duplicates homepage audit anatomy) |
 | `/` | routing layer | close; slims further once `/uk` carries its evidence |
 | `/candidates/*`, `/constituencies/*` | record | pre-migration |

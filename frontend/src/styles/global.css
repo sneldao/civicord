@@ -3243,3 +3243,61 @@ h3.change-kicker {
     font-size: 0.68rem;
   }
 }
+
+/* ── Hub board grammar (docs/experience.md) ──────────────────────────
+   Canonical tile-board styles shared by region hub surfaces. Per-region
+   variants keep their region prefix and live in the region page. */
+
+.hub-kicker {
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted); margin: 0 0 0.35rem;
+}
+.hub-board { margin-top: 0.8rem; }
+.hub-tile {
+  background: var(--paper); border-top: 2px solid var(--ink);
+  padding: 0.9rem 0 0.7rem; margin-top: 1.4rem;
+  scroll-margin-top: calc(48svh + 0.6rem);
+}
+main .hub-board section, main .hub-board article { margin-top: 0; }
+.hub-tile h3 { font-family: var(--serif); font-size: 1.4rem; margin: 0 0 0.5rem; }
+.hub-dock { display: none; }
+
+.hub-jumpbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 7;
+  display: flex; justify-content: space-around; align-items: center;
+  background: var(--paper); border-top: 2px solid var(--ink);
+  padding: 0.4rem 0.4rem calc(0.4rem + env(safe-area-inset-bottom));
+}
+.hub-jumpbar a {
+  font-size: 0.78rem; font-weight: 700; color: var(--muted); text-decoration: none;
+  padding: 0.2rem 0.6rem; border-radius: 999px;
+}
+.hub-jumpbar a[aria-current="true"] { color: var(--paper); background: var(--ink); }
+@media (max-width: 899px) { body { padding-bottom: 3rem; } }
+
+@media (min-width: 900px) and (max-width: 1023px) {
+  .hub-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; }
+  .hub-tile { border: 1.5px solid var(--ink); border-radius: 8px; padding: 0.8rem 1rem; margin-top: 0; scroll-margin-top: 0; min-width: 0; }
+  .hub-jumpbar { display: none; }
+}
+
+@media (min-width: 1024px) {
+  .hub-jumpbar { display: none; }
+  .hub-dock { display: inline-flex; gap: 0.35rem; }
+  .hub-dock-chip {
+    font: inherit; font-size: 0.72rem; padding: 0.15rem 0.65rem; cursor: pointer;
+    border: 1.5px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink);
+  }
+  .hub-dock-chip[aria-pressed="false"] { opacity: 0.45; border-style: dashed; }
+  .hub-board {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(3, auto);
+    gap: 0.7rem; margin-top: 0.7rem;
+  }
+  .hub-tile {
+    border: 1.5px solid var(--ink); border-radius: 8px; margin-top: 0;
+    padding: 0.6rem 0.8rem; min-width: 0; min-height: 0;
+    scroll-margin-top: 0;
+  }
+  .hub-tile[data-hidden] { display: none !important; }
+}

@@ -166,18 +166,18 @@ const description =
           <a href="/" aria-label="Civicord home">Civicord<span class="dot">.</span></a>
         </p>
         <RegionPicker current="kenya" ukMeta="genesis dataset" />
-        <nav class="ke-dock" aria-label="Board tiles">
-          <button type="button" class="ke-dock-chip" data-tile="county" aria-pressed="true">County</button>
-          <button type="button" class="ke-dock-chip" data-tile="register" aria-pressed="true">Register</button>
-          <button type="button" class="ke-dock-chip" data-tile="check" aria-pressed="true">Link check</button>
-          <button type="button" class="ke-dock-chip" data-tile="aspirants" aria-pressed="true">Aspirants</button>
+        <nav class="hub-dock" aria-label="Board tiles">
+          <button type="button" class="hub-dock-chip" data-tile="county" aria-pressed="true">County</button>
+          <button type="button" class="hub-dock-chip" data-tile="register" aria-pressed="true">Register</button>
+          <button type="button" class="hub-dock-chip" data-tile="check" aria-pressed="true">Link check</button>
+          <button type="button" class="hub-dock-chip" data-tile="aspirants" aria-pressed="true">Aspirants</button>
         </nav>
       </div>
     </header>
 
     <main id="main" tabindex="-1">
       <section class="ke-map-hero">
-        <p class="ke-kicker">Kenya · 2027</p>
+        <p class="hub-kicker">Kenya · 2027</p>
         <div class="ke-margin-line">
           <div class="ke-margin-num">
             <b>233,211</b>
@@ -190,8 +190,8 @@ const description =
         <p class="ke-lede"><b>7.8 million</b> registered voters didn't vote.</p>
       </section>
 
-      <div class="ke-board" id="ke-board">
-      <section class="ke-tile ke-tile-map" id="ke-map" aria-label="Map of Kenya by voters">
+      <div class="hub-board" id="ke-board">
+      <section class="hub-tile ke-tile-map" id="ke-map" aria-label="Map of Kenya by voters">
         <p class="ke-map-head">
           <b>233,211</b>
           <span class="ke-margin-dots ke-dots-sm" aria-hidden="true">
@@ -246,8 +246,8 @@ const description =
         <p class="ke-map-note">Not where people live · not coloured by candidate</p>
       </section>
 
-      <article class="ke-tile ke-tile-county" id="ke-county-tile" aria-label="County">
-        <p class="ke-kicker">County</p>
+      <article class="hub-tile ke-tile-county" id="ke-county-tile" aria-label="County">
+        <p class="hub-kicker">County</p>
         <div class="ke-cc-empty" id="ke-county-empty">
           <p class="ke-cc-hint">Tap the map</p>
           <select id="ke-county-select" aria-label="Find your county">
@@ -268,7 +268,7 @@ const description =
         </div>
         <div class="ke-cc-sel" id="ke-county-sel" hidden>
           <div class="ke-cc-selhead">
-            <p class="ke-kicker" id="ke-cc-rank"></p>
+            <p class="hub-kicker" id="ke-cc-rank"></p>
             <button type="button" class="ke-act" id="ke-county-back">‹ back</button>
           </div>
           <h3 id="ke-cc-name"></h3>
@@ -281,8 +281,8 @@ const description =
         </div>
       </article>
 
-      <section class="ke-tile ke-tile-register" id="ke-register" aria-label="Voter registration">
-        <p class="ke-kicker">Register to vote</p>
+      <section class="hub-tile ke-tile-register" id="ke-register" aria-label="Voter registration">
+        <p class="hub-kicker">Register to vote</p>
         <p class="ke-reg-big"><b id="ke-reg-num">{regDays}</b><span id="ke-reg-cap">days to go</span></p>
         <p class="ke-reg-dates"><b>11 Jan – 9 Feb</b> · 2027 · 18+ with ID or passport</p>
         <p class="ke-reg-county" id="ke-reg-county" hidden></p>
@@ -301,8 +301,8 @@ const description =
         <p class="ke-dates muted">Campaigns open 29 May · Vote 10 Aug · <span id="ke-days">{daysToVote.toLocaleString("en-GB")} days left</span></p>
       </section>
 
-      <section class="ke-tile ke-tile-check" id="ke-check" aria-label="Check a campaign link">
-        <p class="ke-kicker">Link check</p>
+      <section class="hub-tile ke-tile-check" id="ke-check" aria-label="Check a campaign link">
+        <p class="hub-kicker">Link check</p>
         <h2>Got a campaign link?</h2>
         <p class="ke-sub">Paste it. We check the address.</p>
 
@@ -348,8 +348,8 @@ const description =
         <p class="ke-stays muted">Stays on your phone.</p>
       </section>
 
-      <section class="ke-tile ke-tile-asp" id="the-real-ones" aria-label="Confirmed campaign addresses">
-        <p class="ke-kicker">The real ones</p>
+      <section class="hub-tile ke-tile-asp" id="the-real-ones" aria-label="Confirmed campaign addresses">
+        <p class="hub-kicker">The real ones</p>
         <p class="ke-asp-count"><b>{namedCount + wikiCount}</b> confirmed · <b>{noneCount}</b> none</p>
         <svg width="0" height="0" aria-hidden="true" style="position:absolute">
           <defs>
@@ -437,7 +437,7 @@ const description =
       </details>
     </main>
 
-    <nav class="ke-jumpbar" aria-label="Jump to">
+    <nav class="hub-jumpbar" aria-label="Jump to">
       <a href="#ke-county-tile" data-jump="county">County</a>
       <a href="#ke-register" data-jump="register">Register</a>
       <a href="#ke-check" data-jump="check">Check</a>
@@ -912,7 +912,7 @@ const description =
           order: TILE_ORDER,
           template: boardTemplate,
           storageKey: "ke-tiles",
-          chipSelector: ".ke-dock-chip",
+          chipSelector: ".hub-dock-chip",
           onAfterApply: () => map?.resize(),
           reduced,
         });
@@ -1016,7 +1016,7 @@ const description =
               check: "#ke-check",
               aspirants: "#the-real-ones",
             },
-            jumpLinkSelector: ".ke-jumpbar a",
+            jumpLinkSelector: ".hub-jumpbar a",
             onCardActive: (t) => driveLens(t),
             focusReleaseClass: "ke-nostick",
           });
@@ -1134,15 +1134,10 @@ const description =
 <style>
   .masthead { margin-bottom: 0.4rem; }
   .masthead-top { display: flex; align-items: center; gap: 0.8rem; }
-  .ke-dock { display: none; }
-  main { max-width: 44rem; }
-  main section { margin: 1.6rem 0 0; }
+    main { max-width: 44rem; }
+  main > section { margin: 1.6rem 0 0; }
 
-  .ke-kicker {
-    font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
-    color: var(--muted); margin: 0 0 0.35rem;
-  }
-  section h2 { font-family: var(--serif); font-size: 1.35rem; margin: 0 0 0.3rem; }
+    section h2 { font-family: var(--serif); font-size: 1.35rem; margin: 0 0 0.3rem; }
   .ke-sub { font-family: var(--serif); font-size: clamp(1.05rem, 3.4vw, 1.35rem); color: var(--ink); margin: 0 0 0.9rem; }
   .ke-stays { font-size: 0.78rem; margin: 0.55rem 0 0; }
 
@@ -1169,20 +1164,14 @@ const description =
   .ke-lede b { color: var(--gone); font-variant-numeric: tabular-nums; }
 
   /* ── tiles: mobile stack — cards slide under the sticky map ───────── */
-  .ke-board { margin-top: 0.8rem; }
-  .ke-tile {
-    background: var(--paper); border-top: 2px solid var(--ink);
-    padding: 0.9rem 0 0.7rem; margin-top: 1.4rem;
-    scroll-margin-top: calc(48svh + 0.6rem);
-  }
-  main .ke-board section, main .ke-board article { margin-top: 0; }
-  .ke-tile h3 { font-family: var(--serif); font-size: 1.4rem; margin: 0 0 0.5rem; }
 
   .ke-tile-map {
-    position: sticky; top: 0; z-index: 6; margin-top: 0.8rem;
+    position: sticky; top: 0; z-index: 6;
     height: 48svh; display: flex; flex-direction: column;
-    background: var(--paper); border-top: 0; border-bottom: 2px solid var(--ink);
-    padding: 0.4rem 0 0.45rem;
+    background: var(--paper);
+  }
+  @media (max-width: 899px) {
+    .ke-tile-map { border-top: 0; border-bottom: 2px solid var(--ink); padding: 0.4rem 0 0.45rem; }
   }
   .ke-map-head { display: none; }
   .ke-map-canvaswrap { flex: 1; min-height: 0; position: relative; }
@@ -1261,7 +1250,7 @@ const description =
   .ke-top5-bar i { display: block; height: 100%; background: var(--gone); }
   .ke-top5-btn b { font-variant-numeric: tabular-nums; font-size: 0.78rem; }
   .ke-cc-selhead { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-  .ke-cc-selhead .ke-kicker { margin: 0; }
+  .ke-cc-selhead .hub-kicker { margin: 0; }
 
   /* ── register tile ───────────────────────────────────────────────── */
   .ke-reg-big { display: flex; align-items: baseline; gap: 0.5rem; margin: 0.1rem 0 0.15rem; }
@@ -1431,28 +1420,13 @@ const description =
   footer p { font-size: 0.82rem; color: var(--muted); margin: 0; }
 
   /* ── jump bar (phones) ───────────────────────────────────────────── */
-  .ke-jumpbar {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 7;
-    display: flex; justify-content: space-around; align-items: center;
-    background: var(--paper); border-top: 2px solid var(--ink);
-    padding: 0.4rem 0.4rem calc(0.4rem + env(safe-area-inset-bottom));
-  }
-  .ke-jumpbar a {
-    font-size: 0.78rem; font-weight: 700; color: var(--muted); text-decoration: none;
-    padding: 0.2rem 0.6rem; border-radius: 999px;
-  }
-  .ke-jumpbar a[aria-current="true"] { color: var(--paper); background: var(--ink); }
-  @media (max-width: 899px) { body { padding-bottom: 3rem; } }
 
   /* ── mid range: simple 2-column stack ────────────────────────────── */
   @media (min-width: 900px) and (max-width: 1023px) {
     .ke-tile-map { position: static; height: auto; }
-    .ke-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; }
-    .ke-tile { border: 1.5px solid var(--ink); border-radius: 8px; padding: 0.8rem 1rem; margin-top: 0; scroll-margin-top: 0; min-width: 0; }
     .ke-tile-map { grid-column: 1 / -1; }
     .ke-map-canvaswrap { min-height: 24rem; }
     .ke-map-cap { display: block; font-family: var(--serif); font-size: 0.95rem; font-style: italic; text-align: center; margin: 0.5rem 0 0; }
-    .ke-jumpbar { display: none; }
     .ke-lens b { display: block; }
     .ke-cc-hint { display: block; }
     .ke-top5 { display: grid; }
@@ -1461,27 +1435,9 @@ const description =
 
   /* ── desktop board ───────────────────────────────────────────────── */
   @media (min-width: 1024px) {
+    .hub-board { grid-template-areas: "m m c r" "m m k k" "m m a a"; }
     main { max-width: none; padding: 0 1.2rem; }
     .ke-map-hero { display: none; }
-    .ke-jumpbar { display: none; }
-    .ke-dock { display: inline-flex; gap: 0.35rem; }
-    .ke-dock-chip {
-      font: inherit; font-size: 0.72rem; padding: 0.15rem 0.65rem; cursor: pointer;
-      border: 1.5px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink);
-    }
-    .ke-dock-chip[aria-pressed="false"] { opacity: 0.45; border-style: dashed; }
-    .ke-board {
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      grid-template-rows: repeat(3, auto);
-      grid-template-areas: "m m c r" "m m k k" "m m a a";
-      gap: 0.7rem; margin-top: 0.7rem;
-    }
-    .ke-tile {
-      border: 1.5px solid var(--ink); border-radius: 8px; margin-top: 0;
-      padding: 0.6rem 0.8rem; min-width: 0; min-height: 0;
-      scroll-margin-top: 0;
-    }
-    .ke-tile[data-hidden] { display: none !important; }
     .ke-tile-map { grid-area: m; position: static; height: auto; min-height: calc(100svh - 11.5rem); display: flex; flex-direction: column; border-bottom-width: 1.5px; padding: 0.55rem 0.8rem; }
     .ke-tile-county { grid-area: c; }
     .ke-tile-register { grid-area: r; }
@@ -1514,17 +1470,17 @@ const description =
     .ke-demo-line code { font-size: 0.78rem; }
     .ke-reg-dates { font-size: 0.8rem; }
     .ke-reg .ke-dates, .ke-tile-register .ke-dates { display: none; }
-    .ke-tile :global(.ke-stats) { grid-template-columns: repeat(3, 1fr); gap: 0.3rem 0.4rem; }
-    .ke-tile :global(.ke-stat b) { font-size: 0.85rem; }
-    .ke-tile :global(.ke-stat > span) { font-size: 0.58rem; margin-top: 0.05rem; }
-    .ke-tile :global(.ke-bar-cap) { font-size: 0.56rem; }
-    .ke-tile :global(.ke-stat:nth-child(3)) { display: none; }
-    .ke-tile:has(#ke-county-sel:not([hidden])) > .ke-kicker:first-of-type { display: none; }
-    .ke-tile :global(.ke-margin-note) { margin-top: 0.35rem; font-size: 0.78rem; line-height: 1.3; }
-    .ke-tile :global(.ke-actions) { margin-top: 0.35rem; }
-    .ke-tile :global(.ke-actions .ke-act) { padding: 0.28rem 0.6rem; }
-    .ke-tile :global(.ke-cc-sel h3) { font-size: 1.05rem; margin: 0.1rem 0 0.2rem; line-height: 1.15; }
-    .ke-tile :global(.ke-cc-selhead .ke-act) { padding: 0.15rem 0.45rem; font-size: 0.68rem; }
+    .hub-tile :global(.ke-stats) { grid-template-columns: repeat(3, 1fr); gap: 0.3rem 0.4rem; }
+    .hub-tile :global(.ke-stat b) { font-size: 0.85rem; }
+    .hub-tile :global(.ke-stat > span) { font-size: 0.58rem; margin-top: 0.05rem; }
+    .hub-tile :global(.ke-bar-cap) { font-size: 0.56rem; }
+    .hub-tile :global(.ke-stat:nth-child(3)) { display: none; }
+    .hub-tile:has(#ke-county-sel:not([hidden])) > .hub-kicker:first-of-type { display: none; }
+    .hub-tile :global(.ke-margin-note) { margin-top: 0.35rem; font-size: 0.78rem; line-height: 1.3; }
+    .hub-tile :global(.ke-actions) { margin-top: 0.35rem; }
+    .hub-tile :global(.ke-actions .ke-act) { padding: 0.28rem 0.6rem; }
+    .hub-tile :global(.ke-cc-sel h3) { font-size: 1.05rem; margin: 0.1rem 0 0.2rem; line-height: 1.15; }
+    .hub-tile :global(.ke-cc-selhead .ke-act) { padding: 0.15rem 0.45rem; font-size: 0.68rem; }
     #ke-check h2 { font-size: 1.1rem; margin-bottom: 0.35rem; }
     .ke-composer input { padding: 0.45rem 0.65rem; font-size: 0.9rem; }
     .ke-composer .btn-primary { padding: 0.45rem 0.9rem; font-size: 0.85rem; }
@@ -1536,10 +1492,10 @@ const description =
     .ke-hexes { margin-top: 0.35rem; }
     .ke-hex-legend { margin-top: 0.35rem; }
     .ke-hex-name { font-size: 0.55rem; }
-    .ke-tile { padding: 0.5rem 0.75rem; }
-    .ke-tile :global(.ke-cc-selhead) { margin-bottom: 0.15rem; }
-    .ke-tile :global(.ke-stats) { margin-top: 0.25rem; }
-    .ke-tile :global(.ke-bar) { margin-top: 0.2rem; }
+    .hub-tile { padding: 0.5rem 0.75rem; }
+    .hub-tile :global(.ke-cc-selhead) { margin-bottom: 0.15rem; }
+    .hub-tile :global(.ke-stats) { margin-top: 0.25rem; }
+    .hub-tile :global(.ke-bar) { margin-top: 0.2rem; }
     .ke-reg-big b { font-size: 2rem; }
     .ke-hexes { grid-template-columns: repeat(8, 1fr); gap: 0.3rem 0.15rem; }
     .ke-hex svg { max-width: 2.7rem; }
