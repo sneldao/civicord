@@ -3,6 +3,11 @@
 .env.*
 !.env.example
 
+# Local-only funding tracker + application drafts (applicant placeholders,
+# in-flight strategy). Submitted texts that belong in git get their own
+# dated docs after submission (see docs/nlnet-application.md).
+docs/funding.md
+
 # Python
 __pycache__/
 *.py[cod]
