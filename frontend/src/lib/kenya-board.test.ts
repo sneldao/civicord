@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { boardAreas, boardTemplate, TILE_ORDER, type TileVis } from "./ke-board.ts";
+import { boardAreas, boardTemplate, TILE_ORDER, type TileVis } from "./kenya-board.ts";
 
 const AREA_OF = { county: "c", register: "r", check: "k", aspirants: "a" } as const;
 

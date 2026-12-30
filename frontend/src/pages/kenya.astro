@@ -469,7 +469,9 @@ const description =
       import { checkMessage, alignDiff } from "../lib/kenya";
       import { openDialog, closeDialog, bindDialogChrome } from "../lib/dialog-motion";
       import { KenyaMap, type Lens, type MapData, type County } from "../lib/kenya-map";
-      import { boardTemplate, TILE_ORDER, type TileId, type TileVis } from "../lib/ke-board";
+      import { boardTemplate, TILE_ORDER, type TileId } from "../lib/kenya-board";
+      import { initHubDock } from "../lib/hub-dock";
+      import { initHubMobile } from "../lib/hub-mobile";
 
       const hostOf = (u: string) => u.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
 
@@ -896,50 +898,26 @@ const description =
         const ordSuffix = (n: number) =>
           n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th";
 
-        // ── tile dock: which right-hand tiles show (desktop board) ───────
-        const board = document.getElementById("ke-board");
+        // ── tile dock: canonical shared mechanics (docs/experience.md §7) ──
         const tileEl = (t: TileId) =>
           ({ county: "#ke-county-tile", register: "#ke-register", check: "#ke-check", aspirants: "#the-real-ones" })[t];
-        let tileVis: TileVis = { county: true, register: true, check: true, aspirants: true };
-        try {
-          const saved = JSON.parse(localStorage.getItem("ke-tiles") || "null");
-          if (saved && typeof saved === "object") {
-            for (const t of TILE_ORDER) if (typeof saved[t] === "boolean") tileVis[t] = saved[t];
-          }
-        } catch {}
-        const applyBoard = (persist: boolean) => {
-          if (board) {
-            board.style.gridTemplateAreas = boardTemplate(tileVis);
-            for (const t of TILE_ORDER) {
-              document.querySelector<HTMLElement>(tileEl(t))?.toggleAttribute("data-hidden", !tileVis[t]);
-            }
-          }
-          document.querySelectorAll<HTMLElement>(".ke-dock-chip").forEach((b) => {
-            b.setAttribute("aria-pressed", String(tileVis[b.dataset.tile as TileId]));
-          });
-          if (persist) {
-            try { localStorage.setItem("ke-tiles", JSON.stringify(tileVis)); } catch {}
-          }
-          requestAnimationFrame(() => map?.resize());
-          setTimeout(() => map?.resize(), 320);
-        };
-        const applyBoardVT = (persist: boolean) => {
-          const d = document as any;
-          if (persist && d.startViewTransition && !reduced()) d.startViewTransition(() => applyBoard(persist));
-          else applyBoard(persist);
-        };
-        const ensureTile = (t: TileId) => {
-          if (!tileVis[t]) { tileVis[t] = true; applyBoard(false); }
-        };
-        w.__kenyaEnsure = ensureTile;
-        document.querySelectorAll<HTMLElement>(".ke-dock-chip").forEach((b) => {
-          b.addEventListener("click", () => {
-            const t = b.dataset.tile as TileId;
-            tileVis[t] = !tileVis[t];
-            applyBoardVT(true);
-          });
+        const dock = initHubDock<TileId>({
+          board: document.getElementById("ke-board"),
+          tileSelectors: {
+            county: "#ke-county-tile",
+            register: "#ke-register",
+            check: "#ke-check",
+            aspirants: "#the-real-ones",
+          },
+          order: TILE_ORDER,
+          template: boardTemplate,
+          storageKey: "ke-tiles",
+          chipSelector: ".ke-dock-chip",
+          onAfterApply: () => map?.resize(),
+          reduced,
         });
-        applyBoard(false);
+        const ensureTile = dock.ensure;
+        w.__kenyaEnsure = dock.ensure;
 
         let map: KenyaMap | null = null;
         let userPickedLens = false;
@@ -1031,29 +1009,16 @@ const description =
             });
             map?.setLens(l);
           };
-          const jumpLinks = document.querySelectorAll<HTMLElement>(".ke-jumpbar a");
-          const io = new IntersectionObserver((entries) => {
-            for (const e of entries) {
-              if (!e.isIntersecting) continue;
-              const t = (e.target as HTMLElement).dataset.tileObs as keyof typeof jumpLens;
-              driveLens(t);
-              jumpLinks.forEach((a) =>
-                a.setAttribute("aria-current", a.dataset.jump === t ? "true" : "false"));
-            }
-          }, { rootMargin: "-45% 0px -45% 0px" });
-          ["county", "register", "check", "aspirants"].forEach((t) => {
-            const elx = document.querySelector<HTMLElement>(tileEl(t as TileId));
-            if (elx) { elx.dataset.tileObs = t; io.observe(elx); }
-          });
-
-          // release the sticky map while a field is focused (keyboard)
-          document.addEventListener("focusin", (e) => {
-            if ((e.target as HTMLElement).matches("input, textarea, select")) {
-              document.body.classList.add("ke-nostick");
-            }
-          });
-          document.addEventListener("focusout", () => {
-            document.body.classList.remove("ke-nostick");
+          initHubMobile<TileId>({
+            tiles: {
+              county: "#ke-county-tile",
+              register: "#ke-register",
+              check: "#ke-check",
+              aspirants: "#the-real-ones",
+            },
+            jumpLinkSelector: ".ke-jumpbar a",
+            onCardActive: (t) => driveLens(t),
+            focusReleaseClass: "ke-nostick",
           });
 
           // county= in the fragment — once per page lifetime

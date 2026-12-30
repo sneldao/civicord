@@ -1,7 +1,12 @@
 /**
- * Kenya board layout — pure function mapping the visible tile set to a
- * gapless CSS grid. The map ("m") is always present on the left half;
+ * Kenya's board layout policy — pure function mapping the visible tile set
+ * to a gapless CSS grid. The map ("m") is always present on the left half;
  * the four right tiles reflow so every visible one fills the space.
+ *
+ * This is per-region policy, not shared canon: each hub surface writes its
+ * own layout function under the same constraints (rectangular, gapless, the
+ * artifact always present — docs/experience.md). The shared mechanics that
+ * consume it live in hub-dock.ts.
  */
 
 export interface TileVis {

@@ -87,11 +87,27 @@ document, don't freestyle.
 
 ## 7. The kit — canonical implementations
 
-- Layout engine: `frontend/src/lib/hub-board.ts` (tile visibility → grid areas)
-- Board + tile + kicker + lens + exhibit + stat styles: `global.css`
-  (canonical class names; region pages use them unprefixed)
+**Shared mechanics** (species-agnostic, exactly one implementation each):
+
+- Tile dock — toggle/persist/reflow: `frontend/src/lib/hub-dock.ts`
 - Mobile pinned-artifact + jump-bar behaviour: `frontend/src/lib/hub-mobile.ts`
-- Tile dock (toggle/persist/reflow): `frontend/src/lib/hub-dock.ts`
+
+**Per-region policy** (each hub writes its own, under shared constraints —
+rectangular, gapless, the artifact always present):
+
+- Board layout policy — tile visibility → grid areas:
+  `frontend/src/lib/<region>-board.ts` (reference: `kenya-board.ts`, tested)
+
+**Styles** (in migration — target state):
+
+- Board + tile + kicker + lens + exhibit + stat styles live in `global.css`
+  under unprefixed canonical class names (`hub-tile`, `hub-kicker`, …);
+  region-specific variants keep their region prefix (`ke-tile-county`).
+  Reference implementation `/kenya` currently carries these as `ke-` classes
+  in-page; the rename is part of its extraction and lands before `/uk`.
+
+**Patterns** (no shared code, one shape):
+
 - Map primitives: cartography.md + the region's own map module
 - Static thumbnails for region cards: `HexThumb`, `KenyaThumb` pattern —
   real encode, coarsened, no interactivity
