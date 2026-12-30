@@ -160,5 +160,5 @@ move. `kenya.astro`'s artifact tile shows the pattern.
 | `/kenya` | hub | reference implementation — mechanics + board grammar extracted |
 | `/uk` | hub | pilot migration done 2026-12-30 — hex-board with linked seat state (tap → seat tile + party rows + `#seat=` hash), audit anatomy + fork + exhibits in context, dock/jumpbar from the shared kit (`uk-board.ts`); homepage duplication resolved in favour of the hub |
 | `/` | routing layer | audit anatomy slimmed to a pointer strip at `/uk` (`audit-pointer`); hero instrument + exhibit remain as the taste |
-| `/candidates/*`, `/constituencies/*` | record | pre-migration |
-| `/browse`, `/steward`, `/watch`, `/morning` | utility | assess after hubs |
+| `/candidates/*`, `/constituencies/*` | record | migrated 2026-12-30 — species kicker in the head, serif `.record-figure` (share responding at audit), `.record-prov` provenance line on every entry (scrape + audit date + "not a live check") adjacent to its facts; verdict/entry status accents were already canonical. Also fixed a latent record bug: claim-pair columns blew past a 390px viewport (`.pair` now `minmax(0,…)` with `overflow-wrap:anywhere` on `.pair-side`) |
+| `/browse`, `/steward`, `/watch`, `/morning` | utility | assessed + aligned 2026-12-30 — no collage added (canon §2). Browse/steward gained the species kicker (`Utility · …`); watch/morning kickers prefixed `Utility ·`. All four already carried the honesty conventions (responding≠survived / operational-fetch caveats) adjacent to their data; density and workbench behaviour unchanged |

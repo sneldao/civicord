@@ -147,6 +147,7 @@ const samplePersonId = String(c.candidates?.[0]?.id ?? "5693");
 
     <main id="main" tabindex="-1">
     <header class="record-head">
+      <p class="hub-kicker">Constituency record{c.country ? ` · ${c.country}` : ""}</p>
       <h1>{c.name}</h1>
       <ul class="chips">
         <li>{c.gssCode}</li>
@@ -161,6 +162,9 @@ const samplePersonId = String(c.candidates?.[0]?.id ?? "5693");
         <p class="evidence-kicker">Seat dossier</p>
         <h2 id="seat-dossier-title">{verdictCopy[verdict][0]}</h2>
         <p>{verdictCopy[verdict][1]}</p>
+        {c.stats.sites > 0 && (
+          <p class="record-figure"><b>{c.stats.livePct}%</b><span>responding at audit</span></p>
+        )}
         <p class="seat-dossier-line">{shareLine}</p>
       </div>
       <div class="seat-status-instrument" aria-label="Response distribution for this seat">
@@ -360,6 +364,7 @@ const samplePersonId = String(c.candidates?.[0]?.id ?? "5693");
               <a href={`/candidates/${cand.id}`}>{cand.name}</a> · {cand.party}
               {cand.onchain && <> · <span class="onchain-chip">Sepolia</span> <code style="font-size:0.78em">{cand.onchain.ens}</code></>}
             </p>
+            <p class="record-prov">Source: Campaign Lab April 2025 scrape · September 2026 audit · status is that audit's result, not a live check</p>
             <ul class="facts">
               {cand.statusCode && <li>HTTP {cand.statusCode}</li>}
               {cand.redirected && cand.finalUrl && <li class="fact-redir">↳ Redirect destination at audit: <a href={cand.finalUrl} rel="noopener noreferrer">{cand.finalUrl}</a></li>}

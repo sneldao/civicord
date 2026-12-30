@@ -802,6 +802,17 @@ td mark, .who-name mark {
   background: var(--paper-deep);
 }
 
+/* Record grammar (docs/experience.md §2/§5): serif figure leads, provenance
+   sits adjacent to the fact it supports. Species label reuses .hub-kicker. */
+.record-figure { display: flex; align-items: baseline; gap: 0.5rem; margin: 0.5rem 0 0.2rem; }
+.record-figure b {
+  font-family: var(--serif); font-weight: 700; letter-spacing: -0.03em;
+  font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1; color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.record-figure span { font-size: 0.82rem; color: var(--muted); }
+.record-prov { font-size: 0.72rem; color: var(--muted); margin: 0.35rem 0 0; }
+
 .entries h2, .specimens h2 {
   font-family: var(--serif);
   font-size: 1.25rem;
@@ -1750,13 +1761,17 @@ tbody tr.is-settling {
 }
 .pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* minmax(0,…): a long unbroken claim/URL must not blow the column past
+     the viewport on narrow screens (record canon §8 zero h-overflow). */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0.75rem;
 }
 .pair-side {
   background: var(--paper-deep);
   border-radius: 4px;
   padding: 0.7rem 0.8rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .pair-side--after { border-left: 3px solid var(--warn); }
 .pair-side .change-kicker { margin-top: 0; }
@@ -1816,7 +1831,7 @@ h3.change-kicker {
   padding: 0.7rem 0.8rem;
 }
 @media (max-width: 720px) {
-  .pair { grid-template-columns: 1fr; }
+  .pair { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Homepage: one sourced sentence, not a response-rate field. */

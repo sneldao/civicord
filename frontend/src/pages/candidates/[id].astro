@@ -91,6 +91,11 @@ const verdict =
   : person.websites.every((w) => ["dns_error", "connection_error"].includes(w.audit?.statusClass ?? ""))
     ? "gone" : "unknown";
 const verdictCopy = recordVerdictCopy(verdict, person.name);
+// Record figure (docs/experience.md §5): share of this candidate's audited
+// sites that responded — null when nothing was audited.
+const auditedSites = person.websites.filter((w) => w.audit);
+const respondingSites = auditedSites.filter((w) => w.audit?.statusClass === "live").length;
+const recordFigurePct = auditedSites.length ? Math.round((respondingSites / auditedSites.length) * 100) : null;
 
 // Cold-arrival context line + breadcrumb: party / first constituency.
 const party = parties[0] ?? "Candidate";
@@ -201,6 +206,7 @@ const personShareText =
 
     <main id="main" tabindex="-1">
     <header class="record-head">
+      <p class="hub-kicker">Candidate record{seat ? ` · ${seat}` : ""}</p>
       <h1>{person.name}</h1>
       <ul class="chips">
         {parties.map((p) => <li>{p}</li>)}
@@ -242,6 +248,10 @@ const personShareText =
       <textarea id="citation-text" readonly rows="7">{candidateCitation(person)}</textarea>
     </div>
     <p class="muted record-limit">Canonical September audit plus a December operational refresh overlay — neither is a live check. <a href="/methodology#verified">What this proves — and what it doesn't</a>.</p>
+
+    {recordFigurePct != null && (
+      <p class="record-figure"><b>{recordFigurePct}%</b><span>responding at audit · {respondingSites} of {auditedSites.length} audited {auditedSites.length === 1 ? "site" : "sites"}</span></p>
+    )}
 
     <p class={`verdict v-${verdict}`} role="status">
       <b>{verdictCopy[0]}</b> — {verdictCopy[1]}
@@ -463,6 +473,7 @@ const personShareText =
               </span>
               <a class="site-url" href={w.url} rel="noopener noreferrer">{w.url}</a>
             </header>
+            <p class="record-prov">Source: Campaign Lab April 2025 scrape · audited {AUDIT_DATE} · status is that audit's result, not a live check</p>
             <p class={`change-line change-${change}`}>
               <span class="change-kicker">What changed</span>
               {changeLabels[change] ?? change}
