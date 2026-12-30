@@ -4,18 +4,19 @@ Infrastructure and deployment notes for Civicord. This doc is **internal** —
 it's safe to commit (no secrets), but unlike `architecture.md` /
 `onchain-plan.md` it documents *how we run* the project rather than what it is.
 
-Last updated: 2026-12-30 UTC — **Experience-canon migration deployed**.
-Canonical Cloudflare Pages deployment `86c80889.civicord.pages.dev`, built
-locally (`frontend/dist`, 5,416 pages; `PUBLIC_CONVEX_URL` from
-`.env.local`) and deployed manually with wrangler 4.172.1 after a
-`wrangler whoami` check confirmed the `e7383c0c…` account. Live-verified on
-the canonical domain: `/uk/` hub board (`uk-seat-tile`), candidate record
-figure/kicker, seat dossier figure, `/browse` + `/morning` utility kickers,
-`/kenya`, `/api/summary.json` — all 200. This ships commits `e9dcd36`
-(hub grammar), `2f71df9` (mechanics kit), `96c4d85` (/uk pilot),
-`256ebde` (records + utilities). Note the deploy lag this creates: pushes
-to `main` do not go live until someone runs the deploy below — the
-2026-12-15 Watchroom deployment stayed canonical for two weeks.
+Last updated: 2026-12-30 UTC — **Landing restructure deployed**.
+Canonical Cloudflare Pages deployment `2e3f30dd.civicord.pages.dev`
+(source commit `2439ce9`), built locally and deployed manually with
+wrangler 4.172.1 after a `wrangler whoami` check; live-verified: homepage
+`audit-strip` present, `hero-instrument` gone, 200 on `/`.
+
+Prior same day: `86c80889` — **experience-canon migration deployed**
+(commits `e9dcd36` hub grammar, `2f71df9` mechanics kit, `96c4d85` /uk
+pilot, `256ebde` records + utilities); live-verified `/uk/` hub board,
+candidate/seat record figures, utility kickers, `/kenya`,
+`/api/summary.json`. Note the deploy lag this creates: pushes to `main`
+do not go live until someone runs the deploy below — the 2026-12-15
+Watchroom deployment stayed canonical for two weeks.
 
 Prior: 2026-12-15 UTC — **Watchroom production deployed** (`d4dcf52d`,
 built in Daytona with `PUBLIC_CONVEX_URL=…fleet-barracuda-329…`; `/watch`
@@ -53,7 +54,7 @@ documentation is [deweb-mirror.md](deweb-mirror.md).
 
 | Layer | Service | Notes |
 | --- | --- | --- |
-| Frontend (5,416 pages incl. candidate reply pages + API JSON + 650 OG SVGs) | Cloudflare Pages — project `civicord` | Live at https://civicord.pages.dev; **deployed manually** from local `frontend/dist` with `wrangler pages deploy` (see below). Current deployment: `86c80889` (2026-12-30, experience-canon migration) |
+| Frontend (5,416 pages incl. candidate reply pages + API JSON + 650 OG SVGs) | Cloudflare Pages — project `civicord` | Live at https://civicord.pages.dev; **deployed manually** from local `frontend/dist` with `wrangler pages deploy` (see below). Current deployment: `2e3f30dd` (2026-12-30, landing restructure on the canon migration) |
 | Data snapshots | Cloudflare R2 — bucket `civicord-data` (account e738) | Served same-origin at `/data/*` by `frontend/public/_worker.js` (5-min cache) |
 | Legacy/unused | Vercel (`civicord.vercel.app`) | `vercel.json` still present; superseded by Pages — delete when confident |
 | Future | VPS available for pipeline cron + FastAPI search API | Not yet used |
