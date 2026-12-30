@@ -1300,17 +1300,15 @@ tbody tr.is-settling {
 }
 .door-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(14rem, 0.9fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem 2rem;
   align-items: center;
   border-top: 3px solid var(--ink);
   padding-top: 1.2rem;
 }
-.door-masthead { border-top: 0; padding-top: 0; max-width: 40rem; }
+.door-masthead { border-top: 0; padding-top: 0; max-width: 44rem; }
 .door-lede { margin-top: 1rem; }
 .door-support { margin-top: 0.55rem; max-width: 34em; }
-.door-region-line { margin: 0.35rem 0 0; font-size: 0.85rem; }
-.door-region-line a { font-weight: 700; }
 .future-grid-proposals { grid-template-columns: repeat(3, 1fr); margin-top: 0.7rem; }
 @media (max-width: 900px) { .future-grid-proposals { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .future-grid-proposals { grid-template-columns: 1fr; } }
@@ -1932,11 +1930,11 @@ h3.change-kicker {
 }
 .exhibit-quote-after {
   font-family: var(--mono);
-  font-size: 0.95rem;
-  font-weight: 400;
-  line-height: 1.5;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.55;
   letter-spacing: 0;
-  color: var(--gone);
+  color: var(--ink);
 }
 .exhibit-attr {
   margin: auto 0 0;
@@ -2110,28 +2108,6 @@ h3.change-kicker {
    explanatory connectors draw once, and every animation is reduced-motion safe.
    ───────────────────────────────────────────────────────────────────────── */
 
-.hero-instrument {
-  position: relative;
-  margin: 0;
-  padding: 1rem 1.05rem 0.95rem;
-  border: 1.5px solid var(--ink);
-  border-radius: 8px;
-  background:
-    linear-gradient(135deg, rgba(255,255,255,0.82), rgba(242,237,223,0.86)),
-    repeating-linear-gradient(0deg, transparent 0 7px, rgba(28,36,52,0.025) 7px 8px);
-  box-shadow: 6px 6px 0 var(--rule);
-  overflow: hidden;
-}
-.hero-instrument::after {
-  content: "";
-  position: absolute;
-  inset: auto -12% -42% 42%;
-  width: 15rem;
-  aspect-ratio: 1;
-  border: 1.5px solid rgba(199,58,29,0.2);
-  border-radius: 50%;
-  pointer-events: none;
-}
 .instrument-kicker,
 .evidence-kicker {
   margin: 0;
@@ -2267,18 +2243,22 @@ h3.change-kicker {
 }
 .evidence-context--compact .evidence-fact { min-height: 0; }
 
-/* Homepage pointer to the audit anatomy, which lives on the UK hub since
-   the /uk pilot migration (docs/experience.md §9) — one home for the full
-   evidence, the homepage keeps only a taste. */
-.audit-pointer {
-  margin: 1.7rem 0 1.4rem;
-  padding: 0.9rem 1.05rem;
-  border: 1.5px solid var(--ink);
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 5px 5px 0 var(--rule);
+/* Homepage audit strip (2026-12-30): one line under the exhibit — the
+   numbers, the caveat, and the link to the full anatomy on /uk. Replaces
+   the hero instrument panel, which competed with the exhibit for the
+   first screen and duplicated the hub's figures. */
+.audit-strip {
+  margin: 1.2rem 0 0;
+  padding: 0.8rem 1rem;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
 }
-.audit-pointer p { margin: 0.35rem 0 0; max-width: 42em; }
+.audit-strip-main { margin: 0; font-size: 1rem; line-height: 1.5; max-width: 62ch; }
+.audit-strip-main b {
+  font-family: var(--serif); font-size: 1.7rem; font-weight: 700;
+  letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--ink);
+}
+.audit-strip-refresh { margin: 0.4rem 0 0; font-size: 0.82rem; max-width: 62ch; }
 
 /* Audit anatomy: the cohort numbers as a readable instrument, not a stat row. */
 .audit-anatomy {
@@ -2495,7 +2475,6 @@ h3.change-kicker {
   }
 }
 @media (max-width: 700px) {
-  .hero-instrument { margin-top: 0.4rem; }
   .instrument-main { grid-template-columns: 1fr; align-items: start; }
   .instrument-main span { max-width: none; }
   .audit-anatomy { padding: 0.85rem 0.8rem; }
@@ -2534,7 +2513,6 @@ h3.change-kicker {
 }
 
 @media print {
-  .hero-instrument,
   .audit-anatomy,
   .evidence-fact { box-shadow: none; }
 }
@@ -3259,17 +3237,6 @@ h3.change-kicker {
   .evidence-refresh-panel dl { grid-template-columns: 1fr; }
   .evidence-refresh-panel .refresh-link { white-space: normal; }
   .evidence-refresh-panel .refresh-actions { align-items: flex-start; }
-  .hero-instrument .evidence-refresh-summary {
-    gap: 0.55rem;
-    margin-top: 0.65rem;
-    padding-top: 0.65rem;
-  }
-  .hero-instrument .evidence-refresh-summary .refresh-count { font-size: 1.8rem; }
-  .hero-instrument .evidence-refresh-summary p { font-size: 0.76rem; }
-  .hero-instrument .evidence-refresh-ribbon {
-    padding: 0.32rem 0.45rem;
-    font-size: 0.68rem;
-  }
 }
 
 /* ── Hub board grammar (docs/experience.md) ──────────────────────────

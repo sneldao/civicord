@@ -9,7 +9,7 @@ import KenyaThumb from "../components/KenyaThumb.astro";
 import MobileEssentials from "../components/MobileEssentials.astro";
 import ScrollReveal from "../components/ScrollReveal.astro";
 import WebMCP from "../components/WebMCP.astro";
-import { REFRESH_TOTALS, refreshDateLabel, refreshStatusLabel } from "../lib/refresh";
+import { REFRESH_TOTALS, refreshDateLabel } from "../lib/refresh";
 import { pickLeadWalkback, scopeExplanation, type WalkbackFate } from "../lib/walkback";
 import "../styles/global.css";
 import constituenciesRaw from "../data/constituencies.json";
@@ -44,14 +44,6 @@ const gone = audited.filter((w) => GONE_CLASSES.includes(w.audit?.statusClass ??
 const livePct = audited.length ? pct(live.length, audited.length) : 0;
 const randomIds = candidates.map((c) => c.id);
 
-const refreshTransitions = Object.entries(REFRESH_TOTALS.transitionCounts)
-  .map(([transition, count]) => {
-    const [prior = "", current = ""] = transition.split(" -> ");
-    return { prior, current, count };
-  })
-  .filter((row) => row.prior !== row.current)
-  .sort((a, b) => b.count - a.count);
-const leadRefreshTransition = refreshTransitions[0];
 const refreshCheckedLabel = refreshDateLabel();
 
 const lead = pickLeadWalkback(claimDiffsRaw as { byPerson?: Record<string, any> }, candidates);
@@ -102,48 +94,13 @@ const scopeText = structural && lead?.afterText
           and what disappeared.
         </p>
         <p class="tagline door-support muted">
-          Free to read, openly licensed, every claim sourced. The UK is the first dataset; Kenya is starting.
-        </p>
-        <p class="door-region-line">
-          <a href="/kenya">New: Kenya 2027. Check a campaign link →</a>
+          Free to read, openly licensed, every claim sourced.
         </p>
         <div class="door-cta" role="group" aria-label="Start with the record">
           <a class="btn-primary" href="#walkback-lead">See one disappearance</a>
           <a class="btn-ghost" href="/browse">Open the ledger</a>
         </div>
       </div>
-      <aside class="hero-instrument" aria-label="Audit at a glance" data-motion-evidence>
-        <p class="instrument-kicker">September 2026 audit</p>
-        <div class="instrument-main">
-          <b><span>{livePct}%</span></b>
-          <span>of audited URLs returned a successful HTTP response</span>
-        </div>
-        <div class="instrument-meter" aria-hidden="true">
-          <span style={`--final-w:${livePct}%`}></span>
-        </div>
-        <div class="instrument-grid">
-          <div><b>{gone.length.toLocaleString("en-GB")}</b><span>unreachable</span></div>
-          <div><b>{redirected.length.toLocaleString("en-GB")}</b><span>redirected</span></div>
-        </div>
-        <p class="instrument-note">A response is not proof that campaign content survived.</p>
-        <div class="evidence-refresh-summary" aria-label="December operational refresh">
-          <div>
-            <p class="evidence-refresh-kicker">{refreshCheckedLabel} operational refresh</p>
-            {leadRefreshTransition && (
-              <div class="evidence-refresh-ribbon">
-                <span>{refreshStatusLabel(leadRefreshTransition.prior)}</span>
-                <i>→</i>
-                <span>{refreshStatusLabel(leadRefreshTransition.current)}</span>
-                <small>{leadRefreshTransition.count.toLocaleString("en-GB")} rows</small>
-              </div>
-            )}
-          </div>
-          <div>
-            <div class="refresh-count"><span>{REFRESH_TOTALS.changedRows.toLocaleString("en-GB")}</span></div>
-            <p>of {REFRESH_TOTALS.subjectRows.toLocaleString("en-GB")} candidate rows changed fetch state in the distributed December pass. Operational evidence, not yet the canonical audit.</p>
-          </div>
-        </div>
-      </aside>
     </header>
 
     <main id="main" tabindex="-1">
@@ -185,6 +142,18 @@ const scopeText = structural && lead?.afterText
         <p id="walkback-lead">No deleted sentence is stored in this snapshot.</p>
       )}
 
+      <section class="audit-strip" aria-label="Audit at a glance" data-reveal>
+        <p class="audit-strip-main">
+          <b>{livePct}%</b> of {audited.length.toLocaleString("en-GB")} audited URLs responded in September 2026
+          <span class="muted">· {gone.length.toLocaleString("en-GB")} unreachable · {redirected.length.toLocaleString("en-GB")} redirected — a response is not proof campaign content survived.</span>{" "}
+          <a href="/uk">The audit anatomy, on the UK hub ↗</a>
+        </p>
+        <p class="audit-strip-refresh muted">
+          {refreshCheckedLabel} operational refresh: {REFRESH_TOTALS.changedRows.toLocaleString("en-GB")} of {REFRESH_TOTALS.subjectRows.toLocaleString("en-GB")} candidate rows changed fetch state — operational evidence, not yet the canonical audit.
+          <a href="/steward">Roster digest ↗</a>
+        </p>
+      </section>
+
       <section class="browse-cta" aria-label="Search and browse the ledger" data-reveal>
         <div class="search-hero" role="search">
           <input
@@ -207,13 +176,6 @@ const scopeText = structural && lead?.afterText
         </div>
       </section>
 
-      <section class="audit-pointer" aria-label="The audit, on the UK hub" data-reveal>
-        <p class="evidence-kicker">The audit, made legible</p>
-        <p>
-          {audited.length.toLocaleString("en-GB")} campaign addresses, four technical classes, one redirect fork —
-          the full anatomy lives on the <a href="/uk">UK hub</a>, next to the seats and parties it describes.
-        </p>
-      </section>
 
       <EvidenceContext />
 
