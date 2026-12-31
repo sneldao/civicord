@@ -65,21 +65,21 @@ const fmtBytes = (n: number) => n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)} 
         </p>
 
         <h2>Artifacts</h2>
-        <table>
+        <table class="release-table">
           <thead>
             <tr><th scope="col">Artifact</th><th scope="col">Schema</th><th scope="col">Hash and size</th><th scope="col">Coverage</th></tr>
           </thead>
           <tbody>
             {release.artifacts.map((artifact: any) => (
               <tr>
-                <td>
+                <td data-label="Artifact">
                   <a href={artifact.path}><b>{artifact.title}</b></a><br />
                   <span class="muted">{artifact.role}</span><br />
                   <span class="muted">{artifact.license}</span>
                 </td>
-                <td><code>{artifact.schema}</code></td>
-                <td><code>{artifact.sha256}</code><br /><span class="muted">{fmtBytes(artifact.bytes)}</span></td>
-                <td>
+                <td data-label="Schema"><code>{artifact.schema}</code></td>
+                <td data-label="Hash and size"><code>{artifact.sha256}</code><br /><span class="muted">{fmtBytes(artifact.bytes)}</span></td>
+                <td data-label="Coverage">
                   {Object.entries(artifact.coverage ?? {}).filter(([key]) => key !== "note").map(([key, value]) => (
                     <span><code>{key}</code>: {typeof value === "object" ? <code>{JSON.stringify(value)}</code> : String(value)}<br /></span>
                   ))}
@@ -107,6 +107,32 @@ const fmtBytes = (n: number) => n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)} 
         </ul>
       </article>
     </main>
+
+    <style>
+      .release-table { table-layout: fixed; }
+      .release-table th, .release-table td { overflow-wrap: anywhere; }
+      .release-table code { overflow-wrap: anywhere; word-break: break-word; white-space: normal; }
+      .release-table th:nth-child(1) { width: 26%; }
+      .release-table th:nth-child(2) { width: 20%; }
+      .release-table th:nth-child(3) { width: 22%; }
+      .release-table th:nth-child(4) { width: 32%; }
+      @media (max-width: 700px) {
+        .release-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+        .release-table, .release-table tbody, .release-table tr, .release-table td { display: block; width: 100%; }
+        .release-table tr { border: 1.5px solid var(--rule); border-radius: 6px; margin: 0 0 0.6rem; background: rgba(255,255,255,0.55); overflow: hidden; }
+        .release-table td { border-bottom: 1px solid var(--rule); }
+        .release-table td:last-child { border-bottom: 0; }
+        .release-table td::before {
+          content: attr(data-label);
+          display: block;
+          font-size: 0.62rem;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          color: var(--muted);
+          margin-bottom: 0.15rem;
+        }
+      }
+    </style>
 
     <footer>
       <p>
