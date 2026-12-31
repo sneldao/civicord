@@ -4,21 +4,33 @@ Infrastructure and deployment notes for Civicord. This doc is **internal** —
 it's safe to commit (no secrets), but unlike `architecture.md` /
 `onchain-plan.md` it documents *how we run* the project rather than what it is.
 
-Last updated: 2026-12-31 UTC — **Evidence-led homepage deployed**.
-Canonical Cloudflare Pages deployment `1dc326ea.civicord.pages.dev`
-(source commit `d3f25e9`), built in Daytona with
-`PUBLIC_CONVEX_URL=…fleet-barracuda-329…` and deployed manually with
+Last updated: 2026-12-31 UTC — **Public wayfinding and correction-journey
+coherence pass deployed**. Canonical Cloudflare Pages deployment
+`3e2c3a32.civicord.pages.dev` (source commit `a7ad9eb`), built in Daytona
+with `PUBLIC_CONVEX_URL=…fleet-barracuda-329…` and deployed manually with
 wrangler 4.177.0 after a `wrangler whoami` check for `ungethe@gmail.com` /
-`e7383c0c…`. Pre-deploy: astro check clean, 5,417 pages, 108,533 internal
-links with 0 broken, OG 0/650 missing. Live-verified on
-`https://civicord.pages.dev`: homepage headline/search/exhibit/coverage
-markers, `/about/`, `/uk/`, `/methodology/`, candidate records `41763` and
-`55924`, `/browse/`, `/watch/`, `/api/summary.json`,
-`/api/candidates/41763.json`, `/search-index.json`, constituency OG and
-`robots.txt`; the deployed Watchroom bundle references production Convex.
+`e7383c0c…`. Pre-deploy: astro check 0 errors, 5,418 pages, 144,087 internal
+links with 0 broken, OG 0/650 missing, API 0 missing; final CI green with
+26/26 smoke checks. Live-verified on `https://civicord.pages.dev`: homepage
+six-destination navigation and task routing, `/correct/`, `/review/` with the
+maintainer disclosure, `/browse/` including a `?sig=transformed` deep link,
+candidate record `41763`, `/kenya/`, `/uk/`, `/themes/`,
+`/api/corrections?all=1`, `/api/corrections/decisions`,
+`/api/summary.json`, `/api/candidates/41763.json`, `/search-index.json`,
+constituency OG and `robots.txt`; mobile checks at 390px found no horizontal
+overflow, the first Browse result around y=628 and Kenya's link check before
+the map. The deployed Watchroom bundle references production Convex.
 Cloudflare Pages returns 308 to the trailing-slash form for extensionless
 page routes, unlike local Astro preview — use trailing slashes or follow
 redirects when smoke-testing production.
+
+Prior same day: `1dc326ea` — **evidence-led homepage deployed**
+(source commit `d3f25e9`). Pre-deploy: 5,417 pages and 108,533 internal
+links with 0 broken. Live-verified: homepage headline/search/exhibit/coverage
+markers, `/about/`, `/uk/`, `/methodology/`, candidate records `41763` and
+`55924`, `/browse/`, `/watch/`, `/api/summary.json`,
+`/api/candidates/41763.json`, `/search-index.json`, constituency OG and
+`robots.txt`.
 
 Prior: 2026-12-30 UTC — `c1650331` — **landing polish deployed**
 (source commit `021d198`), built locally and deployed manually with
@@ -70,7 +82,7 @@ documentation is [deweb-mirror.md](deweb-mirror.md).
 
 | Layer | Service | Notes |
 | --- | --- | --- |
-| Frontend (5,417 pages incl. candidate reply pages + API JSON + 650 OG SVGs) | Cloudflare Pages — project `civicord` | Live at https://civicord.pages.dev; **deployed manually** from local `frontend/dist` with `wrangler pages deploy` (see below). Current deployment: `1dc326ea` (2026-12-31, evidence-led homepage; prior `c1650331` = landing polish on the canon migration) |
+| Frontend (5,418 pages incl. candidate reply pages + API JSON + 650 OG SVGs) | Cloudflare Pages — project `civicord` | Live at https://civicord.pages.dev; **deployed manually** from `frontend/dist` with `wrangler pages deploy` after a Daytona build (see below). Current deployment: `3e2c3a32` (2026-12-31, public wayfinding/corrections coherence; prior `1dc326ea` = evidence-led homepage) |
 | Data snapshots | Cloudflare R2 — bucket `civicord-data` (account e738) | Served same-origin at `/data/*` by `frontend/public/_worker.js` (5-min cache) |
 | Legacy/unused | Vercel (`civicord.vercel.app`) | `vercel.json` still present; superseded by Pages — delete when confident |
 | Future | VPS available for pipeline cron + FastAPI search API | Not yet used |
@@ -408,7 +420,7 @@ R2 snapshot at `https://civicord.pages.dev/data/candidates.json` → committed
 - **Self-hosted MCP server (`mcp/`, 2026-10-20 — local, not deployed):** `cd mcp && npm install && npm start` → `http://127.0.0.1:8787/mcp`, with a browser MCP client at `GET /` and a plain-text description at `GET /about`. Streamable HTTP, protocol `2025-11-25`, seven read-only tools, `Origin` allowlist (`ALLOWED_ORIGINS`, loopback always allowed), binds `127.0.0.1` unless `HOST` says otherwise. Contract checks: `npm run check`, run in CI as the `mcp` job. Deliberately undeployed — see [hackathons.md](hackathons.md) § Status.
 - **OG:** every `/constituencies/{slug}` now has `og:image → /og/constituencies/{slug}.svg` (`summary_large_image`, 1200×630, `image/svg+xml`) + `twitter:image` — share test: paste a seat URL in Slack/X. Origin `200`, gateway `404` (resource is `0 mcents` but Fly returns `not found` — origin is canonical; documented in Recipe).
 - **`ba8efa8c` (2026-09-13, commit `d6d3a01`):** visitor-polish deploy — "responding" semantics, guided homepage paths, Copy citation, `#evidence`/`#verification`/`#agent-view` deep links, results-first `/browse`. Verified live: homepage + `/candidates/5693` markers, `GET /api/ens?id=5693` live `eth_call` (Sepolia), `GET /api/summary` 200.
-- **Pages deployment log:** `1dc326ea` (current — evidence-led broadsheet homepage live, Dec 2026, commit `d3f25e9`: verified Georgia Gould exhibit, direct search, corrected audit denominators, About/licensing; 5,417 pages and 108,533 internal links with 0 broken before deploy), `c1650331` (landing polish), `86c80889` (experience-canon migration), `b20692a7` (evidence-led UX redesign live, Nov 2026: homepage audit anatomy/research fork, constituency dossiers, candidate address autopsies, compressed TapeOut verification; verified 5,412 pages and 93,096 internal links with 0 broken before deploy), `979b8859` (first TapeOut mirror panel live, Nov 2026), `4a4ce5af` (claim-review endpoints live, Nov 2026), `abf2f34a` (Oct snapshot live, ~49% responding; `09768d2c` had remote-fetch clobbered the merged file and was redeployed), `66caa91c` (CORRECTIONS_KV bound + `/review` queue surface), `b3efdcbc` (claim-flow MVP + exhibit homepage, commit `c506d87`, roughly 5.4k pages), `3b79fecf` (exhibit-led homepage), `b39827f2` (consistent interaction tier), `c1804fad` (region-agnostic landing), then the Sep gateway-era deploys `68950dd3`, `aeab68ad`, `266a570d`, `5e5ab5a0`. The `34M`/`4342`-file numbers in this historical section describe the Sep 11 gateway-era build, not the current reply-page build shape summarized in Hosting topology. Pre-gateway deploys were `ce51b262` / `61556895`.
+- **Pages deployment log:** `3e2c3a32` (current — public wayfinding/corrections coherence live, Dec 2026, commit `a7ad9eb`: six-label navigation, `/correct`, evidence-first records, progressive Browse filters, Kenya/UK orientation; 5,418 pages and 144,087 internal links with 0 broken before deploy), `1dc326ea` (evidence-led broadsheet homepage live, Dec 2026, commit `d3f25e9`: verified Georgia Gould exhibit, direct search, corrected audit denominators, About/licensing; 5,417 pages and 108,533 internal links with 0 broken before deploy), `c1650331` (landing polish), `86c80889` (experience-canon migration), `b20692a7` (evidence-led UX redesign live, Nov 2026: homepage audit anatomy/research fork, constituency dossiers, candidate address autopsies, compressed TapeOut verification; verified 5,412 pages and 93,096 internal links with 0 broken before deploy), `979b8859` (first TapeOut mirror panel live, Nov 2026), `4a4ce5af` (claim-review endpoints live, Nov 2026), `abf2f34a` (Oct snapshot live, ~49% responding; `09768d2c` had remote-fetch clobbered the merged file and was redeployed), `66caa91c` (CORRECTIONS_KV bound + `/review` queue surface), `b3efdcbc` (claim-flow MVP + exhibit homepage, commit `c506d87`, roughly 5.4k pages), `3b79fecf` (exhibit-led homepage), `b39827f2` (consistent interaction tier), `c1804fad` (region-agnostic landing), then the Sep gateway-era deploys `68950dd3`, `aeab68ad`, `266a570d`, `5e5ab5a0`. The `34M`/`4342`-file numbers in this historical section describe the Sep 11 gateway-era build, not the current reply-page build shape summarized in Hosting topology. Pre-gateway deploys were `ce51b262` / `61556895`.
 - **Interaction-tier consistency (`b39827f2`, commit `c7040a4`):** ⌘K palette now on **all six** page templates (was 3), PeekSheet on candidate pages (seat hex peeks in place via `civicord:peek` event; explicit nav buttons unchanged), AgentView MCP + subgraph snippets are click-to-copy with the shared `copied ✓` feedback, kbd hints (`⌘K` / `/` / `Esc`) on index, seat, cohort + methodology pages. CSS purely additive (`+25/−0` incl. unscoped `.toolbar-hint kbd` / `.browse-hint kbd` / `.copyable`). Build `3031` html + `652` api + `650` deeds unchanged. Verified live `2026-09-12`: palette+hint on methodology/cohorts, peek on candidates, copyable + hint on seats, gateway `api/summary 200` free + metered `402` intact.
 - **Landing reframe (`c1804fad`, commit `56c9436`):** mission-first hero, no-JS `Region: UK · genesis` picker, `UK · genesis` dataset badge, static decay line (`April 2025 → Sept 2026 · 64% live`), infra-homage strip (registry `0x0895…2aa9` / resolver `0x340d…ee67` / subgraph `QmUcjfa…` / gateway `civicord-aieyq`), *“Built for one election. Designed for any.”* region section → `github.com/sneldao/civicord/issues`, public-good footer. **Additive only:** `global.css` is `+189/−0` with no existing selector touched, `HalftoneHexMap.astro` copy only, no route/data/component renamed — the `?constituency=` gateway contract is unchanged. Verified `23:45`: landing `200` with all markers, `/api/summary.json` `200`, `/api/constituencies/st-ives` `200`, `/og/constituencies/st-ives.svg` `200`, `/constituencies/ynys-mon` `200`, `/browse` `200`, `/methodology` `200`, gateway `api/summary 200` free + `api/constituencies/st-ives 402` (`2000`). Verify:
   ```bash

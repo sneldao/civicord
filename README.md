@@ -16,22 +16,23 @@ web-monitoring and the Library of Congress's Elections Web Archive — see
 
 ## Status
 
-**2026-12-31 UTC · Public wayfinding and correction-journey coherence pass.**
-The public surface now uses one navigation vocabulary — Archive, Findings,
-Changes, Corrections, Methodology, About — with mobile essentials reduced to
-Archive, Findings, Changes, Correct and Jump. `/correct` is the
-audience-neutral correction orientation; `/claim` remains candidate- and
-agent-specific; `/review` leads with the public queue and keeps maintainer
-token controls inside a maintainer sign-in disclosure. Candidate records put
-before/after evidence and correction ahead of operational diagnostics,
-secondary actions move into overflow, and local storage is labelled “Save on
-device” rather than “Follow”. Browse opens as the Archive with search/status
-primary and advanced comparison filters collapsed; Kenya leads with
-campaign-link checking and UK findings use a semantic heading. Verification:
-92/92 focused tests, astro check 0 errors, 5,418 pages, 144,085 internal
-links clean, OG 0/650 missing, API 0 missing, plus ego-browser checks at
-mobile and desktop widths. Deployment is the manual Pages flow in
-[docs/ops.md](docs/ops.md).
+**2026-12-31 UTC · Public wayfinding and correction-journey coherence pass
+deployed** (`3e2c3a32.civicord.pages.dev`, source commit `a7ad9eb`). The
+public surface now uses one navigation vocabulary — Archive, Findings,
+Changes, Corrections, Methodology, About — including the homepage, with
+mobile essentials reduced to Archive, Findings, Changes, Correct and Jump.
+`/correct` is the audience-neutral correction orientation; `/claim` remains
+candidate- and agent-specific; `/review` leads with the public queue and
+keeps maintainer token controls inside a maintainer sign-in disclosure.
+Candidate records put before/after evidence and correction ahead of
+operational diagnostics, secondary actions move into overflow, and local
+storage is labelled “Save on device” rather than “Follow”. Browse opens as
+the Archive with search/status primary and advanced comparison filters
+collapsed; Kenya leads with campaign-link checking and UK findings use a
+semantic heading. Verification: 92/92 focused tests, astro check 0 errors,
+5,418 pages, 144,087 internal links clean, OG 0/650 missing, API 0 missing,
+CI 26/26 smoke checks, and live ego-browser checks at mobile and desktop
+widths. Manual Pages deploy per [docs/ops.md](docs/ops.md).
 
 **2026-12-31 UTC · Evidence-led homepage rebuilt and deployed**
 (`1dc326ea.civicord.pages.dev`, source commit `d3f25e9`). The front door now
