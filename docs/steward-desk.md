@@ -25,7 +25,9 @@
 > events, with production class totals and full-text search smoke-tested.
 > `thepapajams@gmail.com` is the Convex team/login context; the production
 > WorkOS steward seat is separate and belongs to `papaandthejimjams@gmail.com`.
-> The earlier unverified `thepapajams` steward invite is inactive. Convex
+> The production AuthKit JWT template carries `email`, `email_verified` and
+> `name`, so future maintainer-seeded email invites can self-claim. The
+> earlier unverified `thepapajams` steward invite is inactive. Convex
 > remains a disposable derived index; `frontend/src/data/morning-ledger.json`
 > remains canonical. Local development selection lives only in ignored env
 > files; no tokens or admin keys are committed.

@@ -37,12 +37,14 @@ activity, and remained visible to unauthenticated public queries. Token
 refresh was verified: after the short-lived access token aged out,
 `/api/auth/token` returned a fresh token and updated the sealed HttpOnly
 session cookie. The earlier unverified `thepapajams@gmail.com` invite is
-inactive. Important operational caveat: the current WorkOS access token does
-not carry an email claim, so email-based self-claiming cannot bind seats;
-bind a maintainer by subject with internal `stewards:upsertSteward` using the
-`user.id` returned by `/api/auth/session`, then rerun it if an unbound email
-invite duplicate needs repair. `thepapajams@gmail.com` remains the Convex
-team/login context, distinct from the WorkOS steward email.
+inactive. The production AuthKit JWT template now includes `email`,
+`email_verified` and `name`; the `email` claim was observed in a refreshed
+production access token. Future maintainer-seeded email invites can therefore
+use the self-claim path. Internal `stewards:upsertSteward` remains the repair
+and manual-binding path; rerunning it also removes unbound duplicate invite
+scaffolding while preserving the subject-bound row used by review history.
+`thepapajams@gmail.com` remains the Convex team/login context, distinct from
+the WorkOS steward email.
 
 The deployed static artifact is `frontend/dist` locally (about 185MB). The
 Daytona sandbox used for final verification (`civicord-roadmap-check`) and

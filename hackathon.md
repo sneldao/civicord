@@ -102,7 +102,10 @@ enforces steward-only writes. The first authenticated maintainer write on the
 Alan Cook evidence row saved publicly as revision 1 with workflow
 `waiting-recheck`, disposition `uncertain` and follow-up `repeat-fetch`;
 unauthenticated public queries expose the same state and append-only history.
-Access-token refresh and duplicate-seat repair were also verified
+Access-token refresh and duplicate-seat repair were also verified. The
+production AuthKit JWT template was then configured with `email`,
+`email_verified` and `name`; a refreshed production token carried the email
+claim needed for future maintainer-seeded invite self-claiming
 (`frontend/public/auth-workos.mjs`, `frontend/convex/auth.config.ts`,
 `frontend/convex/reviewOps.ts`, `frontend/convex/stewards.ts`,
 `frontend/src/scripts/watchroom.ts`).
