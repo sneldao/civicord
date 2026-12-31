@@ -13,9 +13,11 @@
 >
 > **2026-12-31 update:** this is now a historical Week 1 execution record,
 > not the current implementation status. The steward write path described as
-> upcoming below is implemented in source, but production steward writes are
-> still gated on Convex redeploy/authentication and WorkOS production secrets.
-> Use [steward-desk.md](steward-desk.md) and [ops.md](ops.md) for current state.
+> upcoming below is live in production: WorkOS AuthKit sign-in, a bound
+> maintainer seat, public triage mutation, revisioned append-only history and
+> token refresh were verified end-to-end. Realtime presence, the video demo
+> and social launch remain separate unfinished launch work. Use
+> [steward-desk.md](steward-desk.md) and [ops.md](ops.md) for current state.
 
 ## Event facts
 

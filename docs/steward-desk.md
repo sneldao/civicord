@@ -1,26 +1,32 @@
 # Steward Desk and Watchroom — operational layer plan
 
-> Status 2026-12-31: the Watchroom write path is implemented in the frontend
-> and Convex source: WorkOS sign-in, maintainer-seeded steward seats, public
-> triage state, optimistic revision checks and append-only operational history.
-> It still requires a Convex production schema/function redeploy and an
-> authenticated end-to-end steward test before it is considered live. Convex is
-> a derived operational layer — never the canonical evidence store.
+> Status 2026-12-31: the Watchroom write path is live in production. Convex
+> production `fleet-barracuda-329` has the steward schema/functions; WorkOS
+> AuthKit production sign-in is configured on Cloudflare Pages; the active
+> maintainer seat is bound to the verified WorkOS subject for
+> `papaandthejimjams@gmail.com`; and the first public triage write was verified
+> end-to-end as revision 1 on the Alan Cook evidence row. Token refresh,
+> signed-in steward UI, public activity history and unauthenticated public
+> reads were all checked. Presence, notifications, multi-organisation seats and
+> a broader steward roster still do not exist. Convex is a derived operational
+> layer — never the canonical evidence store.
 >
 > Implementation state: `/watch` renders the committed static evidence rows
 > first, then progressively upgrades to the derived Convex index for
 > provenance, class counts, full-text search and reactive pagination. If Convex
 > is missing, unreachable or slow, the static snapshot remains usable.
 > Signed-out visitors keep the public evidence and any shared triage state
-> read-only; notifications still do not exist.
+> read-only.
 >
-> Convex state: the owner has confirmed `thepapajams@gmail.com` as the intended
-> account and team `papa-jams-17d93` as the Civicord boundary. Project
+> Convex state: team `papa-jams-17d93` is the Civicord boundary. Project
 > `civicord` has both a cloud development deployment and production deployment
 > `fleet-barracuda-329` at `https://fleet-barracuda-329.convex.cloud`. The same
 > immutable December snapshot was imported into production: 598 evidence
 > events, with production class totals and full-text search smoke-tested.
-> Convex remains a disposable derived index; `frontend/src/data/morning-ledger.json`
+> `thepapajams@gmail.com` is the Convex team/login context; the production
+> WorkOS steward seat is separate and belongs to `papaandthejimjams@gmail.com`.
+> The earlier unverified `thepapajams` steward invite is inactive. Convex
+> remains a disposable derived index; `frontend/src/data/morning-ledger.json`
 > remains canonical. Local development selection lives only in ignored env
 > files; no tokens or admin keys are committed.
 

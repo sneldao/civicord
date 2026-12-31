@@ -4,7 +4,55 @@ Infrastructure and deployment notes for Civicord. This doc is **internal** —
 it's safe to commit (no secrets), but unlike `architecture.md` /
 `onchain-plan.md` it documents *how we run* the project rather than what it is.
 
-Last updated: 2026-12-31 UTC — **Public wayfinding and correction-journey
+Last updated: 2026-12-31 UTC — **public evidence workflows and production
+steward writes deployed**. Canonical Cloudflare Pages deployment
+`c7fc1b9b.civicord.pages.dev` (source commit `3d90738`; feature chain
+`a1bb8f1`, `4e09f16`, `d2e69ce`, `3d90738`), built in the retained Daytona
+verification sandbox with `PUBLIC_CONVEX_URL=…fleet-barracuda-329…` and
+deployed manually with wrangler 4.177.0 after a `wrangler whoami` check for
+`ungethe@gmail.com` / `e7383c0c…`. Final pre-deploy verification: astro check
+0 errors, 108/108 focused tests, 5,419 pages, 150,170 internal links with 0
+broken, OG 0/650 missing and API 0 missing. CI was green for every commit in
+the chain. Live HTTP verification passed 21/21 checks: homepage navigation,
+candidate evidence pack, `/research/`, `/methodology/`, `/kenya/`, `/watch/`,
+`/journalists/`, global/candidate/seat RSS feeds, election-calendar API,
+research index/manifest/artifact routes with the artifact SHA-256 matching
+the manifest, correction request/decision APIs, production WorkOS login
+redirect, and Cloudflare's expected 308s for extensionless page routes.
+Browser verification passed evidence-pack copy, Kenya payment warnings in
+English and Kiswahili, Watchroom live pagination/search, signed-in steward
+controls, revisioned public activity, and no horizontal overflow at 1440px or
+390px on the checked surfaces.
+
+Convex production `fleet-barracuda-329` was redeployed with steward tables,
+public triage reads, steward-gated `setReviewState`, revision history and
+seat management. Cloudflare Pages has the production WorkOS AuthKit secrets
+(no secret values in repo); `convex.json` declares the production redirect,
+CORS and homepage. The operator signed in through WorkOS as
+`papaandthejimjams@gmail.com`; the active maintainer row is bound to WorkOS
+subject `user_01MB74NHV2AHDBEXSYBPWF0VHF`. The first production steward write
+on Alan Cook row `109131:daddd4da30b8` saved publicly as revision 1
+(`waiting-recheck` / `uncertain` / `repeat-fetch`), appeared in public
+activity, and remained visible to unauthenticated public queries. Token
+refresh was verified: after the short-lived access token aged out,
+`/api/auth/token` returned a fresh token and updated the sealed HttpOnly
+session cookie. The earlier unverified `thepapajams@gmail.com` invite is
+inactive. Important operational caveat: the current WorkOS access token does
+not carry an email claim, so email-based self-claiming cannot bind seats;
+bind a maintainer by subject with internal `stewards:upsertSteward` using the
+`user.id` returned by `/api/auth/session`, then rerun it if an unbound email
+invite duplicate needs repair. `thepapajams@gmail.com` remains the Convex
+team/login context, distinct from the WorkOS steward email.
+
+The deployed static artifact is `frontend/dist` locally (about 185MB). The
+Daytona sandbox used for final verification (`civicord-roadmap-check`) and
+the accidental short-lived verification sandbox were both deleted after use;
+the temporary prior `dist` backup was removed. Cloudflare Pages still returns
+308 to the trailing-slash form for extensionless page routes, unlike local
+Astro preview — use trailing slashes or follow redirects when smoke-testing
+production.
+
+Prior same day: `3e2c3a32` — **public wayfinding and correction-journey
 coherence pass deployed**. Canonical Cloudflare Pages deployment
 `3e2c3a32.civicord.pages.dev` (source commit `a7ad9eb`), built in Daytona
 with `PUBLIC_CONVEX_URL=…fleet-barracuda-329…` and deployed manually with
@@ -82,7 +130,7 @@ documentation is [deweb-mirror.md](deweb-mirror.md).
 
 | Layer | Service | Notes |
 | --- | --- | --- |
-| Frontend (5,418 pages incl. candidate reply pages + API JSON + 650 OG SVGs) | Cloudflare Pages — project `civicord` | Live at https://civicord.pages.dev; **deployed manually** from `frontend/dist` with `wrangler pages deploy` after a Daytona build (see below). Current deployment: `3e2c3a32` (2026-12-31, public wayfinding/corrections coherence; prior `1dc326ea` = evidence-led homepage) |
+| Frontend (5,419 pages incl. candidate reply pages + API JSON + 650 OG SVGs) | Cloudflare Pages — project `civicord` | Live at https://civicord.pages.dev; **deployed manually** from `frontend/dist` with `wrangler pages deploy` after a Daytona build (see below). Current deployment: `c7fc1b9b` (2026-12-31, public evidence workflows + steward auth; prior `3e2c3a32` = public wayfinding/corrections coherence) |
 | Data snapshots | Cloudflare R2 — bucket `civicord-data` (account e738) | Served same-origin at `/data/*` by `frontend/public/_worker.js` (5-min cache) |
 | Legacy/unused | Vercel (`civicord.vercel.app`) | `vercel.json` still present; superseded by Pages — delete when confident |
 | Future | VPS available for pipeline cron + FastAPI search API | Not yet used |

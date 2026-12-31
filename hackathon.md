@@ -8,17 +8,18 @@
 - **Frontend:** Other
 - **Convex deployment:** https://fleet-barracuda-329.convex.cloud
 - **Components:** none
-- **Partner stack:** convex, daytona
-- **Convex features:** schema, tables, indexes, full-text search, queries, mutations, realtime queries, paginated queries
-- **Auth:** none
+- **Partner stack:** convex, daytona, workos
+- **Convex features:** schema, tables, indexes, full-text search, queries, mutations, realtime queries, paginated queries, WorkOS AuthKit authentication
+- **Auth:** WorkOS AuthKit
 - **AI models:** none
 - **Started:** 2026-09-07T20:52:17Z
-- **Last updated:** 2026-12-15T23:04:16Z
+- **Last updated:** 2026-12-31T23:02:49Z
 
 ## Partner evidence
 
-- **Convex:** schema, tables, indexes, full-text search, internal import mutations, public queries, reactive paginated browser subscriptions (`frontend/convex/schema.ts`, `frontend/convex/evidenceOps.ts`, `frontend/scripts/import-evidence-ops-convex.mjs`, `frontend/src/scripts/watchroom.ts`)
+- **Convex:** schema, tables, indexes, full-text search, internal import mutations, public queries, reactive paginated browser subscriptions, steward-gated public triage mutations and append-only operational history (`frontend/convex/schema.ts`, `frontend/convex/evidenceOps.ts`, `frontend/convex/reviewOps.ts`, `frontend/convex/stewards.ts`, `frontend/scripts/import-evidence-ops-convex.mjs`, `frontend/src/scripts/watchroom.ts`)
 - **Daytona:** build tooling, reproducible isolated frontend verification and private preview sandboxes with restricted egress, lifecycle policies, labels and spot capacity (`frontend/scripts/verify-daytona.mjs`, `frontend/package.json`)
+- **WorkOS:** production AuthKit hosted sign-in, sealed HttpOnly session cookie, access-token refresh, steward seat binding and Convex custom-JWT authentication (`frontend/public/auth-workos.mjs`, `frontend/convex/auth.config.ts`, `frontend/convex.json`, `frontend/convex/stewards.ts`)
 
 ## Log
 
@@ -81,3 +82,37 @@ Live verification on https://civicord.pages.dev returned 200 for `/`,
 reactively, paginated 60 → 120 rows, filtered the 34-row domain-signal class,
 returned the Ammar Waraich search row, and showed no horizontal overflow at
 desktop or 390px mobile widths.
+
+### 2026-12-31 - a1bb8f1…3d90738
+Shipped the task-shaped public evidence batch: citation-ready candidate
+evidence packs, account-free RSS evidence feeds, an election-window capture
+calendar, versioned and checksummed research releases, correction-resolution
+visibility, and Kenya payment-aware checking with revocation semantics,
+published processor/payee expectations and English/Kiswahili recipient-
+confirmation warnings (`frontend/src/lib/evidence-pack.ts`,
+`frontend/src/lib/feeds.ts`, `frontend/src/data/election-calendar.json`,
+`frontend/src/data/research-release.json`, `frontend/src/pages/research.astro`,
+`frontend/src/pages/kenya.astro`).
+
+Completed the steward write path in production. WorkOS AuthKit production
+sign-in is configured through the Pages worker with a sealed HttpOnly session
+and refresh-token exchange; Convex production validates the WorkOS JWT,
+binds steward seats by verified subject, exposes public triage state and
+enforces steward-only writes. The first authenticated maintainer write on the
+Alan Cook evidence row saved publicly as revision 1 with workflow
+`waiting-recheck`, disposition `uncertain` and follow-up `repeat-fetch`;
+unauthenticated public queries expose the same state and append-only history.
+Access-token refresh and duplicate-seat repair were also verified
+(`frontend/public/auth-workos.mjs`, `frontend/convex/auth.config.ts`,
+`frontend/convex/reviewOps.ts`, `frontend/convex/stewards.ts`,
+`frontend/src/scripts/watchroom.ts`).
+
+Verified the production build remotely in Daytona at the final source commit:
+astro check 0 errors, 108/108 focused tests, 5,419 pages, 150,170 internal
+links with 0 broken links, OG 0/650 missing and API 0 missing. The deployed
+bundle references production Convex only. Live browser and HTTP verification
+covered evidence-pack copy, Kenya payment warnings, research-release hashes,
+RSS/API artifacts, WorkOS redirect/session/refresh, live pagination/search,
+signed-in steward controls, revisioned public activity and desktop/mobile
+overflow. The final artifact was deployed as `c7fc1b9b.civicord.pages.dev`.
+Daytona sandboxes used for the verification were deleted after use.
