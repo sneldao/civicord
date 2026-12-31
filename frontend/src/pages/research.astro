@@ -43,7 +43,7 @@ const fmtBytes = (n: number) => n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)} 
 
       <article data-reveal>
         <h2>Current release</h2>
-        <p>
+        <p class="release-core">
           <b>{release.title}</b><br />
           Release ID: <code>{release.releaseId}</code><br />
           Manifest schema: <code>{release.schema}</code><br />
@@ -109,6 +109,7 @@ const fmtBytes = (n: number) => n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)} 
     </main>
 
     <style>
+      .release-core code { overflow-wrap: anywhere; word-break: break-word; }
       .release-table { table-layout: fixed; }
       .release-table th, .release-table td { overflow-wrap: anywhere; }
       .release-table code { overflow-wrap: anywhere; word-break: break-word; white-space: normal; }
