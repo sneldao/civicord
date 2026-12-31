@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import { ClientRouter } from "astro:transitions";
+import { auditSummary, coverage } from "../lib/audit-summary";
 import { cohortStats, statusCohorts } from "../lib/cohorts";
 import HalftoneHexMap from "../components/HalftoneHexMap.astro";
 import RegionPicker from "../components/RegionPicker.astro";
@@ -17,20 +18,24 @@ try {
   if (arr.length) constituencies = arr;
 } catch {}
 const constituenciesForSearch = constituencies.map((c) => ({ slug: c.slug, name: c.name }));
-const seatsNoSites = constituencies.filter((c) => c.stats?.sites === 0).length;
+const seatCoverage = coverage(constituencies);
+const seatsNoSites = seatCoverage.total - seatCoverage.represented;
 
 const all = await getCollection("candidates");
 const candidates = all.map((e) => e.data).sort((a, b) => a.name.localeCompare(b.name));
 const websites = candidates.flatMap((c) => c.websites);
-const audited = websites.filter((w) => w.audit);
-const live = audited.filter((w) => w.audit?.statusClass === "live");
-const redirected = audited.filter((w) => w.audit?.redirected);
+const { audited, live, gone, redirected, liveAndRedirected, uniqueAudited, uniqueGone } =
+  auditSummary(websites);
 const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);
-const GONE_CLASSES = ["dns_error", "connection_error"];
-const gone = audited.filter((w) => GONE_CLASSES.includes(w.audit?.statusClass ?? ""));
-const liveAndRedirected = live.filter((w) => w.audit?.redirected).length;
-const liveWithoutRedirect = audited.filter((w) => w.audit?.statusClass === "live" && !w.audit.redirected);
-const otherOutcomes = Math.max(0, audited.length - liveWithoutRedirect.length - gone.length - redirected.length);
+// Disjoint classes for the bars: redirects are assigned first, then
+// non-redirected responses, non-redirected DNS/connection failures, and
+// whatever remains.
+const liveWithoutRedirect = live.filter((w) => !w.audit?.redirected);
+const goneWithoutRedirect = gone.filter((w) => !w.audit?.redirected);
+const otherOutcomes = Math.max(
+  0,
+  audited.length - redirected.length - liveWithoutRedirect.length - goneWithoutRedirect.length,
+);
 const hostnameOf = (value: string) => {
   try { return new URL(value).hostname.replace(/^www\./, "").toLowerCase(); } catch { return ""; }
 };
@@ -49,7 +54,7 @@ const sampleOnchain =
   (candidates.filter((c) => c.onchain).length
     ? candidates.filter((c) => c.onchain)[Math.floor(candidates.filter((c) => c.onchain).length / 2)]
     : null);
-const seatsTotal = constituencies.length || 650;
+const seatsTotal = seatCoverage.total || 650;
 const lowestSeats = constituencies
   .filter((c) => c.stats?.sites >= 3)
   .sort((a, b) => a.stats.livePct - b.stats.livePct)
@@ -71,12 +76,12 @@ const randomIds = candidates.map((c) => c.id);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="UK genesis dataset: candidate campaign sites scraped April 2025, re-checked in September 2026, recorded under public names. Tap a seat on the hex map — the audit, parties and ledger react."
+      content="UK genesis dataset: candidate-linked websites scraped April 2025, re-checked in September 2026 across distinct stored addresses, recorded under public names. Tap a seat on the hex map — the audit, parties and ledger react."
     />
     <meta property="og:title" content="United Kingdom — Civicord genesis dataset" />
     <meta
       property="og:description"
-      content="UK candidate campaign sites, audited and recorded. Tap a seat; verify each claim."
+      content="UK candidate-linked websites, audited and recorded. Tap a seat; verify each claim."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary" />
@@ -108,9 +113,15 @@ const randomIds = candidates.map((c) => c.id);
         <p class="hub-kicker">United Kingdom · Genesis dataset</p>
         <div class="uk-hero-line">
           <b class="uk-hero-num">{livePctNow}%</b>
-          <h1>of audited campaign URLs responded in September 2026.</h1>
+          <h1>of candidate records linked to a responding address in September 2026.</h1>
         </div>
-        <p class="uk-hero-sub">Scraped April 2025 → audited September 2026. <b>Tap a seat.</b></p>
+        <p class="uk-hero-sub">
+          {audited.length.toLocaleString("en-GB")} candidate records across{" "}
+          {uniqueAudited.toLocaleString("en-GB")} distinct addresses ·{" "}
+          {uniqueGone.toLocaleString("en-GB")} addresses unreachable. Scraped April 2025 →
+          audited September 2026. A response is not proof campaign content survived.{" "}
+          <b>Tap a seat.</b>
+        </p>
       </section>
 
       <div class="hub-board" id="uk-board">
@@ -162,34 +173,44 @@ const randomIds = candidates.map((c) => c.id);
         </article>
 
         <section class="hub-tile uk-tile-audit" id="uk-audit-tile" aria-label="The audit">
-          <p class="hub-kicker">The audit</p>
-          <p class="uk-audit-big"><b>{audited.length.toLocaleString("en-GB")}</b><span>audited URLs · 4 classes</span></p>
-          <div class="uk-audit-rows" role="list" aria-label="Audit outcome counts">
-            <a class="uk-audit-row is-live" role="listitem" href="/cohorts/live">
+          <p class="hub-kicker" id="audit">The audit</p>
+          <p class="uk-audit-big">
+            <b>{audited.length.toLocaleString("en-GB")}</b>
+            <span>candidate records · {uniqueAudited.toLocaleString("en-GB")} distinct addresses</span>
+          </p>
+          <div class="uk-audit-rows" role="list" aria-label="Audit outcome counts for candidate records, disjoint classes">
+            <a class="uk-audit-row is-redirected" role="listitem" href="/cohorts/redirected">
+              <b>{redirected.length.toLocaleString("en-GB")}</b>
+              <span>redirected (any outcome)</span>
+              <i style={`width:${pct(redirected.length, audited.length)}%`} aria-hidden="true"></i>
+            </a>
+            <div class="uk-audit-row is-live" role="listitem">
               <b>{liveWithoutRedirect.length.toLocaleString("en-GB")}</b>
               <span>responding, no redirect</span>
               <i style={`width:${pct(liveWithoutRedirect.length, audited.length)}%`} aria-hidden="true"></i>
-            </a>
+            </div>
             <a class="uk-audit-row is-gone" role="listitem" href="/cohorts/gone">
-              <b>{gone.length.toLocaleString("en-GB")}</b>
-              <span>DNS or connection failures</span>
-              <i style={`width:${pct(gone.length, audited.length)}%`} aria-hidden="true"></i>
-            </a>
-            <a class="uk-audit-row is-redirected" role="listitem" href="/cohorts/redirected">
-              <b>{redirected.length.toLocaleString("en-GB")}</b>
-              <span>redirected URLs</span>
-              <i style={`width:${pct(redirected.length, audited.length)}%`} aria-hidden="true"></i>
+              <b>{goneWithoutRedirect.length.toLocaleString("en-GB")}</b>
+              <span>DNS or connection failures, no redirect</span>
+              <i style={`width:${pct(goneWithoutRedirect.length, audited.length)}%`} aria-hidden="true"></i>
             </a>
             <div class="uk-audit-row is-other" role="listitem">
               <b>{otherOutcomes.toLocaleString("en-GB")}</b>
-              <span>other HTTP outcomes</span>
+              <span>other errors and timeouts</span>
               <i style={`width:${pct(otherOutcomes, audited.length)}%`} aria-hidden="true"></i>
             </div>
           </div>
           <p class="uk-fork muted">
+            Each record appears once. Redirects include successes and errors.{" "}
+            {gone.length.toLocaleString("en-GB")} records link to{" "}
+            {uniqueGone.toLocaleString("en-GB")} unreachable addresses.
+          </p>
+          <p class="uk-fork muted">
             Redirects by exact hostname: <b>{redirectFork.sameHost.toLocaleString("en-GB")} same host</b> ·
-            <b>{redirectFork.differentHost.toLocaleString("en-GB")} different host</b> ·
-            {liveAndRedirected.toLocaleString("en-GB")} redirected still respond.
+            <b>{redirectFork.differentHost.toLocaleString("en-GB")} different host</b>.
+            {liveAndRedirected.toLocaleString("en-GB")} of {redirected.length.toLocaleString("en-GB")}{" "}
+            redirected records still responded; {live.length.toLocaleString("en-GB")} records
+            responded in total.
           </p>
           <ul class="uk-exhibits">
             <li><span><b>Dawn Furness</b> led to a domain-sale page at the audit · <a href="/candidates/5693">record ↗</a></span></li>

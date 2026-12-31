@@ -126,22 +126,27 @@ a record). It drifts easily — between Sept and Oct 2026 it shed the search
 box, the scale stats, the persona doors and every data-encoded visual,
 becoming a bare quote card. Guard against that: the page must always carry
 
-- **One sourced exhibit.** A real stored change (deleted text vs. what the
-  site serves now), chosen by `pickLeadWalkback` — fate-aware ranking prefers
-  structural disappearances (dead or repurposed domains) over sentence-level
-  ones, because the record then needs no caveat. Never synthesise wording.
-- **The core action in the hero.** Search by candidate or constituency —
-  visitors should touch the product, not read about it.
-- **Scale as credibility.** Candidates, seats with sites, % responding,
-  failures, redirects — plus the April → latest-audit decay line.
+- **One sourced exhibit.** A real stored change (April site-wide text vs. the
+  later homepage fetch), held in `reviewedExhibit` and admitted by
+  `verifiedExhibit` only when the committed diffs and roster still match every
+  reviewed field — person, URL, seat, party, dates and both exact excerpts.
+  Any drift renders a neutral archive link, never an unverified quote. Never
+  pick a party or seat by array order; never synthesise wording.
+- **The core action in the hero.** A labelled search form beside the
+  headline — candidate or constituency, with accessible combobox suggestions
+  (arrows, Enter, Escape) layered on a standard GET to `/browse`; exact seat
+  names open the seat, everything else filters the ledger.
+- **Scale as credibility.** Candidate records, distinct web addresses and
+  constituencies with records under the dated audit line, plus the
+  unreachable-address caveat in the same breath.
 - **One data-encoded visual artifact.** The halftone hex (`HexThumb` on the
-  UK region card) is the signature; every persona-free space should still
+  UK collection card) is the signature; every persona-free space should still
   show the data, not decoration.
-- **Persona doors.** Steward / journalist / researcher routing above the
-  regions pitch — regions are the least persona-relevant section, so they
-  stay last. A single hero line may point to a region with an upcoming
-  election (today: Kenya 2027); the regions pitch itself still stays last.
-- **The trust line.** Free to read, openly licensed, every claim sourced.
+- **Task routing.** Four numbered task rows — find a candidate, investigate
+  changes, explore the data, review or correct a record — above the
+  collections pitch. Collections stay last.
+- **The trust line.** "We document what changed. We don't assume why." —
+  with sources, corrections, stewardship and reuse one click away.
 
 Every path on the page should terminate at a record, and every record offers
 the three exits: trust it (evidence + verification), take it (citation,

@@ -1,0 +1,100 @@
+---
+import { ClientRouter } from "astro:transitions";
+import CommandPalette from "../components/CommandPalette.astro";
+import MobileEssentials from "../components/MobileEssentials.astro";
+import ScrollReveal from "../components/ScrollReveal.astro";
+import WebMCP from "../components/WebMCP.astro";
+import "../styles/global.css";
+
+const description =
+  "Who keeps Civicord, what it covers, and how to challenge or reuse a record.";
+---
+
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content="About — Civicord" />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="article" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>About — Civicord</title>
+    <ClientRouter />
+  </head>
+  <body class="reveal-root method">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <p class="crumb"><a href="/">← Civicord</a> · <a href="/methodology">Methodology</a></p>
+
+    <main id="main" tabindex="-1">
+    <header class="masthead">
+      <h1 class="wordmark">About<span class="dot">.</span></h1>
+      <p class="lede">What Civicord covers, who keeps it, and how to challenge a record.</p>
+    </header>
+
+    <article data-reveal>
+      <h2>Scope</h2>
+      <p>
+        Civicord preserves dated excerpts of political campaign websites and
+        records what we found when we checked them again. The United Kingdom
+        collection — records from parliamentary, local and other UK elections — is
+        published. Kenya's presidential campaign archive is underway: dated
+        checks of confirmed addresses, with raw copies kept privately and not
+        published.
+      </p>
+
+      <h2>Stewardship and contact</h2>
+      <p>
+        The people maintaining Civicord publish the code and review proposed
+        changes at{" "}
+        <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>.
+        To contact them, open a{" "}
+        <a href="https://github.com/sneldao/civicord/issues">GitHub issue</a>.
+        Issues are public, so don't include private information.
+      </p>
+
+      <h2>Sources, not endorsements</h2>
+      <p>
+        The UK records are built on{" "}
+        <a href="https://github.com/CampaignLab/candidate-website-scrape" rel="noopener noreferrer">Campaign Lab's April 2025 scrape</a>{" "}
+        of candidate websites and on{" "}
+        <a href="https://democracyclub.org.uk" rel="noopener noreferrer">Democracy Club</a>{" "}
+        person IDs. Those projects are sources of material and identifiers —
+        Citing them does not imply endorsement.
+      </p>
+
+      <h2>Standard of record</h2>
+      <p>
+        We record what was observed, not whether a promise was kept. Anyone can
+        suggest a correction from a candidate record; a maintainer reviews it
+        before anything changes. See the{" "}
+        <a href="/review">public review queue</a>.
+      </p>
+
+      <h2>Limits</h2>
+      <ul>
+        <li>UK excerpts are short extracts, not complete archived websites.</li>
+        <li>Kenya entries are dated checks; raw copies are kept privately.</li>
+        <li>A reachable address is not proof that campaign material survived.</li>
+      </ul>
+      <p>
+        Reuse terms — software, derived data and source material — are in the{" "}
+        <a href="/methodology#licensing">methodology</a>.
+      </p>
+    </article>
+    </main>
+
+    <footer>
+      <p>
+        <a href="/">Home</a> · <a href="/browse">Archive</a> · <a href="/methodology">Methodology</a> ·{" "}
+        <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
+      </p>
+    </footer>
+
+    <CommandPalette />
+    <MobileEssentials />
+    <ScrollReveal />
+    <WebMCP />
+  </body>
+</html>

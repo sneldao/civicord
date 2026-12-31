@@ -97,10 +97,6 @@ const auditedSites = person.websites.filter((w) => w.audit);
 const respondingSites = auditedSites.filter((w) => w.audit?.statusClass === "live").length;
 const recordFigurePct = auditedSites.length ? Math.round((respondingSites / auditedSites.length) * 100) : null;
 
-// Cold-arrival context line + breadcrumb: party / first constituency.
-const party = parties[0] ?? "Candidate";
-const seat = person.websites[0]?.posts?.[0] ?? elections[0] ?? "";
-
 // --- Constituency seat-context (links candidate → place → survival) ---
 function slugifyConstituency(name: string): string {
   let s = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -120,6 +116,10 @@ const constituenciesArray: any[] = Array.isArray(rawConstituencies) ? rawConstit
 const constituencyByName = new Map<string, any>(constituenciesArray.map((c: any) => [c.name, c]));
 const constituencyBySlug = new Map<string, any>(constituenciesArray.map((c: any) => [c.slug, c]));
 const distinctSeatNames: string[] = [...new Set(person.websites.flatMap((w: any) => (w.posts ?? []) as string[]))].filter(Boolean) as string[];
+// Cold-arrival context line + breadcrumb: name a party or seat only when it
+// is unambiguous; never pick the first array entry.
+const party = parties.length === 1 ? parties[0] : parties.length ? "Multiple parties listed" : "Candidate";
+const seat = distinctSeatNames.length === 1 ? distinctSeatNames[0] : distinctSeatNames.length ? "Multiple electoral areas" : "";
 const seatInfos: Array<{ name: string; constituency: any | null; hex: any | null }> = distinctSeatNames.map((name) => {
   let c = constituencyByName.get(name) ?? null;
   if (!c) c = constituencyBySlug.get(slugifyConstituency(name)) ?? null;
@@ -134,7 +134,7 @@ const seatInfos: Array<{ name: string; constituency: any | null; hex: any | null
   }
   return { name, constituency: c, hex };
 });
-const primarySeatInfo = seatInfos.find((s) => s.constituency) ?? (seatInfos[0] ? seatInfos[0] : null);
+const primarySeatInfo = seatInfos.length === 1 ? seatInfos[0] : null;
 
 // Prev / next by id order for the "poking around" loop.
 const ids = (await getCollection("candidates")).map((e) => e.data.id).sort();
@@ -381,11 +381,16 @@ const personShareText =
             <a class="btn-primary btn-sm" href={`/constituencies/${primarySeatInfo.constituency.slug}`}>View {primarySeatInfo.constituency.name} ↗</a>
             <a class="btn-ghost btn-sm" href={`/browse?constituency=${primarySeatInfo.constituency.slug}`}>Filtered ledger — {primarySeatInfo.constituency.stats.sites} sites ↗</a>
           </div>
-          {seatInfos.length > 1 && (
-            <p class="muted seat-also">Also stood in: {seatInfos.filter((s) => s.name !== primarySeatInfo.name).map((s, i) => (
-              <span>{i > 0 && ", "}{s.constituency ? <a href={`/constituencies/${s.constituency.slug}`}>{s.name}</a> : s.name}</span>
-            ))}</p>
-          )}
+        </div>
+      </section>
+    )}
+
+    {!primarySeatInfo && seatInfos.length > 1 && (
+      <section class="seat-context" aria-label="Electoral areas">
+        <div class="seat-copy">
+          <p class="seat-line">Stood in multiple electoral areas: {seatInfos.map((s, i) => (
+            <span>{i > 0 && ", "}{s.constituency ? <a href={`/constituencies/${s.constituency.slug}`}>{s.name}</a> : s.name}</span>
+          ))}</p>
         </div>
       </section>
     )}
@@ -577,7 +582,7 @@ const personShareText =
       <span class="prevnext-mid">
         <a href="/browse">Browse ledger</a>
         {primarySeatInfo?.constituency && <span> · <a href={`/browse?constituency=${primarySeatInfo.constituency.slug}`}>More from {primarySeatInfo.name}</a></span>}
-        {parties.length > 0 && <span> · <a href={`/browse?party=${encodeURIComponent(parties[0].toLowerCase())}`}>More {parties[0]}</a></span>}
+        {parties.length === 1 && <span> · <a href={`/browse?party=${encodeURIComponent(parties[0].toLowerCase())}`}>More {parties[0]}</a></span>}
       </span>
       {nextId ? <a href={`/candidates/${nextId}`}>Next candidate →</a> : <span />}
     </nav>

@@ -53,3 +53,62 @@ export function filterByQuery<T>(
   const fuzz = rows.filter((row) => fuzzyMatch(get(row).name.toLowerCase(), n));
   return { rows: fuzz, fallback: fuzz.length > 0 };
 }
+
+/* Shared search-index payload — emitted by scripts/build-search.mjs, fetched
+ * lazily so pages that never open search never pay for it. Field order is
+ * positional: seats [slug, name, region, livePct, sites, live], people
+ * [id, name, partyIndex, seatSlug]. */
+export type SearchIndex = {
+  seats: [string, string, string, number, number, number][];
+  people: [string, string, number, string | null][];
+  parties: string[];
+};
+
+let pending: Promise<SearchIndex> | undefined;
+export function loadSearchIndex(): Promise<SearchIndex> {
+  return (pending ??= fetch("/search-index.json", { headers: { accept: "application/json" } })
+    .then((res) => {
+      if (!res.ok) throw new Error("Search unavailable");
+      return res.json() as Promise<SearchIndex>;
+    })
+    .catch((err) => {
+      pending = undefined;
+      throw err;
+    }));
+}
+
+/* Where a typed query goes: an exact seat name opens the seat, free text
+ * filters the ledger, blank opens the ledger. */
+export function searchDestination(
+  value: string,
+  seats: readonly (readonly [string, string, ...unknown[]])[],
+): string {
+  const q = value.trim().slice(0, 120);
+  if (!q) return "/browse";
+  const seat = seats.find(([, name]) => name.toLowerCase() === q.toLowerCase());
+  return seat ? `/constituencies/${seat[0]}` : `/browse?q=${encodeURIComponent(q)}`;
+}
+
+export function searchOptions(index: SearchIndex, value: string) {
+  const q = value.trim().toLowerCase();
+  if (q.length < 2) return [];
+  const matches = <T extends [string, string, ...unknown[]]>(rows: T[]) =>
+    rows
+      .filter(([, name]) => name.toLowerCase().includes(q))
+      .sort((a, b) => a[1].toLowerCase().indexOf(q) - b[1].toLowerCase().indexOf(q))
+      .slice(0, 4);
+  return [
+    ...matches(index.seats).map(([slug, name]) => ({
+      name,
+      kind: "Constituency",
+      href: `/constituencies/${slug}`,
+    })),
+    ...matches(index.people).map(([id, name, party, slug]) => ({
+      name,
+      kind: ["Candidate", index.parties[party], index.seats.find((s) => s[0] === slug)?.[1]]
+        .filter(Boolean)
+        .join(" · "),
+      href: `/candidates/${id}`,
+    })),
+  ];
+}

@@ -2,19 +2,27 @@
 import { getCollection } from "astro:content";
 import { ClientRouter } from "astro:transitions";
 import CommandPalette from "../components/CommandPalette.astro";
+import EvidenceContext from "../components/EvidenceContext.astro";
 import MobileEssentials from "../components/MobileEssentials.astro";
 import ScrollReveal from "../components/ScrollReveal.astro";
 import WebMCP from "../components/WebMCP.astro";
+import { auditSummary, coverage } from "../lib/audit-summary";
 import { REFRESH_TOTALS, refreshDateLabel } from "../lib/refresh";
 import "../styles/global.css";
+import constituenciesRaw from "../data/constituencies.json";
 
 // Validated at build time by src/content.config.ts.
 const all = await getCollection("candidates");
 const candidates = all.map((e) => e.data);
 const websites = candidates.flatMap((c) => c.websites);
-const audited = websites.filter((w) => w.audit);
-const live = audited.filter((w) => w.audit?.statusClass === "live");
-const dead = audited.filter((w) => ["dns_error", "connection_error"].includes(w.audit?.statusClass ?? ""));
+const { audited, live, gone: dead, redirected, liveAndRedirected, uniqueAudited, uniqueGone } =
+  auditSummary(websites);
+const constituencies: any[] = Array.isArray(constituenciesRaw)
+  ? constituenciesRaw
+  : Array.isArray((constituenciesRaw as any)?.default)
+    ? (constituenciesRaw as any).default
+    : [];
+const seatCoverage = coverage(constituencies);
 const onchain = candidates.filter((c) => c.onchain);
 const refreshChecked = refreshDateLabel();
 ---
@@ -53,17 +61,28 @@ const refreshChecked = refreshDateLabel();
       <p>
         Every record starts from{" "}
         <a href="https://github.com/CampaignLab/candidate-website-scrape" rel="noopener noreferrer">Campaign Lab’s April 2025 scrape of UK candidate websites</a>.
-        The dataset covers <b>{candidates.length.toLocaleString("en-GB")} candidates</b> and{" "}
-        <b>{websites.length.toLocaleString("en-GB")} websites</b>, keyed on Democracy Club
-        person IDs — the stable public identifier for UK candidates.
+        The dataset covers <b>{candidates.length.toLocaleString("en-GB")} candidate records</b>, each
+        linked to one audited source address —{" "}
+        <b>{uniqueAudited.toLocaleString("en-GB")} distinct addresses</b> in total, because some
+        candidates share one. Records span{" "}
+        <b>{seatCoverage.represented.toLocaleString("en-GB")} of {seatCoverage.total.toLocaleString("en-GB")} seats</b>.
+        Coverage means at least one website is linked to a constituency, not that we have every
+        candidate in it. Records are keyed on Democracy Club person IDs — the stable public
+        identifier for UK candidates.
       </p>
 
-      <h2>2. The audit: re-checked after the election</h2>
+      <h2 id="audit">2. The audit: re-checked after the election</h2>
       <p>
-        Websites rot. Roughly 17 months after the scrape we re-requested every
-        URL and recorded what happened: <b>{live.length.toLocaleString("en-GB")} responding</b>,{" "}
-        <b>{dead.length.toLocaleString("en-GB")} DNS or connection failures</b>, and
-        the remaining URLs had HTTP errors, timeouts or other technical failures.
+        In September 2026 we checked the addresses linked to the candidate
+        records —{" "}
+        <b>{audited.length.toLocaleString("en-GB")} records</b> over{" "}
+        <b>{uniqueAudited.toLocaleString("en-GB")} distinct addresses</b> — and recorded what
+        happened: <b>{live.length.toLocaleString("en-GB")} responding</b>,{" "}
+        <b>{dead.length.toLocaleString("en-GB")} DNS or connection failures</b> across{" "}
+        {uniqueGone.toLocaleString("en-GB")} distinct addresses, and the remaining records had
+        HTTP errors, timeouts or other technical failures. Of the responding records,{" "}
+        {liveAndRedirected.toLocaleString("en-GB")} arrived via a redirect;{" "}
+        {redirected.length.toLocaleString("en-GB")} records were redirected in total.
       </p>
       <p>The stored status “live” means a successful HTTP response after redirects. It does not establish that campaign content survived. Surname matching searches the response body and can match a domain-sale page or unrelated text; it is a weak signal, not content verification. Redirects are tracked separately and overlap HTTP outcomes.</p>
       <table>
@@ -142,6 +161,8 @@ const refreshChecked = refreshDateLabel();
         <li>Records live on the Sepolia testnet — free and public, but a test network, not mainnet (see §4 for the migration path).</li>
         <li>Civicord tracks campaign websites only, not social media, leaflets, or hustings claims.</li>
       </ul>
+
+      <EvidenceContext />
 
       <h2 id="verified">6. What is verified, and what is not</h2>
       <p>
@@ -241,6 +262,29 @@ const refreshChecked = refreshDateLabel();
       <p>
         <b>Not yet covered:</b> social media, rallies, races other than
         president, Swahili.
+      </p>
+
+      <h2 id="licensing">10. Licensing and reuse</h2>
+      <p>
+        The software — pipeline, audit, frontend and publishing scripts — is{" "}
+        <a href="https://github.com/sneldao/civicord">AGPL-3.0</a>, aligning with
+        Democracy Club's approach. Civicord publishes its derived data under
+        CC BY: reuse it with credit and a link back.
+      </p>
+      <p>
+        Source material keeps its own terms. Campaign Lab's April 2025 text is
+        reusable with credit (CC BY) according to the{" "}
+        <a href="https://github.com/sneldao/civicord#license">project licensing notes</a>.
+        ONS constituency boundary data is available under the Open Government
+        Licence. These permissions cover the material named here — they are not
+        a blanket licence for third-party campaign pages linked from records;
+        check each source before reuse.
+      </p>
+      <p>
+        The Sepolia testnet record is rehearsal infrastructure, not a
+        preservation guarantee — see <a href="#permanence">§4</a> for the
+        honest limits. For who maintains the project and how to reach it, see{" "}
+        <a href="/about">About</a>.
       </p>
     </article>
     </main>

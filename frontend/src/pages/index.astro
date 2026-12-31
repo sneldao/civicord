@@ -2,351 +2,394 @@
 import { getCollection } from "astro:content";
 import { ClientRouter } from "astro:transitions";
 import CommandPalette from "../components/CommandPalette.astro";
-import EvidenceContext from "../components/EvidenceContext.astro";
 import EvidenceMotion from "../components/EvidenceMotion.astro";
 import HexThumb from "../components/HexThumb.astro";
 import KenyaThumb from "../components/KenyaThumb.astro";
 import MobileEssentials from "../components/MobileEssentials.astro";
 import ScrollReveal from "../components/ScrollReveal.astro";
 import WebMCP from "../components/WebMCP.astro";
-import { REFRESH_TOTALS, refreshDateLabel } from "../lib/refresh";
-import { pickLeadWalkback, scopeExplanation, type WalkbackFate } from "../lib/walkback";
+import { auditSummary, coverage } from "../lib/audit-summary";
+import { verifiedExhibit, type WalkbackRow } from "../lib/walkback";
 import "../styles/global.css";
-import constituenciesRaw from "../data/constituencies.json";
-import claimDiffsRaw from "../data/claim_diffs.json";
+import constituenciesJson from "../data/constituencies.json";
+import claimDiffsJson from "../data/claim_diffs.json";
 
-let constituencies: any[] = [];
-try {
-  const raw: any = constituenciesRaw as any;
-  const arr = Array.isArray(raw) ? raw : Array.isArray(raw?.default) ? raw.default : [];
-  if (arr.length) constituencies = arr;
-} catch {}
-const constituenciesForSearch = constituencies.map((c) => ({ slug: c.slug, name: c.name }));
-const withSites = constituencies.filter((c) => c.stats.sites > 0).length;
-const officialSeats = constituencies.some((c) => c.gssCode);
-const seatsTotal = constituencies.length || 650;
-const seatsWithSites = withSites || (officialSeats ? seatsTotal - 17 : 0);
-const seatMeta = !constituencies.length
-  ? `${seatsWithSites} of ${seatsTotal} seats`
-  : officialSeats
-    ? `${seatsWithSites} of ${seatsTotal} seats`
-    : `${withSites.toLocaleString("en-GB")} places named on candidate websites`;
+type Constituency = { slug: string; name: string; stats?: { sites: number } };
+// Some bundlers wrap JSON modules under `default`; unwrap defensively.
+const constituencies = (((constituenciesJson as { default?: Constituency[] }).default ??
+  constituenciesJson) as Constituency[]);
+const claimDiffs = ((claimDiffsJson as { default?: { byPerson?: Record<string, WalkbackRow> } })
+  .default ?? claimDiffsJson) as { byPerson?: Record<string, WalkbackRow> };
 
-const all = await getCollection("candidates");
-const candidates = all.map((e) => e.data);
-const websites = candidates.flatMap((c) => c.websites);
-const audited = websites.filter((w) => w.audit);
-const live = audited.filter((w) => w.audit?.statusClass === "live");
-const redirected = audited.filter((w) => w.audit?.redirected);
-const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);
-const GONE_CLASSES = ["dns_error", "connection_error"];
-const gone = audited.filter((w) => GONE_CLASSES.includes(w.audit?.statusClass ?? ""));
-const livePct = audited.length ? pct(live.length, audited.length) : 0;
-const randomIds = candidates.map((c) => c.id);
+const candidates = (await getCollection("candidates")).map((e) => e.data);
+const { uniqueAudited, uniqueGone } = auditSummary(candidates.flatMap((c) => c.websites));
+const { total, represented } = coverage(constituencies);
+const lead = verifiedExhibit(claimDiffs, candidates);
+// [slug, name] pairs embedded on the form so exact-seat submits work before
+// (and without) the lazy suggestion index.
+const seatPairs = constituencies.map((c) => [c.slug, c.name]);
+const fmt = (n: number) => n.toLocaleString("en-GB");
+const description =
+  "Search UK campaign material by candidate or constituency. Compare dated excerpts, check the sources and suggest a correction.";
 
-const refreshCheckedLabel = refreshDateLabel();
-
-const lead = pickLeadWalkback(claimDiffsRaw as { byPerson?: Record<string, any> }, candidates);
-const leadChecked = lead?.checkedAt && /^\d{4}-\d{2}-\d{2}$/.test(lead.checkedAt)
-  ? new Date(`${lead.checkedAt}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
-  : lead?.checkedAt ?? "";
-
-const fateKicker: Record<WalkbackFate, string> = {
-  gone: "The site no longer responds",
-  repurposed: "The site no longer mentions them",
-  redirected: "The address now points elsewhere",
-  live: "Gone from the homepage",
-};
-const structural = lead?.fate === "gone" || lead?.fate === "repurposed";
-const scopeText = structural && lead?.afterText
-  ? "The April scrape covered the whole site; the later fetch of the homepage served only this."
-  : scopeExplanation(lead?.scopeNote ?? "");
+const leadChecked =
+  lead?.checkedAt && /^\d{4}-\d{2}-\d{2}$/.test(lead.checkedAt)
+    ? new Date(`${lead.checkedAt}T00:00:00Z`).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      })
+    : (lead?.checkedAt ?? "");
 ---
 
 <html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="A pledge a UK campaign published in April 2025 that its site no longer serves — sourced, verifiable, correctable. Civicord keeps the record of what campaigns published, and what changed."
-    />
-    <meta property="og:title" content="Civicord — the public record for political websites" />
-    <meta
-      property="og:description"
-      content="A pledge a UK campaign published in April 2025 that its site no longer serves — sourced, verifiable, correctable."
-    />
+    <meta name="description" content={description} />
+    <meta property="og:title" content="Civicord — The public record of campaign websites" />
+    <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Civicord — the public record for political websites</title>
+    <title>Civicord — The public record of campaign websites</title>
     <ClientRouter />
   </head>
   <body class="reveal-root door-page">
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="progress" aria-hidden="true"><b id="progress-bar"></b></div>
 
-    <header class="door-hero">
-      <div class="masthead door-masthead">
-        <h1 class="wordmark">Civicord<span class="dot">.</span></h1>
-        <p class="lede door-lede">
-          Campaign websites go quiet after the election. We keep what they said —
-          and what disappeared.
-        </p>
-        <p class="tagline door-support muted">
-          Free to read, openly licensed, every claim sourced.
-        </p>
-        <div class="door-cta" role="group" aria-label="Start with the record">
-          <a class="btn-primary" href="#walkback-lead">See one disappearance</a>
-          <a class="btn-ghost" href="/browse">Open the ledger</a>
-        </div>
-      </div>
+    <header class="door-top">
+      <p class="wordmark wordmark-link">
+        <a href="/" aria-label="Civicord home">Civicord<span class="dot">.</span></a>
+      </p>
+      <nav class="door-nav" aria-label="Sections">
+        <a href="/browse">Archive</a>
+        <a href="/uk">Findings</a>
+        <a href="#regions">Collections</a>
+        <a href="/about">About</a>
+      </nav>
     </header>
 
     <main id="main" tabindex="-1">
-      {lead ? (
-        <article class="exhibit" id="walkback-lead" aria-labelledby="exhibit-kicker" data-reveal data-motion-evidence>
-          <p class="exhibit-kicker" id="exhibit-kicker">
-            <span class="exhibit-stamp">Exhibit</span>
-            {fateKicker[lead.fate]} · April 2025 → September 2026
+      <section class="door-first" aria-label="Start here">
+        <div class="door-intro">
+          <h1 class="door-title">
+            Campaign websites disappear. <em>The public record shouldn’t.</em>
+          </h1>
+          <p class="door-sub">
+            Search what candidates published and see what we found when we checked their
+            websites again.
           </p>
-          <div class="exhibit-panels">
-            <figure class="exhibit-panel exhibit-before">
-              <figcaption>What the campaign published · April 2025</figcaption>
-              <blockquote class="exhibit-quote">{lead.text}</blockquote>
-              <p class="exhibit-attr">
-                — {lead.name}{lead.party ? `, ${lead.party}` : ""}{lead.seat ? `, ${lead.seat}` : ""} ·{" "}
-                <a href={lead.url} rel="noopener noreferrer">{lead.url}</a>
-              </p>
-            </figure>
-            <span class="exhibit-arrow" aria-hidden="true">→</span>
-            <figure class="exhibit-panel exhibit-after">
-              <figcaption>What the homepage serves · fetched {leadChecked}</figcaption>
-              {lead.afterText ? (
-                <blockquote class="exhibit-quote exhibit-quote-after">{lead.afterText}</blockquote>
-              ) : (
-                <p class="exhibit-quote exhibit-quote-after">This text was not on the homepage.</p>
-              )}
-            </figure>
-          </div>
-          <p class="exhibit-scope muted">
-            {scopeText}{" "}
-            <a href={`/candidates/${lead.personId}#claims`}>Read the before and after</a>.
-          </p>
-          <div class="door-cta" role="group" aria-label="Continue from this exhibit">
-            <a class="btn-primary" href={`/candidates/${lead.personId}#claims`}>Open this record</a>
-            <a class="btn-ghost" href={`/candidates/${lead.personId}#correction`}>Propose a correction</a>
-          </div>
-        </article>
-      ) : (
-        <p id="walkback-lead">No deleted sentence is stored in this snapshot.</p>
-      )}
+        </div>
 
-      <section class="audit-strip" aria-label="Audit at a glance" data-reveal>
-        <p class="audit-strip-main">
-          <b>{livePct}%</b> of {audited.length.toLocaleString("en-GB")} audited URLs responded in September 2026
-          <span class="muted">· {gone.length.toLocaleString("en-GB")} unreachable · {redirected.length.toLocaleString("en-GB")} redirected — a response is not proof campaign content survived.</span>{" "}
-          <a href="/uk">The audit anatomy, on the UK hub ↗</a>
-        </p>
-        <p class="audit-strip-refresh muted">
-          {refreshCheckedLabel} operational refresh: {REFRESH_TOTALS.changedRows.toLocaleString("en-GB")} of {REFRESH_TOTALS.subjectRows.toLocaleString("en-GB")} candidate rows changed fetch state — operational evidence, not yet the canonical audit.
-          <a href="/steward">Roster digest ↗</a>
+        <div class="door-search">
+          <form role="search" action="/browse" method="get" class="door-search-form" id="door-search-form" data-seats={JSON.stringify(seatPairs)}>
+            <label for="q-hero">Find a UK candidate or constituency</label>
+            <div class="door-search-row">
+              <input
+                id="q-hero"
+                type="search"
+                name="q"
+                maxlength="120"
+                placeholder="Try Starmer or Leeds Central"
+                autocomplete="off"
+                spellcheck="false"
+                role="combobox"
+                aria-expanded="false"
+                aria-controls="door-suggest"
+                aria-autocomplete="list"
+              />
+              <button type="submit" id="q-go">Search</button>
+            </div>
+            <ul id="door-suggest" class="door-suggest" role="listbox" aria-label="Suggestions" hidden></ul>
+          </form>
+          <p class="door-browse"><a href="/browse">Browse the archive →</a></p>
+        </div>
+
+        {lead ? (
+          <article class="exhibit" id="walkback-lead" aria-labelledby="exhibit-kicker" data-motion-evidence>
+            <p class="exhibit-kicker" id="exhibit-kicker">From the archive</p>
+            <h2 class="exhibit-title">From candidate to MP</h2>
+            <p class="exhibit-who">
+              {lead.name} · {lead.party} · {lead.seat} · 2024 general election
+            </p>
+            <div class="exhibit-cols">
+              <figure class="exhibit-col">
+                <figcaption>Campaign website · Captured {lead.captured}</figcaption>
+                <blockquote class="exhibit-quote">{lead.text}</blockquote>
+                <p class="exhibit-src">
+                  <a href={lead.url} rel="noopener noreferrer">{lead.url}</a>
+                </p>
+              </figure>
+              <figure class="exhibit-col exhibit-col-after">
+                <figcaption>Homepage · Checked {leadChecked}</figcaption>
+                <blockquote class="exhibit-quote">{lead.afterText}</blockquote>
+              </figure>
+            </div>
+            <p class="exhibit-note muted">
+              Campaign Lab collected text from across the site. We checked only the homepage
+              later. These are separate excerpts, not evidence that one replaced the other or
+              that a pledge was withdrawn.
+            </p>
+            <p class="exhibit-links">
+              <a href={`/candidates/${lead.personId}#claims`}>Read the record</a> ·{" "}
+              <a href={`/candidates/${lead.personId}#correction`}>Suggest a correction</a>
+            </p>
+          </article>
+        ) : (
+          <article class="exhibit" id="walkback-lead" aria-labelledby="exhibit-kicker" data-motion-evidence>
+            <p class="exhibit-kicker" id="exhibit-kicker">From the archive</p>
+            <p class="exhibit-note muted">
+              No verified comparison is available for this snapshot.{" "}
+              <a href="/browse">Browse the archive</a>
+            </p>
+          </article>
+        )}
+      </section>
+
+      <section class="door-figures" aria-label="UK collection · September 2026 audit" data-reveal>
+        <p class="door-dateline">UK collection · September 2026 audit</p>
+        <ul class="door-figures-row">
+          <li><b>{fmt(candidates.length)}</b><span>candidate records</span></li>
+          <li><b>{fmt(uniqueAudited)}</b><span>distinct web addresses</span></li>
+          <li><b>{represented} / {total}</b><span>parliamentary constituencies with records</span></li>
+        </ul>
+        <p class="door-figures-note">
+          We couldn’t reach {fmt(uniqueGone)} distinct addresses because of DNS or connection
+          failures. A response doesn’t tell us whether campaign material survived.{" "}
+          <a href="/uk">UK findings</a> · <a href="/methodology#audit">How we checked</a>
         </p>
       </section>
 
-      <section class="browse-cta" aria-label="Search and browse the ledger" data-reveal>
-        <div class="search-hero" role="search">
-          <input
-            id="q-hero"
-            type="search"
-            placeholder="Find a candidate or a constituency — try “Starmer” or “Leeds Central”"
-            autocomplete="off"
-            aria-label="Search candidates and constituencies"
-            list="hero-constituencies"
-          />
-          <datalist id="hero-constituencies">
-            {constituenciesForSearch.map((c) => <option value={c.name}></option>)}
-          </datalist>
-          <button type="button" id="q-go">Search the record →</button>
-        </div>
-        <p class="muted" style="font-size:0.85rem">Exact constituency names open the seat — anything else filters the ledger.</p>
-        <div class="browse-actions" style="margin-top:0.55rem">
-          <button type="button" id="random-home" class="btn-ghost">Surprise me — random record</button>
-        </div>
+      <section class="door-tasks" aria-labelledby="tasks-title" data-reveal>
+        <h2 id="tasks-title">Explore the record</h2>
+        <ol class="door-task-list">
+          <li>
+            <a href="/browse">
+              <b>Find a candidate</b>
+              <span>Search by name, party or constituency and see the sources.</span>
+            </a>
+          </li>
+          <li>
+            <a href="/journalists">
+              <b>Investigate changes</b>
+              <span>Compare archived campaign text with later homepage checks.</span>
+            </a>
+          </li>
+          <li>
+            <a href="/uk">
+              <b>Explore the data</b>
+              <span>Compare constituencies and parties in the September audit.</span>
+            </a>
+          </li>
+          <li>
+            <a href="/claim">
+              <b>Review or correct a record</b>
+              <span>Anyone can suggest a correction from a candidate’s record.</span>
+            </a>
+          </li>
+        </ol>
       </section>
 
-
-      <EvidenceContext />
-
-      <ul class="good-strip door-strip" data-reveal>
-        <li><b>Public good</b><span>free to read, tamper-evident</span></li>
-        <li><b>Open</b><span>AGPL-3.0 code · OGL boundaries</span></li>
-        <li><b>Verifiable</b><span>every claim links to its source</span></li>
-      </ul>
-
-      <section class="persona-doors" aria-labelledby="doors-title" data-reveal>
-        <h2 id="doors-title">Choose how you work with the record</h2>
-        <p class="muted">Same audit facts, shaped around the question you actually arrive with.</p>
-        <div class="feature-grid">
-          <a class="feature-card" href="#walkback-lead">
-            <span class="f-label">New to Civicord</span>
-            <h3>See one disappearance</h3>
-            <span class="f-meta">One quoted pledge, April 2025 → September 2026 — the whole idea in 30 seconds.</span>
-            <span class="f-cta">Start here →</span>
-          </a>
-          <a class="feature-card feature-card--wide" href="/steward">
-            <span>
-              <span class="f-label">For roster stewards</span>
-              <h3>I look after a roster of campaign sites</h3>
-              <span class="f-meta">What died, what now points at a parked domain, what changed — grouped by action needed, with CSV export per group.</span>
-              <span class="f-cta">Open the roster digest →</span>
-            </span>
-            <span class="wide-cta" aria-hidden="true">{livePct}% responding<br />Sept audit · Dec overlay</span>
-          </a>
-          <a class="feature-card" href="/journalists">
-            <span class="f-label">For journalists</span>
-            <h3>The story is in the change</h3>
-            <span class="f-meta">Pre-filtered leads from the change feed — dead domains, vanished candidates, transformed content — each one citable.</span>
-            <span class="f-cta">See the leads →</span>
-          </a>
-          <a class="feature-card" href="/browse">
-            <span class="f-label">For researchers</span>
-            <h3>Longitudinal, stable, citable</h3>
-            <span class="f-meta">2,375 candidate records keyed on stable IDs, filterable by outcome, party and place. Copy citation on every record.</span>
-            <span class="f-cta">Enter the ledger →</span>
-          </a>
-          <a class="feature-card" href="/claim">
-            <span class="f-label">For candidates</span>
-            <h3>Is this your record?</h3>
-            <span class="f-meta">Find yourself, then claim the record or propose a correction. Nothing changes until a person reviews it.</span>
-            <span class="f-cta">Find your record →</span>
-          </a>
-          <a class="feature-card" href="/uk">
-            <span class="f-label">For campaigners</span>
-            <h3>The digital picture by party</h3>
-            <span class="f-meta">Party-by-party response rates and the seats to watch — drill from the map to any seat's campaign lens.</span>
-            <span class="f-cta">Explore the UK →</span>
-          </a>
-          <a class="feature-card" href="/methodology#reuse">
-            <span class="f-label">For data partners</span>
-            <h3>Hold a roster or a crawl?</h3>
-            <span class="f-meta">What to bring and what you get back — the intake spec for another Civicord.</span>
-            <span class="f-cta">Read the spec →</span>
-          </a>
-        </div>
-      </section>
-
-      <div data-reveal>
-        <EvidenceContext context="opportunity" compact />
-      </div>
-
-      <section class="future door-regions" id="regions" aria-label="Regions" data-reveal>
-        <h2>Built for one election. Designed for any.</h2>
-        <p class="muted future-lede">
-          Any democracy needs three things: a <b>public roster</b>, a <b>crawl</b> of the campaign web,
-          and a <b>place to keep the record</b>. Pick a region — or bring your own.
+      <section class="door-trust" aria-label="How we work" data-reveal>
+        <h2>We document what changed. We don’t assume why.</h2>
+        <p class="door-trust-links">
+          <a href="/methodology#verified">Sources and verification</a> ·{" "}
+          <a href="/review">Corrections queue</a> ·{" "}
+          <a href="/about">Stewardship</a> ·{" "}
+          <a href="/methodology#licensing">Reuse and licensing</a>
         </p>
+      </section>
+
+      <section class="future door-regions" id="regions" aria-label="Collections" data-reveal>
+        <h2>Collections</h2>
         <div class="future-grid" data-reveal-stagger>
           <a class="future-card is-live" href="/uk">
-            <span class="fc-status">Live now</span>
-            <b class="vt-uk-title">United Kingdom</b>
+            <span class="fc-status">Published</span>
+            <b>United Kingdom</b>
             <span class="fc-hexthumb"><HexThumb /></span>
-            <span class="fc-meta">{candidates.length.toLocaleString("en-GB")} candidates · {seatMeta} · {livePct}% responding · audited Sept 2026</span>
-            <span class="fc-cta">Explore the dataset ↗</span>
+            <span class="fc-meta">
+              {fmt(candidates.length)} candidate records · websites checked in September 2026
+            </span>
+            <span class="fc-cta">UK findings ↗</span>
           </a>
           <a class="future-card is-live" href="/kenya">
-            <span class="fc-status">First copies</span>
+            <span class="fc-status">Archiving underway</span>
             <b>Kenya</b>
             <span class="fc-hexthumb"><KenyaThumb /></span>
-            <span class="fc-meta">47 counties · votes 10 August 2027 · register by 9 February</span>
-            <span class="fc-cta">Open the register ↗</span>
-          </a>
-        </div>
-        <div class="future-grid future-grid-proposals" data-reveal-stagger>
-          <a class="future-card" href="https://github.com/sneldao/civicord/issues">
-            <span class="fc-status">Proposed</span>
-            <b>France</b>
-            <span class="fc-meta">577 circonscriptions · a roster exists; needs a crawl</span>
-            <span class="fc-cta">Start a region ↗</span>
-          </a>
-          <a class="future-card" href="https://github.com/sneldao/civicord/issues">
-            <span class="fc-status">Proposed</span>
-            <b>United States</b>
-            <span class="fc-meta">435 districts · LoC + EDGI are close cousins</span>
-            <span class="fc-cta">Start a region ↗</span>
+            <span class="fc-meta">Presidential campaign archive · first copies December 2026</span>
+            <span class="fc-cta">Explore Kenya’s campaign archive ↗</span>
           </a>
           <a class="future-card" href="/methodology#reuse">
-            <span class="fc-status">Blueprint</span>
-            <b>Your democracy</b>
-            <span class="fc-meta">Read the method, then bring a roster and a crawl</span>
-            <span class="fc-cta">How it works ↗</span>
+            <span class="fc-status">Partnerships</span>
+            <b>Preserve another election</b>
+            <span class="fc-meta">Help connect a list of candidates with archived campaign websites.</span>
+            <span class="fc-cta">Become a partner ↗</span>
           </a>
         </div>
       </section>
     </main>
 
-    <footer>
-      <p class="footer-good">
-        Built as a public good — free to read, openly licensed, citable, and designed to
-        outlive the election it documents.
+    <footer class="door-foot">
+      <p>
+        <a href="/browse">Archive</a> · <a href="/uk">UK findings</a> ·{" "}
+        <a href="/journalists">Changes</a> · <a href="/steward">Website monitoring and CSV downloads</a>
       </p>
       <p>
-        <a href="/browse">Ledger</a> · <a href="/steward">Roster digest</a> · <a href="/journalists">Journalists</a> · <a href="/methodology">Methodology</a>
-        · <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
+        <a href="/about">About</a> · <a href="/methodology">Methodology</a> ·{" "}
+        <a href="/review">Corrections</a> ·{" "}
+        <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
       </p>
     </footer>
 
-    <script define:vars={{ randomIds, constituenciesForSearch }}>
-      const HOME_IDS = randomIds;
-      const CONS = constituenciesForSearch;
-      const consByNameLower = new Map(CONS.map((c) => [c.name.toLowerCase(), c.slug]));
+    <script>
+      import { loadSearchIndex, searchDestination, searchOptions } from "../lib/search";
+
+      let doorAbort: AbortController | null = null;
       document.addEventListener("astro:page-load", () => {
-        const input = document.getElementById("q-hero");
-        const btn = document.getElementById("q-go");
-        const go = () => {
-          const v = (input?.value ?? "").trim().slice(0, 120);
-          if (!v) { location.href = "/browse"; return; }
-          const slug = consByNameLower.get(v.toLowerCase());
-          if (slug) { location.href = `/constituencies/${slug}`; return; }
-          location.href = `/browse?q=${encodeURIComponent(v)}`;
-        };
-        if (input && btn) {
-          input.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-          btn.addEventListener("click", go);
-        }
+        doorAbort?.abort();
+        doorAbort = new AbortController();
+        const { signal } = doorAbort;
 
-        document.getElementById("random-home")?.addEventListener("click", () => {
-          const id = HOME_IDS[Math.floor(Math.random() * HOME_IDS.length)];
-          location.href = `/candidates/${id}`;
-        });
-
-        document.addEventListener("keydown", (e) => {
-          const tag = (document.activeElement?.tagName ?? "").toLowerCase();
-          const typing = tag === "input" || tag === "textarea" || tag === "select" || (document.activeElement?.isContentEditable);
-          if (e.key === "/" && !typing) {
-            e.preventDefault();
-            input?.focus();
-          }
-          if (e.key === "Escape" && typing && document.activeElement === input) {
-            input.value = "";
-            input.blur();
-          }
-        });
-
-        const bar = document.getElementById("progress-bar");
-        if (bar) {
+        const progress = document.getElementById("progress-bar");
+        if (progress) {
           const onScroll = () => {
             const max = document.documentElement.scrollHeight - innerHeight;
-            bar.style.width = `${max > 0 ? Math.min(100, (scrollY / max) * 100) : 0}%`;
+            progress.style.width = `${max > 0 ? Math.min(100, (scrollY / max) * 100) : 0}%`;
           };
-          addEventListener("scroll", onScroll, { passive: true });
+          addEventListener("scroll", onScroll, { passive: true, signal });
           onScroll();
         }
+
+        const form = document.getElementById("door-search-form") as HTMLFormElement | null;
+        const input = document.getElementById("q-hero") as HTMLInputElement | null;
+        const list = document.getElementById("door-suggest") as HTMLUListElement | null;
+        if (!form || !input || !list) return;
+
+        // Exact-seat submit works without the lazy suggestion index.
+        const seats = JSON.parse(form.dataset.seats ?? "[]") as [string, string][];
+        let index: Awaited<ReturnType<typeof loadSearchIndex>> | null = null;
+        let indexFailed = false;
+        let options: ReturnType<typeof searchOptions> = [];
+        let active = -1;
+        let dismissed = false;
+
+        const close = () => {
+          options = [];
+          active = -1;
+          list.hidden = true;
+          input.setAttribute("aria-expanded", "false");
+          input.removeAttribute("aria-activedescendant");
+        };
+
+        const paint = () => {
+          list.textContent = "";
+          options.forEach((opt, i) => {
+            const li = document.createElement("li");
+            li.id = `door-opt-${i}`;
+            li.setAttribute("role", "option");
+            li.dataset.href = opt.href;
+            if (i === active) li.setAttribute("aria-selected", "true");
+            const name = document.createElement("span");
+            name.className = "door-suggest-name";
+            name.textContent = opt.name;
+            const kind = document.createElement("span");
+            kind.className = "door-suggest-kind";
+            kind.textContent = opt.kind;
+            li.append(name, kind);
+            list.append(li);
+          });
+          list.hidden = options.length === 0;
+          input.setAttribute("aria-expanded", String(options.length > 0));
+          if (active >= 0) input.setAttribute("aria-activedescendant", `door-opt-${active}`);
+          else input.removeAttribute("aria-activedescendant");
+        };
+
+        const refresh = async () => {
+          const v = input.value;
+          if (v.trim().length < 2) { close(); return; }
+          if (!index && !indexFailed) {
+            try {
+              index = await loadSearchIndex();
+            } catch {
+              indexFailed = true;
+            }
+            // Stale: navigated away, list dismissed, or the text moved on.
+            if (signal.aborted || dismissed || document.activeElement !== input || input.value !== v) return;
+          }
+          if (!index) { close(); return; }
+          options = searchOptions(index, v);
+          active = -1;
+          paint();
+        };
+
+        const open = (href: string) => { location.href = href; };
+
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (active >= 0 && options[active]) { open(options[active].href); return; }
+          open(searchDestination(input.value, seats));
+        }, { signal });
+
+        const scrollActiveIntoView = () => {
+          document.getElementById(`door-opt-${active}`)?.scrollIntoView({ block: "nearest" });
+        };
+
+        input.addEventListener("input", () => { dismissed = false; refresh(); }, { signal });
+        input.addEventListener("focus", () => { dismissed = false; refresh(); }, { signal });
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            if (!options.length) return;
+            e.preventDefault();
+            const step = e.key === "ArrowDown" ? 1 : -1;
+            active = active < 0 ? (step > 0 ? 0 : options.length - 1)
+              : (active + step + options.length) % options.length;
+            paint();
+            scrollActiveIntoView();
+          } else if (e.key === "Escape") {
+            if (!list.hidden) e.preventDefault();
+            dismissed = true;
+            close();
+          }
+        }, { signal });
+
+        list.addEventListener("mousedown", (e) => e.preventDefault(), { signal });
+        list.addEventListener("click", (e) => {
+          const li = (e.target as HTMLElement).closest("li");
+          const href = li?.dataset.href;
+          if (href) open(href);
+        }, { signal });
+
+        document.addEventListener("focusout", (e) => {
+          if (!form.contains(e.relatedTarget as Node | null)) close();
+        }, { signal });
+        document.addEventListener("click", (e) => {
+          if (!form.contains(e.target as Node | null)) close();
+        }, { signal });
+        document.addEventListener("keydown", (e) => {
+          const tag = (document.activeElement?.tagName ?? "").toLowerCase();
+          const typing = tag === "input" || tag === "textarea" || tag === "select" ||
+            (document.activeElement instanceof HTMLElement &&
+              document.activeElement.isContentEditable);
+          if (e.key === "/" && !typing) {
+            e.preventDefault();
+            input.focus();
+          }
+        }, { signal });
       });
     </script>
 
     <CommandPalette />
-    <MobileEssentials />
+    <MobileEssentials
+      items={[
+        { label: "Archive", href: "/browse" },
+        { label: "Findings", href: "/uk" },
+        { label: "Changes", href: "/journalists" },
+        { label: "About", href: "/about" },
+      ]}
+    />
     <ScrollReveal />
     <EvidenceMotion />
     <WebMCP />

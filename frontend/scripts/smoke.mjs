@@ -24,7 +24,15 @@ try {
 } catch {}
 
 const checks = [
-  ["/", 200, ["skip-link", "main", "walkback-lead", "exhibit-kicker", "Civicord"]],
+  ["/", 200, [
+    "skip-link", "main", "walkback-lead", "exhibit-kicker", "Civicord",
+    "q-hero", "door-suggest", "From the archive", "From candidate to MP",
+    "Georgia Gould", "/candidates/41763#claims", "/candidates/41763#correction",
+    "regions", "We document what changed",
+  ]],
+  ["/about", 200, ["record what was observed", "GitHub issue", "main", "Methodology"]],
+  ["/candidates/41763", 200, ["claims", "claim-text", "correction-form"]],
+  ["/candidates/55924", 200, ["Multiple electoral areas", "Electoral areas"]],
   ["/uk", 200, ["hexmap", "q-hero-top"]],
   ["/browse", 200, ["ledger-body", "pagination", "skip-link", "filterbar"]],
   ["/steward", 200, ["dg-died", "dg-parked", "dg-disappeared", "export-btn", "What we can\u2019t tell you", "following"]],
@@ -33,7 +41,7 @@ const checks = [
   ["/candidates/3454", 200, ["claims", "claim-text", "Not found on the homepage", "correction-form"]],
   ["/candidates/5693/reply", 200, ["Reply if this is wrong", "File this reply on GitHub", "does not edit the record"]],
   ["/candidates/5693", 200, ["copy-citation", "evidence", "verification", "agent-view"]],
-  ["/methodology", 200, ["Permanence", "What is verified", "main"]],
+  ["/methodology", 200, ["Permanence", "What is verified", 'id="audit"', 'id="licensing"', "main"]],
   ["/cohorts/gone", 200, ["masthead", "main"]],
   [`/candidates/${sampleCandidate}`, 200, ["verdict", "main"]],
   [`/constituencies/${sampleSeat}`, 200, ["verdict", "main", "What happened here"]],

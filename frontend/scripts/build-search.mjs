@@ -71,16 +71,18 @@ const seatRows = seats.map((s) => [
   s.stats?.live ?? 0,
 ]);
 
+// Party and seat are only emitted when unambiguous: a single distinct value
+// across the record's websites. Anything else stays empty rather than
+// guessing from the first entry.
 const peopleRows = people.map((p) => {
-  const w = (p.websites || [])[0] || {};
-  const party = (w.parties || [])[0] || "";
+  const sites = p.websites || [];
+  const partyNames = [...new Set(sites.flatMap((w) => w.parties || []))];
+  const postNames = [...new Set(sites.flatMap((w) => w.posts || []))];
+  const party = partyNames.length === 1 ? partyNames[0] : "";
   let seatSlug = null;
-  for (const name of w.posts || []) {
-    const hit = seatByName.get(name) || seatBySlug.get(slugify(name));
-    if (hit) {
-      seatSlug = hit.slug;
-      break;
-    }
+  if (postNames.length === 1) {
+    const hit = seatByName.get(postNames[0]) || seatBySlug.get(slugify(postNames[0]));
+    if (hit) seatSlug = hit.slug;
   }
   return [String(p.id), p.name, partyId(party), seatSlug];
 });

@@ -40,6 +40,7 @@
 
 <script>
   import { openDialog, closeDialog } from "../lib/dialog-motion";
+  import { loadSearchIndex } from "../lib/search";
 
   const esc = (s: unknown) =>
     String(s ?? "").replace(/[&<>"']/g, (c) =>
@@ -99,9 +100,7 @@
     if (loading) return loading;
     loading = (async () => {
       try {
-        const res = await fetch("/search-index.json", { headers: { accept: "application/json" } });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const d = await res.json();
+        const d = await loadSearchIndex();
         const parties: string[] = d.parties ?? [];
         const out: Entry[] = ACTIONS.slice();
 
