@@ -10,6 +10,12 @@
 >
 > Canonical product plan: [steward-desk.md](steward-desk.md).
 > Public evidence-based build log: [../hackathon.md](../hackathon.md).
+>
+> **2026-12-31 update:** this is now a historical Week 1 execution record,
+> not the current implementation status. The steward write path described as
+> upcoming below is implemented in source, but production steward writes are
+> still gated on Convex redeploy/authentication and WorkOS production secrets.
+> Use [steward-desk.md](steward-desk.md) and [ops.md](ops.md) for current state.
 
 ## Event facts
 
@@ -52,7 +58,7 @@ large. The checked-in runner creates an isolated node22 sandbox, copies only
 the workspace, installs dependencies, runs the same checks, can download the
 built `dist`, and can expose a private signed preview URL.
 
-## Current implementation state
+## Implementation state at the Week 1 decision point
 
 Convex production:
 

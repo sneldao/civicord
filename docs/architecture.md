@@ -105,6 +105,45 @@ sourced before/after exhibit and a region section ending in a *“Your
 democracy”* blueprint card — invariants in [personas.md](personas.md)
 §Homepage contract.
 
+### Public evidence products (2026-12-31)
+
+The archive now exposes the same evidence boundary in several task-shaped
+forms, without adding a second source of truth:
+
+- **Reporter evidence packs** — every candidate record carries a copyable
+  plain-text pack with exact stored before/after wording where available,
+  observation dates, HTTP/fetch states, source-object digests and explicit
+  epistemic limits. It is a citation convenience over the same committed
+  inputs, not a new evidence layer.
+- **Account-free evidence feeds** — RSS 2.0 at `/feeds/changes.xml`,
+  `/feeds/candidates/{id}.xml` and `/feeds/seats/{slug}.xml`. Items are dated
+  observations published only when a public evidence snapshot is republished;
+  the feeds are deliberately not represented as live monitoring.
+- **Election-window capture calendar** — `/api/election-calendar.json` plus
+  methodology guidance. It records required capture windows, uncertainty and
+  missingness rules before nomination, election and post-election takedown
+  boundaries.
+- **Versioned research releases** — `/research` and `/api/research/*` expose
+  immutable release-scoped JSON artifact URLs with schema names, byte counts,
+  SHA-256 hashes, licences and coverage states. Unscoped artifact URLs are
+  convenience pointers to the current release; release-scoped URLs are the
+  citable form.
+- **Kenya payment-aware address checking** — the confirmed-address register
+  can carry dated donation URLs, payment-method copy, processor/recipient
+  expectations, direct Paybill copy, evidence hashes and revocation state.
+  This is provenance evidence about what a page published, never payment
+  authorisation, proof of current page control or proof of how money will be
+  used.
+- **Watchroom operational memory** — public evidence events remain immutable;
+  steward workflow state, disposition, follow-up kind, optional public note
+  and revision history live downstream in Convex. Writes require WorkOS
+  authentication plus an active maintainer-seeded steward row. Operational
+  judgement is public by default and never patches `evidenceEvents`.
+- **Correction resolution visibility** — candidate records combine queue rows
+  with public decision rows so a requester can see queued/accepted/rejected
+  state. A correction request remains a request; accepted corrections are
+  applied later by a maintainer rather than silently editing history.
+
 ### Agent interfaces (2026-09-12, self-hosted server added 2026-10-20)
 
 Agents get the same data through four coaxial surfaces — a judge can enter at

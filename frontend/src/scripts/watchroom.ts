@@ -15,6 +15,21 @@ type WatchRow = Record<string, any> & {
   ops: ReturnType<typeof defaultOperationalState>;
 };
 
+type SharedReviewState = {
+  workflowStatus: string;
+  disposition: string;
+  followUpKind: string;
+  publicNote?: string;
+  revision: number;
+  stewardLabel?: string;
+  updatedAt?: number;
+};
+
+type CurrentSteward = {
+  displayLabel: string;
+  role: string;
+};
+
 type BootData = {
   rows: Array<Record<string, any>>;
   importRunId: string;
@@ -49,6 +64,10 @@ let liveSubscription: LiveSubscription | null = null;
 let searchTimer: ReturnType<typeof setTimeout> | null = null;
 let liveLoadTimer: ReturnType<typeof setTimeout> | null = null;
 const rowCache = new Map<string, WatchRow>();
+const reviewStateByKey = new Map<string, SharedReviewState>();
+const eventIdToRowKey = new Map<string, string>();
+let currentSteward: CurrentSteward | null = null;
+let stewardAuthConfigured = true;
 const escapeMap: Record<string, string> = {
   "&": "&amp;",
   "<": "&lt;",
@@ -69,6 +88,15 @@ function normalizeRow(row: Record<string, any>): WatchRow {
     name: row.name ?? row.personName,
   } as WatchRow;
   normalized.ops = row.ops ?? defaultOperationalState(normalized.reviewClass);
+  const shared = reviewStateByKey.get(normalized.key);
+  if (shared) {
+    normalized.ops = {
+      workflowStatus: shared.workflowStatus,
+      disposition: shared.disposition,
+      followUpKind: shared.followUpKind,
+      publicNote: shared.publicNote,
+    } as WatchRow["ops"];
+  }
   rowCache.set(normalized.key, normalized);
   return normalized;
 }
@@ -156,7 +184,7 @@ function renderLivePage(result: LivePage) {
     liveLoadTimer = null;
   }
   livePage = result;
-  const rows = result.results.map(normalizeRow);
+  const rows = result.results.map((row) => normalizeRow({ ...row, liveIndexed: true }));
   const scope = activeClass === "all" ? "all review classes" : classLabel(activeClass);
   const state = result.status === "Exhausted"
     ? `${rows.length.toLocaleString("en-GB")} events`
@@ -176,6 +204,153 @@ function evidenceRows(row: WatchRow): Array<[string, string]> {
     ["Fetch detail", esc(`${row.charCount ?? 0} normalized chars · ${row.elapsedMs ?? "unknown"} ms`)],
     ["Evidence event", `<code>${esc(`evidence:${row.key}`)}</code>`],
   ];
+}
+
+function mergeReviewState(rowKey: string, state: Record<string, any>) {
+  const shared: SharedReviewState = {
+    workflowStatus: state.workflowStatus,
+    disposition: state.disposition,
+    followUpKind: state.followUpKind,
+    publicNote: state.publicNote ?? undefined,
+    revision: state.revision ?? 0,
+    stewardLabel: state.stewardLabel,
+    updatedAt: state.updatedAt,
+  };
+  reviewStateByKey.set(rowKey, shared);
+  if (state.eventId) eventIdToRowKey.set(String(state.eventId), rowKey);
+  const row = rowCache.get(rowKey);
+  if (row) {
+    row.ops = {
+      workflowStatus: shared.workflowStatus,
+      disposition: shared.disposition,
+      followUpKind: shared.followUpKind,
+      publicNote: shared.publicNote,
+    } as WatchRow["ops"];
+  }
+}
+
+function rerenderQueue() {
+  if (livePage && !liveUnavailable) renderLivePage(livePage);
+  else renderStaticRows();
+}
+
+function updateReviewProgress() {
+  document.querySelectorAll<HTMLElement>("[data-class-filter]").forEach((tile) => {
+    const reviewClass = tile.dataset.classFilter || "";
+    const count = reviewClass === "all"
+      ? reviewStateByKey.size
+      : STATIC_ROWS.filter((row) => row.reviewClass === reviewClass && reviewStateByKey.has(row.key ?? row.rowKey)).length;
+    const target = tile.querySelector<HTMLElement>("[data-review-count]");
+    if (target) target.textContent = `${count} reviewed`;
+  });
+}
+
+function updateReviewPanel(row: WatchRow) {
+  const shared = reviewStateByKey.get(row.key);
+  const revision = shared?.revision ?? 0;
+  $("review-revision").textContent = `revision ${revision}`;
+  const publicNote = $("review-public-note");
+  if (shared?.publicNote) {
+    publicNote.hidden = false;
+    publicNote.textContent = shared.publicNote;
+  } else {
+    publicNote.hidden = true;
+    publicNote.textContent = "";
+  }
+
+  const hasLiveEventReference = row.liveIndexed === true;
+  const canWrite = Boolean(currentSteward && hasLiveEventReference);
+  const access = $("review-access");
+  if (!hasLiveEventReference) {
+    access.textContent = "The live evidence index did not return a writable reference for this row. Public evidence remains read-only.";
+  } else if (!currentSteward) {
+    access.textContent = stewardAuthConfigured
+      ? "Sign in as a steward to record triage. Public evidence remains visible without an account."
+      : "Steward access is being configured. Public evidence remains visible without an account.";
+  } else {
+    access.textContent = `Signed in as ${currentSteward.displayLabel}. This note and decision will be public.`;
+  }
+  const form = $<HTMLFormElement>("review-form");
+  form.hidden = !canWrite;
+  const stateKey = `${row.key}:${revision}`;
+  if (form.dataset.stateKey !== stateKey) {
+    form.dataset.stateKey = stateKey;
+    $<HTMLSelectElement>("review-workflow").value = row.ops.workflowStatus;
+    $<HTMLSelectElement>("review-disposition").value = row.ops.disposition;
+    $<HTMLSelectElement>("review-followup").value = row.ops.followUpKind;
+    $<HTMLTextAreaElement>("review-note").value = row.ops.publicNote ?? "";
+  }
+}
+
+async function saveReview(event: SubmitEvent) {
+  event.preventDefault();
+  const status = $("review-status");
+  if (!convexClient) {
+    status.textContent = "Live index unavailable; triage was not saved.";
+    return;
+  }
+  if (!selectedKey) return;
+  const row = rowCache.get(selectedKey);
+  if (row?.liveIndexed !== true || !currentSteward) {
+    status.textContent = "A steward session and live evidence event are required.";
+    return;
+  }
+  const shared = reviewStateByKey.get(row.key);
+  const next = {
+    workflowStatus: $<HTMLSelectElement>("review-workflow").value,
+    disposition: $<HTMLSelectElement>("review-disposition").value,
+    followUpKind: $<HTMLSelectElement>("review-followup").value,
+    publicNote: $<HTMLTextAreaElement>("review-note").value.trim() || undefined,
+  };
+  const button = event.submitter instanceof HTMLButtonElement ? event.submitter : null;
+  if (button) button.disabled = true;
+  status.textContent = "Saving public triage…";
+  try {
+    const result = await convexClient.mutation(api.reviewOps.setReviewState, {
+      importRunId: boot.importRunId,
+      rowKey: row.key,
+      expectedRevision: shared?.revision,
+      ...next,
+    } as any) as { revision: number; updatedAt: number };
+    mergeReviewState(row.key, {
+      liveIndexed: true,
+      ...next,
+      revision: result.revision,
+      updatedAt: result.updatedAt,
+      stewardLabel: currentSteward.displayLabel,
+    });
+    updateReviewProgress();
+    updateReviewPanel(rowCache.get(row.key) ?? row);
+    rerenderQueue();
+    status.textContent = `Saved publicly as revision ${result.revision}.`;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    status.textContent = /revision|stale|conflict/i.test(message)
+      ? "Another steward updated this lead first. The latest public state has been reloaded; review it before saving again."
+      : `Triage was not saved: ${message}`;
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+function renderActivity(rows: Array<Record<string, any>>) {
+  const list = $("activity-list");
+  if (!rows.length) {
+    list.innerHTML = `<li class="muted">No shared triage decisions yet.</li>`;
+    return;
+  }
+  list.innerHTML = rows.map((row) => {
+    const rowKey = eventIdToRowKey.get(String(row.eventId));
+    const evidence = rowCache.get(rowKey || "");
+    const when = row.createdAt ? new Date(row.createdAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "date unknown";
+    const actor = row.stewardLabel || "steward";
+    const note = row.publicNote ? `<p>${esc(row.publicNote)}</p>` : "";
+    const subject = evidence ? `${evidence.name} · ${classLabel(evidence.reviewClass)}` : (rowKey || String(row.eventId));
+    return `<li class="activity-item">
+      <div><b>${esc(subject)}</b><small>${esc(when)} · ${esc(actor)} · revision ${esc(row.revision)}</small></div>
+      <div><b>${esc(workflowLabels[row.workflowStatus] || row.workflowStatus)} · ${esc(dispositionLabels[row.disposition] || row.disposition)}</b><small>${esc(followUpLabels[row.followUpKind] || row.followUpKind)}</small>${note}</div>
+    </li>`;
+  }).join("");
 }
 
 function selectRow(key: string, scroll = true) {
@@ -200,6 +375,7 @@ function selectRow(key: string, scroll = true) {
   `).join("") + (row.reasons?.length ? `<div><dt>Why queued</dt><dd>${esc(row.reasons.join("; "))}</dd></div>` : "");
   $<HTMLAnchorElement>("event-record").href = `/candidates/${encodeURIComponent(row.personId)}`;
   $<HTMLAnchorElement>("event-final").href = row.finalUrl || row.url;
+  updateReviewPanel(row);
   if (scroll) $("event-detail").scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
@@ -290,6 +466,26 @@ if (!convexUrl) {
       },
       () => {},
     );
+    convexClient.onUpdate(
+      api.reviewOps.listReviewStates,
+      { importRunId: boot.importRunId },
+      (states: Array<Record<string, any>>) => {
+        states.forEach((state) => {
+          if (state.rowKey) mergeReviewState(String(state.rowKey), state);
+        });
+        updateReviewProgress();
+        rerenderQueue();
+      },
+      () => {},
+    );
+    convexClient.onUpdate(
+      api.reviewOps.listRecentReviewActivity,
+      { limit: 8 },
+      renderActivity,
+      () => {
+        $("activity-list").innerHTML = `<li class="muted">Shared triage history is unavailable right now; immutable evidence remains visible.</li>`;
+      },
+    );
     subscribeLivePage(convexClient);
   } catch (error) {
     console.warn("Convex client failed to initialise", error);
@@ -317,6 +513,7 @@ $("load-more").addEventListener("click", () => {
   livePage?.loadMore?.(LIVE_PAGE_SIZE);
   setLoadMoreState();
 });
+$("review-form").addEventListener("submit", saveReview as EventListener);
 $("queue-list").addEventListener("click", (event) => {
   if (!(event.target instanceof Element)) return;
   const row = event.target.closest("[data-row-key]");
@@ -355,6 +552,12 @@ function renderSignedOut() {
   control.innerHTML = `<a class="auth-signin" href="/api/auth/login?return=${returnTo}">Steward sign in</a>`;
 }
 
+function renderAuthUnavailable() {
+  const control = authControl();
+  if (!control) return;
+  control.innerHTML = `<span class="auth-label" title="WorkOS deployment configuration is pending">Steward access pending</span>`;
+}
+
 async function fetchWorkosToken(): Promise<string | null> {
   try {
     const res = await fetch("/api/auth/token", { credentials: "same-origin", cache: "no-store" });
@@ -370,14 +573,21 @@ async function initStewardAuth(client: ConvexClient | null) {
   const control = authControl();
   if (!control) return;
   let session: AuthSession | null = null;
+  let authConfigured = true;
   try {
     const res = await fetch("/api/auth/session", { credentials: "same-origin", cache: "no-store" });
-    if (res.ok) session = (await res.json()) as AuthSession;
+    if (res.status === 503) authConfigured = false;
+    else if (res.ok) session = (await res.json()) as AuthSession;
+    stewardAuthConfigured = authConfigured;
   } catch {
     session = null;
   }
   if (!session || !session.authenticated) {
-    renderSignedOut();
+    currentSteward = null;
+    if (authConfigured) renderSignedOut();
+    else renderAuthUnavailable();
+    const selected = selectedKey ? rowCache.get(selectedKey) : null;
+    if (selected) updateReviewPanel(selected);
     return;
   }
   const label = session.user?.name || session.user?.email || "signed in";
@@ -397,14 +607,20 @@ async function initStewardAuth(client: ConvexClient | null) {
     api.stewards.getMySteward,
     {},
     (steward: { displayLabel: string; role: string } | null) => {
+      currentSteward = steward ? { displayLabel: steward.displayLabel, role: steward.role } : null;
       if (steward) {
         control.innerHTML = `<span class="auth-label auth-label-steward">${esc(steward.displayLabel)} · steward</span> <a class="auth-signout" href="/api/auth/logout">sign out</a>`;
       } else {
         control.innerHTML = `<span class="auth-label">${esc(label)} · not a steward</span> <a class="auth-signout" href="/api/auth/logout">sign out</a>`;
       }
+      const selected = selectedKey ? rowCache.get(selectedKey) : null;
+      if (selected) updateReviewPanel(selected);
     },
     () => {
+      currentSteward = null;
       control.innerHTML = `<span class="auth-label">${esc(label)}</span> <a class="auth-signout" href="/api/auth/logout">sign out</a>`;
+      const selected = selectedKey ? rowCache.get(selectedKey) : null;
+      if (selected) updateReviewPanel(selected);
     },
   );
 }

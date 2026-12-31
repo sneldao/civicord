@@ -33,6 +33,7 @@ two, it belongs to the first of those that matches — link, don't duplicate.
 | [cadence.md](cadence.md) | Refresh loop: monthly audit, quarterly re-crawl, election overrides |
 | [significance-labelling.md](significance-labelling.md) | "Politically relevant vs arbitrary" calibration |
 | [personas.md](personas.md) · [persona-recipes.md](persona-recipes.md) · [stakeholder-usability.md](stakeholder-usability.md) | Who uses this, their cadence/jobs, and copy-paste recipes per persona |
+| [validation-outreach.md](validation-outreach.md) | Incident-led validation scripts and adoption/disconfirmation signals for the priority individual personas |
 
 ## Archive — dated records, not maintained truth
 

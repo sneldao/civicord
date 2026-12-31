@@ -5,7 +5,7 @@
 > (`{person}.civicord.eth`) so the record of what was promised can't be
 > quietly edited or deleted. A public good — free to read, AGPL-3.0.
 
-Genesis dataset: **2,375 UK parliamentary candidate sites (April 2025)** across
+Genesis dataset: **2,375 UK parliamentary candidate website-bearing records (April 2025)** across
 **650 constituencies**, re-audited September 2026 — 64% still live, 36% gone or
 redirected. Built to extend to any democracy; the data model is
 candidate → website → jurisdiction.
@@ -29,6 +29,13 @@ Every page is static, fast, and readable without JS. The quickest surfaces:
 - `/candidates/{id}` — per-candidate record; Democracy Club person ID is the stable key.
 - `/api/candidates/{id}.json` — same record as JSON (verdict, websites with audit status, ENS name, seat context) — deterministic for agents, no DOM scraping.
 - `/og/constituencies/{slug}.svg` — shareable deed image per seat (free).
+- `/feeds/changes.xml` — account-free RSS evidence feed for UK wording and operational fetch-state observations. It updates only when a public evidence snapshot is republished; it is not a live monitor.
+- `/feeds/candidates/{id}.xml` and `/feeds/seats/{slug}.xml` — narrow RSS feeds for one candidate record or one seat.
+- `/candidates/{id}#evidence-pack` — citation-ready plain-text evidence pack with exact excerpts, dates, digests and caveats.
+- `/research` — versioned research releases: immutable release-scoped JSON artifact URLs, schema versions, SHA-256 hashes and coverage states.
+- `/api/research/index.json` — machine-readable release index; manifests live under `/api/research/releases/{releaseId}.json`.
+- `/api/election-calendar.json` — election-window capture calendar and operational rationale.
+- `/kenya` — Kenya 2027 confirmed-address checking, including dated payment-copy evidence where published. Payment evidence is not authorisation or proof of fund use.
 
 Cite records as `{person_id}.civicord.eth` — resolvable via ENS (Sepolia for
 now), independently verifiable without this site.

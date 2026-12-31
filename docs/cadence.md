@@ -65,3 +65,23 @@ machinery). Two things make it more than a re-run of the current roster:
 
 Election night itself changes nothing technically — the record is about the
 web, and the web moves on a slower clock than the count.
+
+### Public machine calendar
+
+The same operating rule is now exposed at
+`/api/election-calendar.json` and summarised in methodology §2. It currently
+covers the English local-election window and Kenya's Gazette-noticed general
+election/campaign dates. The public calendar deliberately distinguishes fixed
+dates from windows that must be confirmed when official nomination and
+withdrawal deadlines are published; do not copy expected dates into downstream
+systems as statutory fact.
+
+Every election-window pass must record the roster version, fetch vantage,
+timestamp, fetch state and missingness class. In particular:
+
+- `no_site_identified` is a roster/coverage state, not a fetch failure;
+- `not_attempted` is different from `unreachable`;
+- robots denial, blocking and timeouts are inconclusive fetch states;
+- a captured HTTP 404/410 is evidence of that response at that time, not proof
+  of deliberate deletion;
+- post-election captures only help because earlier baseline captures exist.

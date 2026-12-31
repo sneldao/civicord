@@ -199,3 +199,43 @@ test("alignDiff: nested host highlights the extra labels", () => {
   );
   assert.equal(d.b.every((r) => r.op !== "missing"), true);
 });
+
+// ── payment metadata and revocation state ───────────────────────────────
+
+test("payment metadata is exposed for confirmed donation-capable campaigns", () => {
+  const maraga = checkHost("donations.davidmaraga.com", aspirants);
+  assert.equal(maraga.state, "confirmed");
+  assert.equal(maraga.matches[0].site.payment?.recipientExpectation?.text, "Maraga Campaign");
+  const kalonzo = checkHost("stephenkalonzomusyoka.com", aspirants);
+  assert.equal(kalonzo.matches[0].site.payment?.directPayment?.businessNumber, "400200");
+});
+
+test("an exactly matching revoked address never confirms as current", () => {
+  const fixture: Aspirant[] = [{
+    name: "Example Candidate",
+    sites: [{
+      url: "https://old-example.com/",
+      kind: "campaign",
+      basis: "named",
+      registryState: "revoked",
+      revocation: { date: "2026-12-31", reason: "Campaign withdrew recognition" },
+    }],
+  }];
+  const result = checkHost("donate.old-example.com", fixture);
+  assert.equal(result.state, "revoked");
+  assert.equal(result.matches[0].site.registryState, "revoked");
+});
+
+test("a revoked address is not a current lookalike reference", () => {
+  const fixture: Aspirant[] = [{
+    name: "Example Candidate",
+    sites: [{
+      url: "https://old-example.com/",
+      kind: "campaign",
+      basis: "named",
+      registryState: "revoked",
+      revocation: { date: "2026-12-31", reason: "Campaign withdrew recognition" },
+    }],
+  }];
+  assert.equal(checkHost("old-example.net", fixture).state, "unlisted");
+});

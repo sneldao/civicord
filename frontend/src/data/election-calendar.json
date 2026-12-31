@@ -1,0 +1,103 @@
+{
+  "schema": "civicord.election-calendar/v0",
+  "updated": "2026-12-31",
+  "principles": [
+    "Capture before candidate withdrawal and nomination deadlines, not only after election day.",
+    "Capture again immediately before election day and during the post-election takedown window.",
+    "Record the roster version, fetch vantage, fetch state, timestamp and missingness class with every pass.",
+    "A failed fetch is not a captured missing page; keep blocked, unreachable, not-found and never-attempted states distinct."
+  ],
+  "events": [
+    {
+      "id": "england-local-2027",
+      "jurisdiction": "England",
+      "label": "English local elections",
+      "electionDate": "2027-05-06",
+      "certainty": "scheduled",
+      "roster": "Democracy Club / YourNextMP-style local candidate roster, subject to access and licence confirmation",
+      "captures": [
+        {
+          "id": "england-local-2027-roster-spike",
+          "label": "Roster and access spike",
+          "window": "2027-03-01 to 2027-03-31",
+          "priority": "required",
+          "action": "Confirm roster access, licence terms, candidate URL coverage and ingest scope before crawling.",
+          "rationale": "A second roster must be ready before the election window; access and licensing failures cannot be repaired later by crawling harder."
+        },
+        {
+          "id": "england-local-2027-nominations-baseline",
+          "label": "Candidate-list baseline",
+          "window": "When nominations close; expected early April 2027, exact statutory date to confirm",
+          "priority": "required",
+          "action": "Run full ingest, liveness audit, content recrawl and claim-diff baseline as soon as the roster is stable.",
+          "rationale": "The baseline must exist before withdrawal, launch-week editing and election-week takedowns."
+        },
+        {
+          "id": "england-local-2027-election-eve",
+          "label": "Election-eve capture",
+          "window": "2027-05-03 to 2027-05-05",
+          "priority": "high",
+          "action": "Re-request all rostered URLs and capture priority pages from a recorded vantage.",
+          "rationale": "This brackets the final public state before results and post-election changes."
+        },
+        {
+          "id": "england-local-2027-post-election",
+          "label": "Post-election transition pass",
+          "window": "2027-05-20 to 2027-06-03",
+          "priority": "required",
+          "action": "Repeat the full pass after results are reflected in the roster and before domains lapse or are repurposed.",
+          "rationale": "The candidate-to-representative transition and post-election disappearance window are core evidence."
+        }
+      ]
+    },
+    {
+      "id": "kenya-general-2027",
+      "jurisdiction": "Kenya",
+      "label": "Kenya general election",
+      "electionDate": "2027-08-10",
+      "certainty": "scheduled",
+      "source": {
+        "label": "IEBC, Kenya Gazette Notice 13497",
+        "url": "https://www.iebc.or.ke/uploads/resources/3MMJlcBEs1.pdf"
+      },
+      "campaignPeriod": {
+        "from": "2027-05-29",
+        "to": "2027-08-07"
+      },
+      "captures": [
+        {
+          "id": "kenya-2027-pre-campaign-baseline",
+          "label": "Pre-campaign register baseline",
+          "window": "2027-05-22 to 2027-05-28",
+          "priority": "required",
+          "action": "Freeze roster provenance, capture confirmed campaign and donation destinations, and record payment-purpose metadata before the official campaign period opens.",
+          "rationale": "Impersonation and payment-link confusion are most dangerous once campaign amplification begins."
+        },
+        {
+          "id": "kenya-2027-nominations-baseline",
+          "label": "Nomination-deadline capture",
+          "window": "When IEBC nomination and withdrawal deadlines are published; exact dates not assumed here",
+          "priority": "required",
+          "action": "Update the roster for confirmed candidates and rerun address captures after nomination and withdrawal deadlines.",
+          "rationale": "Declared aspirants are not the final candidate roster; the register must not turn uncertainty into false legitimacy."
+        },
+        {
+          "id": "kenya-2027-election-eve",
+          "label": "Election-eve capture",
+          "window": "2027-08-07 to 2027-08-09",
+          "priority": "required",
+          "action": "Capture all confirmed campaign and payment destinations, their redirects, hashes and fetch states.",
+          "rationale": "This is the final pre-vote reference point for later disputes about what was published or where donations were directed."
+        },
+        {
+          "id": "kenya-2027-post-election",
+          "label": "Post-election takedown window",
+          "window": "2027-08-11 to 2027-09-10",
+          "priority": "required",
+          "action": "Repeat captures weekly, paying attention to expired domains, changed donation destinations, revoked addresses and post-result rebranding.",
+          "rationale": "Post-election capture is often too late if it is the first capture; as a repeated pass it documents the transition."
+        }
+      ]
+    }
+  ]
+}

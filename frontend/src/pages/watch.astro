@@ -6,6 +6,10 @@ import {
   REVIEW_CLASS_LABELS,
   WORKFLOW_LABELS,
   DISPOSITION_LABELS,
+  WORKFLOW_STATUSES,
+  DISPOSITIONS,
+  FOLLOW_UP_KINDS,
+  FOLLOW_UP_LABELS,
   defaultOperationalState,
 } from "../lib/evidence-ops";
 
@@ -162,11 +166,11 @@ const bootJson = JSON.stringify({
             <p>Changed rows become append-only operational leads.</p>
             <b>evidence fact</b>
           </article>
-          <article class="is-pending">
+          <article class="is-live">
             <span>03</span>
             <h3>Triage</h3>
             <p>Stewards record uncertainty, routine movement, false positives and leads.</p>
-            <b>mutable judgement · write layer pending</b>
+            <b>mutable judgement · public by default</b>
           </article>
           <article>
             <span>04</span>
@@ -182,7 +186,7 @@ const bootJson = JSON.stringify({
           <button type="button" class="class-tile" data-class-filter={key} style={`--class-w:${Math.round(((totals.classCounts[key] ?? 0) / maxClassCount) * 100)}%`}>
             <span>{REVIEW_CLASS_LABELS[key]}</span>
             <b data-class-count>{totals.classCounts[key]}</b>
-            <small>0 reviewed · review writes pending</small>
+            <small data-review-count>0 reviewed</small>
           </button>
         ))}
       </section>
@@ -254,9 +258,62 @@ const bootJson = JSON.stringify({
                 <a href="#" id="event-record" class="btn-primary">Open public record</a>
                 <a href="#" id="event-final" class="btn-ghost" target="_blank" rel="noreferrer">Inspect final URL</a>
               </div>
+
+              <section class="review-panel" aria-labelledby="review-panel-title">
+                <div class="review-panel-head">
+                  <div>
+                    <p class="section-kicker">Shared operational memory</p>
+                    <h4 id="review-panel-title">Steward triage</h4>
+                  </div>
+                  <span id="review-revision" class="review-revision">revision 0</span>
+                </div>
+                <p class="review-boundary">
+                  Public operational judgement, not evidence. It never edits the fetch row or the canonical record;
+                  do not put private notes, contact details or certainty you cannot defend here.
+                </p>
+                <p id="review-public-note" class="review-public-note" hidden></p>
+                <p id="review-access" class="muted">Sign in as a steward to record triage. Public evidence remains visible without an account.</p>
+                <form id="review-form" hidden>
+                  <div class="review-form-grid">
+                    <label>Workflow
+                      <select id="review-workflow" name="workflowStatus">
+                        {WORKFLOW_STATUSES.map((status) => <option value={status}>{WORKFLOW_LABELS[status]}</option>)}
+                      </select>
+                    </label>
+                    <label>Disposition
+                      <select id="review-disposition" name="disposition">
+                        {DISPOSITIONS.map((disposition) => <option value={disposition}>{DISPOSITION_LABELS[disposition]}</option>)}
+                      </select>
+                    </label>
+                    <label>Follow-up
+                      <select id="review-followup" name="followUpKind">
+                        {FOLLOW_UP_KINDS.map((kind) => <option value={kind}>{FOLLOW_UP_LABELS[kind]}</option>)}
+                      </select>
+                    </label>
+                  </div>
+                  <label class="review-note-label">Public note <span>optional, maximum 500 characters</span>
+                    <textarea id="review-note" rows="3" maxlength="500" placeholder="e.g. Host now serves a generic holding page; cause not established."></textarea>
+                  </label>
+                  <p class="review-save-row">
+                    <button type="submit" class="btn-primary">Save public triage</button>
+                    <span id="review-status" class="muted" role="status" aria-live="polite"></span>
+                  </p>
+                </form>
+              </section>
             </div>
           </aside>
         </div>
+      </section>
+
+      <section class="activity-section" aria-labelledby="activity-title">
+        <div>
+          <p class="section-kicker">Public audit trail</p>
+          <h2 id="activity-title">Recent triage decisions</h2>
+          <p class="muted">Newest first. These are steward judgements about operational leads, not changes to evidence rows.</p>
+        </div>
+        <ol id="activity-list" class="activity-list">
+          <li class="muted">No shared triage decisions loaded yet.</li>
+        </ol>
       </section>
 
       <section class="boundary-note" aria-labelledby="boundary-title">
@@ -265,8 +322,8 @@ const bootJson = JSON.stringify({
           <h2 id="boundary-title">What this page does not yet do</h2>
         </div>
         <div class="boundary-grid">
-          <div><b>No shared writes yet</b><span>The Convex index is read-only here; steward review mutations remain a later, explicit phase.</span></div>
-          <div><b>No notifications</b><span>Digest and alert design comes after triage precision is known.</span></div>
+          <div><b>Writes are operational only</b><span>Steward sign-in can record public triage state and revision history; it cannot edit evidence rows.</span></div>
+          <div><b>No notifications</b><span>Digest and alert design remains downstream of triage precision.</span></div>
           <div><b>No canonical edits</b><span>Evidence rows stay append-only; the static artifact remains the canonical boundary.</span></div>
         </div>
       </section>
@@ -455,6 +512,8 @@ const bootJson = JSON.stringify({
       .flow-grid b { display: block; margin-top: 0.6rem; font-family: var(--mono); font-size: 0.66rem; text-transform: uppercase; }
       .flow-grid .is-pending { background: rgba(255, 247, 228, 0.92); border-color: var(--accent); }
       .flow-grid .is-pending b { color: var(--accent); }
+      .flow-grid .is-live { background: rgba(235, 248, 239, 0.82); border-color: var(--live); }
+      .flow-grid .is-live b { color: var(--live); }
       .class-board {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
@@ -640,6 +699,109 @@ const bootJson = JSON.stringify({
       :global(.evidence-list dt) { color: var(--muted); font-size: 0.72rem; font-weight: 800; }
       :global(.evidence-list dd) { margin: 0; font-family: var(--mono); font-size: 0.72rem; overflow-wrap: anywhere; }
       .event-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.9rem; }
+      .review-panel {
+        margin-top: 1rem;
+        padding-top: 0.85rem;
+        border-top: 1.5px solid var(--ink);
+      }
+      .review-panel-head {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .review-panel h4 { margin: 0; font-family: var(--serif); font-size: 1.35rem; }
+      .review-revision {
+        padding: 0.12rem 0.45rem;
+        border: 1px solid var(--rule);
+        border-radius: 999px;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 0.64rem;
+        white-space: nowrap;
+      }
+      .review-boundary {
+        margin: 0.45rem 0 0.65rem;
+        color: var(--accent);
+        font-size: 0.76rem;
+        line-height: 1.4;
+      }
+      .review-public-note {
+        margin: 0.5rem 0;
+        padding: 0.55rem;
+        border-left: 3px solid var(--accent);
+        background: rgba(255, 247, 228, 0.72);
+        font-size: 0.8rem;
+      }
+      #review-access { margin: 0.55rem 0; font-size: 0.78rem; }
+      .review-form-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+      .review-form-grid label, .review-note-label {
+        display: grid;
+        gap: 0.25rem;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 0.64rem;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+      .review-form-grid select, .review-note-label textarea {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+        background: rgba(255, 252, 246, 0.94);
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.78rem;
+        text-transform: none;
+      }
+      .review-form-grid select { padding: 0.45rem; }
+      .review-note-label { margin-top: 0.55rem; }
+      .review-note-label span { font-weight: 500; text-transform: none; }
+      .review-note-label textarea { padding: 0.55rem; resize: vertical; }
+      .review-save-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+        margin: 0.6rem 0 0;
+      }
+      #review-status { font-size: 0.74rem; }
+      .activity-section {
+        margin-top: 1.7rem;
+        border-top: 3px solid var(--ink);
+        padding-top: 1rem;
+      }
+      .activity-section h2 {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: clamp(1.8rem, 3vw, 2.6rem);
+        letter-spacing: -0.03em;
+      }
+      .activity-section > div > .muted { max-width: 48rem; margin: 0.35rem 0 0; }
+      .activity-list {
+        display: grid;
+        gap: 0.45rem;
+        margin: 0.85rem 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      :global(.activity-item) {
+        display: grid;
+        grid-template-columns: minmax(10rem, 0.35fr) 1fr;
+        gap: 0.8rem;
+        padding: 0.65rem 0.75rem;
+        border: 1px solid var(--rule);
+        border-radius: 5px;
+        background: rgba(255, 252, 246, 0.74);
+      }
+      :global(.activity-item) b, :global(.activity-item) small { display: block; }
+      :global(.activity-item) small, :global(.activity-item) p { color: var(--muted); font-size: 0.75rem; }
+      :global(.activity-item) p { margin: 0.15rem 0 0; }
       .boundary-note { margin-top: 1.7rem; }
       .boundary-grid {
         display: grid;
@@ -676,7 +838,8 @@ const bootJson = JSON.stringify({
         .queue-search input { width: 100%; box-sizing: border-box; }
         :global(.queue-row-top), :global(.queue-row-bottom) { align-items: flex-start; flex-direction: column; gap: 0.3rem; }
         :global(.queue-row-bottom) { margin-top: 0.35rem; }
-        .ops-state-card { grid-template-columns: 1fr; }
+        .ops-state-card, .review-form-grid { grid-template-columns: 1fr; }
+        :global(.activity-item) { grid-template-columns: 1fr; }
         :global(.evidence-list div) { grid-template-columns: 1fr; gap: 0.2rem; }
         .watch-footer { flex-direction: column; }
       }

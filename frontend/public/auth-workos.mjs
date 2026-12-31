@@ -206,17 +206,15 @@ export async function handleAuthCallback(request, env, url) {
   }
   const sealed = await seal(sessionPayload(authResult), env.WORKOS_COOKIE_PASSWORD);
   const returnTo = stateCookie.returnTo || "/watch";
-  return new Response(null, {
-    status: 302,
-    headers: {
-      location: returnTo,
-      "set-cookie": [
-        clearState,
-        serializeCookie(SESSION_COOKIE, sealed, { maxAge: SESSION_MAX_AGE, secure }),
-      ],
-      "cache-control": "no-store",
-    },
-  });
+  const headers = new Headers();
+  headers.set("location", returnTo);
+  headers.set("cache-control", "no-store");
+  // Headers.append is required here: an object/array value can collapse two
+  // Set-Cookie fields into one comma-joined header, which browsers do not
+  // reliably parse as separate cookies.
+  headers.append("set-cookie", clearState);
+  headers.append("set-cookie", serializeCookie(SESSION_COOKIE, sealed, { maxAge: SESSION_MAX_AGE, secure }));
+  return new Response(null, { status: 302, headers });
 }
 
 async function loadSession(request, env) {

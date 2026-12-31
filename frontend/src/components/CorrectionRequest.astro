@@ -14,6 +14,11 @@ const { personId, personName } = Astro.props;
     scrape, the sentence comparison, or the prototype public record.
     <a href="/methodology#verified">What is verified, and what is not</a>.
   </p>
+  <ol class="muted correction-next-steps">
+    <li>Your request enters the public queue unchanged; it is not an edit.</li>
+    <li>A maintainer compares the claim with the source URL and record evidence.</li>
+    <li>The decision is published as accepted or rejected. Accepted corrections are applied by a maintainer in a later publish cycle.</li>
+  </ol>
   <form id="correction-form" action="/api/corrections" method="post" data-person-id={personId} data-person-name={personName}>
     <input type="hidden" name="personId" value={personId} />
     <input type="hidden" name="personName" value={personName} />
@@ -46,15 +51,21 @@ const { personId, personName } = Astro.props;
 
   type Stored = {
     id: string;
+    kind?: string;
     status: string;
     effect: string;
     receivedAt: string;
+    decidedAt?: string;
+    decisionNote?: string;
     personId: string;
     personName?: string;
     recordUrl: string;
-    whatIsWrong: string;
-    proposedCorrection: string;
-    sourceUrl: string;
+    whatIsWrong?: string;
+    proposedCorrection?: string;
+    sourceUrl?: string;
+    claimantName?: string;
+    role?: string;
+    proofNote?: string;
     contactProvided?: boolean;
     note?: string;
     deviceOnly?: boolean;
@@ -85,6 +96,49 @@ const { personId, personName } = Astro.props;
     localStorage.setItem(LOCAL_KEY, JSON.stringify(next.slice(-200)));
   }
 
+  function isoDay(iso?: string): string {
+    const date = iso ? new Date(iso) : null;
+    if (!date || Number.isNaN(date.getTime())) return "";
+    return date.toISOString().slice(0, 10);
+  }
+
+  function statusText(request: Stored): string {
+    const isClaim = request.kind === "claim";
+    const subject = isClaim ? "Claim request" : "Correction request";
+    const decided = isoDay(request.decidedAt);
+    const note = request.decisionNote ? ` Note: ${request.decisionNote}` : "";
+    if (request.deviceOnly) return `${subject} — queued on this device only; not sent to the public review queue`;
+    if (request.status === "accepted" && isClaim) {
+      return `Claim accepted${decided ? ` ${decided}` : ""} — this record has a verified claimant.${note}`;
+    }
+    if (request.status === "accepted") {
+      return `Correction accepted${decided ? ` ${decided}` : ""} — a maintainer applies it in a later publish cycle; it is not yet a silent edit.${note}`;
+    }
+    if (request.status === "rejected") {
+      return `${subject} rejected${decided ? ` ${decided}` : ""}.${note}`;
+    }
+    return `${subject} — queued for public review; not applied to the record`;
+  }
+
+  function appendTextParagraph(item: HTMLLIElement, label: string, text?: string) {
+    if (!text) return;
+    const paragraph = document.createElement("p");
+    const bold = document.createElement("b");
+    bold.textContent = `${label} `;
+    paragraph.append(bold, document.createTextNode(text));
+    item.append(paragraph);
+  }
+
+  function safeHttpUrl(value?: string): string | null {
+    if (!value) return null;
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+
   function renderQueue(requests: Stored[]) {
     const list = document.querySelector<HTMLOListElement>("#correction-queue");
     const note = document.querySelector<HTMLElement>("#correction-queue-note");
@@ -92,66 +146,96 @@ const { personId, personName } = Astro.props;
     list.replaceChildren();
     if (note) {
       note.textContent = requests.length
-        ? `${requests.length} queued request${requests.length === 1 ? "" : "s"} for this record. None of them change the published audit.`
-        : "No correction request is stored for this record yet.";
+        ? `${requests.length} public review item${requests.length === 1 ? "" : "s"} for this record. A request is not an edit; an accepted correction is applied later by a maintainer.`
+        : "No correction or claim request is stored for this record yet.";
     }
     for (const request of requests) {
       const item = document.createElement("li");
       const status = document.createElement("p");
       status.className = "cq-status";
-      if ((request as any).kind === "claim") {
-        status.textContent = "Claim request — queued for review, grants no edit access";
-        const who = document.createElement("p");
-        const whoLabel = document.createElement("b");
-        whoLabel.textContent = "Claimed by. ";
-        const r = request as any;
-        who.append(whoLabel, document.createTextNode(`${r.claimantName || "—"} (${r.role || "other"})`));
-        const proof = document.createElement("p");
-        const proofLabel = document.createElement("b");
-        proofLabel.textContent = "How they say a reviewer can verify. ";
-        proof.append(proofLabel, document.createTextNode(r.proofNote || ""));
-        const when = document.createElement("p");
-        when.className = "muted";
-        when.textContent = `${r.receivedAt ? `Received ${r.receivedAt}. ` : ""}Stored in the review queue.`;
-        item.append(status, who, proof, when);
-        list.append(item);
-        continue;
+      status.textContent = statusText(request);
+      item.append(status);
+
+      if (request.kind === "claim") {
+        appendTextParagraph(item, "Claimed by.", `${request.claimantName || "—"} (${request.role || "other"})`);
+        appendTextParagraph(item, "How they say a reviewer can verify.", request.proofNote);
+      } else {
+        appendTextParagraph(item, "What looks wrong.", request.whatIsWrong);
+        appendTextParagraph(item, "Proposed correction.", request.proposedCorrection);
       }
-      status.textContent = request.deviceOnly
-        ? "Queued on this device only — not applied"
-        : "Queued for review — not applied to the record";
-      const wrong = document.createElement("p");
-      const wrongLabel = document.createElement("b");
-      wrongLabel.textContent = "What looks wrong. ";
-      wrong.append(wrongLabel, document.createTextNode(request.whatIsWrong));
-      const proposed = document.createElement("p");
-      const proposedLabel = document.createElement("b");
-      proposedLabel.textContent = "Proposed correction. ";
-      proposed.append(proposedLabel, document.createTextNode(request.proposedCorrection));
-      const source = document.createElement("p");
-      const sourceLabel = document.createTextNode("Source: ");
-      const link = document.createElement("a");
-      link.rel = "noopener noreferrer";
-      link.href = request.sourceUrl;
-      link.textContent = request.sourceUrl;
-      source.append(sourceLabel, link);
+
+      const sourceUrl = safeHttpUrl(request.sourceUrl);
+      if (sourceUrl) {
+        const source = document.createElement("p");
+        const sourceLabel = document.createTextNode("Source: ");
+        const link = document.createElement("a");
+        link.rel = "noopener noreferrer";
+        link.href = sourceUrl;
+        link.textContent = sourceUrl;
+        source.append(sourceLabel, link);
+        item.append(source);
+      }
+
       const when = document.createElement("p");
       when.className = "muted";
-      const received = request.receivedAt ? `Received ${request.receivedAt}. ` : "";
-      when.textContent = `${received}${request.deviceOnly ? "Saved in this browser because the review queue could not be reached." : "Stored in the review queue."}`;
-      item.append(status, wrong, proposed, source, when);
+      const received = request.receivedAt ? `Received ${isoDay(request.receivedAt) || request.receivedAt}. ` : "";
+      const decided = request.decidedAt ? `Decided ${isoDay(request.decidedAt) || request.decidedAt}. ` : "";
+      when.textContent = `${received}${decided}${request.deviceOnly ? "Saved in this browser because the review queue could not be reached." : "Stored in the public review queue and decisions log."}`;
+      item.append(when);
       list.append(item);
     }
   }
 
+  function normalizeQueueRow(row: any): Stored | null {
+    if (!row?.id) return null;
+    return {
+      ...row,
+      id: String(row.id),
+      kind: row.kind === "claim" ? "claim" : "correction",
+      status: String(row.status ?? "queued"),
+      receivedAt: String(row.receivedAt ?? ""),
+    } as Stored;
+  }
+
   async function loadQueue(personId: string) {
     try {
-      const res = await fetch(`/api/corrections?personId=${encodeURIComponent(personId)}`, {
-        headers: { accept: "application/json" },
-      });
-      if (!res.ok) throw new Error(String(res.status));
-      const data = await res.json();
-      const remote: Stored[] = Array.isArray(data.requests) ? data.requests : [];
+      const [queueRes, decisionsRes] = await Promise.allSettled([
+        fetch(`/api/corrections?personId=${encodeURIComponent(personId)}`, {
+          headers: { accept: "application/json" },
+        }),
+        fetch(`/api/corrections/decisions?personId=${encodeURIComponent(personId)}`, {
+          headers: { accept: "application/json" },
+        }),
+      ]);
+      if (queueRes.status !== "fulfilled" || !queueRes.value.ok) throw new Error("queue unreachable");
+      const data = await queueRes.value.json();
+      const byId = new Map<string, Stored>();
+      for (const raw of Array.isArray(data.requests) ? data.requests : []) {
+        const row = normalizeQueueRow(raw);
+        if (row) byId.set(row.id, row);
+      }
+      if (decisionsRes.status === "fulfilled" && decisionsRes.value.ok) {
+        const decisionsBody = await decisionsRes.value.json();
+        for (const decision of Array.isArray(decisionsBody?.decisions) ? decisionsBody.decisions : []) {
+          if (!decision?.id) continue;
+          const id = String(decision.id);
+          const existing = byId.get(id) ?? normalizeQueueRow({
+            id,
+            kind: decision.kind,
+            personId,
+            personName: decision.personName,
+            recordUrl: decision.recordUrl,
+            receivedAt: decision.decidedAt,
+          });
+          if (!existing) continue;
+          existing.kind = decision.kind === "claim" ? "claim" : existing.kind;
+          existing.status = String(decision.decision ?? existing.status);
+          existing.decidedAt = String(decision.decidedAt ?? "");
+          existing.decisionNote = String(decision.note ?? "");
+          byId.set(id, existing);
+        }
+      }
+      const remote = [...byId.values()].sort((a, b) => String(b.decidedAt || b.receivedAt).localeCompare(String(a.decidedAt || a.receivedAt)));
       const remoteIds = new Set(remote.map((r) => r.id));
       const localOnly = readLocal(personId).filter((r) => r.deviceOnly && !remoteIds.has(r.id));
       renderQueue([...remote, ...localOnly]);

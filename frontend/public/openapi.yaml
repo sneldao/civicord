@@ -140,6 +140,149 @@ paths:
         '404':
           description: Candidate not found
 
+  /api/election-calendar.json:
+    get:
+      operationId: getElectionCalendar
+      summary: Election-window capture calendar
+      description: |
+        Static machine-readable capture calendar: election dates, uncertain nomination windows,
+        operational capture rationale and missingness rules. Dates labelled uncertain must be
+        confirmed against official election notices before use.
+      tags: [research]
+      responses:
+        '200':
+          description: Election capture calendar
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /api/research/index.json:
+    get:
+      operationId: listResearchReleases
+      summary: List versioned research releases
+      description: |
+        Release index. The current manifest path is content-derived and release-scoped; use the
+        manifest's artifact URLs and SHA-256 hashes when citing exact inputs.
+      tags: [research]
+      responses:
+        '200':
+          description: Research release index
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schema: { type: string }
+                  current: { type: string }
+                  releases:
+                    type: array
+                    items:
+                      type: object
+
+  /api/research/releases/{releaseId}.json:
+    get:
+      operationId: getResearchRelease
+      summary: Immutable research-release manifest
+      description: |
+        Content-derived manifest for one public evidence release. It lists schema versions,
+        byte counts, SHA-256 hashes, licences, coverage states and release-scoped artifact URLs.
+      tags: [research]
+      parameters:
+        - name: releaseId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Research release manifest
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Unknown release
+
+  /api/research/releases/{releaseId}/{artifact}.json:
+    get:
+      operationId: getResearchArtifact
+      summary: Immutable release-scoped research artifact
+      description: |
+        Exact JSON bytes hashed in the release manifest. Release-scoped URLs are immutable;
+        unscoped convenience artifact URLs may change when a new release is published.
+      tags: [research]
+      parameters:
+        - name: releaseId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: artifact
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Research artifact JSON bytes
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Unknown release or artifact
+
+  /feeds/changes.xml:
+    get:
+      operationId: getChangesFeed
+      summary: Account-free RSS evidence feed
+      description: |
+        RSS 2.0 feed of UK wording and operational fetch-state observations. Updated only when a
+        public evidence snapshot is republished; not a live monitor and not proof of intent.
+      tags: [feeds]
+      responses:
+        '200':
+          description: RSS feed
+          content:
+            application/rss+xml:
+              schema: { type: string }
+
+  /feeds/candidates/{id}.xml:
+    get:
+      operationId: getCandidateFeed
+      summary: Candidate evidence RSS feed
+      tags: [feeds]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: RSS feed
+          content:
+            application/rss+xml:
+              schema: { type: string }
+        '404':
+          description: Unknown candidate
+
+  /feeds/seats/{slug}.xml:
+    get:
+      operationId: getSeatFeed
+      summary: Constituency evidence RSS feed
+      tags: [feeds]
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: RSS feed
+          content:
+            application/rss+xml:
+              schema: { type: string }
+        '404':
+          description: Unknown constituency
+
   /api/graph:
     get:
       operationId: describeGraphProxy

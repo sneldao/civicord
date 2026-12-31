@@ -87,7 +87,12 @@ export function defaultFollowUpKind(reviewClass: string): FollowUpKind {
   }
 }
 
-export function defaultOperationalState(reviewClass: string) {
+export function defaultOperationalState(reviewClass: string): {
+  workflowStatus: WorkflowStatus;
+  disposition: Disposition;
+  followUpKind: FollowUpKind;
+  publicNote?: string;
+} {
   return {
     workflowStatus: "unreviewed" as WorkflowStatus,
     disposition: "uncertain" as Disposition,

@@ -1,0 +1,264 @@
+{
+  "schema": "civicord.research-release/v0",
+  "releaseId": "public-evidence-2026-12-31-374e2d2843ec",
+  "title": "Civicord public evidence release — UK 2024 cohort and Kenya 2027 register",
+  "releaseDate": "2026-12-31",
+  "canonicalManifestPath": "/api/research/releases/public-evidence-2026-12-31-374e2d2843ec.json",
+  "artifactCoreHash": "sha256:374e2d2843ec941e1ca1a8612eead261eba01e00d098d75d42adef60d91ca973",
+  "immutable": true,
+  "citation": "Civicord public evidence release public-evidence-2026-12-31-374e2d2843ec. Use the artifact hashes and schema versions in the manifest to cite exact inputs.",
+  "coverageStates": [
+    "responding",
+    "redirected",
+    "unreachable",
+    "http_error",
+    "blocked_or_inconclusive",
+    "not_attempted",
+    "no_site_identified",
+    "partial_capture",
+    "capture_hash_only",
+    "no_comparison_available",
+    "not_in_roster_scope"
+  ],
+  "coverageNotes": [
+    "The UK candidates artifact covers website-bearing records in the Campaign Lab scrape, not all candidates and not candidates with no identified site.",
+    "A missing comparison row means no published comparison evidence, not proof that wording survived.",
+    "A failed or blocked fetch is a different coverage state from a captured HTTP not-found response.",
+    "Kenya covers declared presidential aspirants in the named roster source, not the final IEBC candidate list.",
+    "Fetch observations are dated evidence, not live truth and not proof of intent."
+  ],
+  "artifacts": [
+    {
+      "id": "candidates",
+      "title": "UK candidate website records",
+      "path": "/api/research/releases/public-evidence-2026-12-31-374e2d2843ec/candidates.json",
+      "schema": "civicord.candidates/v1",
+      "role": "candidate-centred roster, audit states, short source excerpts and registry fields",
+      "license": "CC BY — Campaign Lab April 2025 extracted text/metadata reused with credit; Civicord derived data CC BY",
+      "sha256": "sha256:e00dbd4a6edba3f649f1ba8254da1ee4578def1a4326e022b5a3f7465468f253",
+      "bytes": 2550182,
+      "coverage": {
+        "people": 2375,
+        "websites": 2375,
+        "auditStatusCounts": {
+          "live": 1513,
+          "dns_error": 363,
+          "http_error": 372,
+          "connection_error": 78,
+          "timeout": 42,
+          "other_error": 7
+        },
+        "note": "Website-bearing records from the Campaign Lab scrape. This is not a denominator for candidates who never had an identified site."
+      },
+      "currentPath": "/api/research/candidates.json"
+    },
+    {
+      "id": "claim-diffs",
+      "title": "Sentence-level before/after comparisons",
+      "path": "/api/research/releases/public-evidence-2026-12-31-374e2d2843ec/claim-diffs.json",
+      "schema": "claimdiff-v1",
+      "role": "April site-wide sentences not found on later homepage fetches, plus later homepage-only sentences",
+      "license": "CC BY — Campaign Lab April 2025 extracted text/metadata reused with credit; Civicord derived data CC BY",
+      "sha256": "sha256:1aca902a8f299e4800ee62a1004660e1e516460909bc58d164722356eee27040",
+      "bytes": 2231431,
+      "coverage": {
+        "comparedPeople": 799,
+        "note": "Comparisons exist only where both inputs were usable. Absence of a row is not evidence that nothing changed."
+      },
+      "currentPath": "/api/research/claim-diffs.json"
+    },
+    {
+      "id": "content-diffs",
+      "title": "Wayback content-comparison classes",
+      "path": "/api/research/releases/public-evidence-2026-12-31-374e2d2843ec/content-diffs.json",
+      "schema": "civicord.content-diff/v1",
+      "role": "significance and coverage labels for a scored sample, with compared capture references",
+      "license": "CC BY — derived Civicord data; credit Civicord and the named upstream sources",
+      "sha256": "sha256:f1089f7b8e07484b0cc5a2c222a2f8d0b7aecb2489dc9820bdf2568763c6a34e",
+      "bytes": 75813,
+      "coverage": {
+        "comparedPeople": 174,
+        "note": "A sampled comparison layer, not corpus-wide coverage."
+      },
+      "currentPath": "/api/research/content-diffs.json"
+    },
+    {
+      "id": "evidence-refresh-20261215",
+      "title": "December 2026 operational refresh",
+      "path": "/api/research/releases/public-evidence-2026-12-31-374e2d2843ec/evidence-refresh-20261215.json",
+      "schema": "civicord.evidence-refresh/v1",
+      "role": "distributed operational fetch results and before/after fetch-state comparison",
+      "license": "CC BY — derived Civicord data; credit Civicord and the named upstream sources",
+      "sha256": "sha256:c4abc8a771addf0ac71216736c8e953168fd517c81a351bce9530cf7d4f1af66",
+      "bytes": 369544,
+      "coverage": {
+        "uniqueUrls": 2136,
+        "subjectRows": 2375,
+        "changedRows": 598,
+        "statusCounts": {
+          "live": 1127,
+          "timeout": 69,
+          "http_error": 432,
+          "dns_error": 338,
+          "robot_denied": 62,
+          "connection_error": 105,
+          "other_error": 3
+        },
+        "classCounts": {
+          "restored-or-repointed": 60,
+          "access-blocked": 70,
+          "status-shift": 41,
+          "attestation-shift": 8,
+          "domain-signal": 34,
+          "newly-unreachable": 331,
+          "redirect-shift": 54
+        },
+        "transitionCounts": {
+          "live -> live": 1138,
+          "timeout -> timeout": 37,
+          "http_error -> http_error": 284,
+          "http_error -> live": 44,
+          "dns_error -> dns_error": 308,
+          "live -> robot_denied": 43,
+          "http_error -> robot_denied": 18,
+          "connection_error -> connection_error": 55,
+          "dns_error -> connection_error": 31,
+          "live -> dns_error": 12,
+          "live -> http_error": 259,
+          "http_error -> timeout": 10,
+          "live -> timeout": 42,
+          "dns_error -> live": 18,
+          "http_error -> dns_error": 13,
+          "connection_error -> live": 5,
+          "connection_error -> dns_error": 5,
+          "connection_error -> robot_denied": 8,
+          "timeout -> robot_denied": 1,
+          "other_error -> http_error": 5,
+          "live -> connection_error": 18,
+          "connection_error -> http_error": 3,
+          "dns_error -> http_error": 5,
+          "live -> other_error": 1,
+          "timeout -> live": 2,
+          "connection_error -> timeout": 2,
+          "dns_error -> timeout": 1,
+          "timeout -> dns_error": 2,
+          "http_error -> connection_error": 3,
+          "other_error -> other_error": 2
+        }
+      },
+      "currentPath": "/api/research/evidence-refresh-20261215.json"
+    },
+    {
+      "id": "morning-ledger",
+      "title": "Morning Ledger operational evidence rows",
+      "path": "/api/research/releases/public-evidence-2026-12-31-374e2d2843ec/morning-ledger.json",
+      "schema": "civicord.morning-ledger/v1",
+      "role": "changed operational evidence rows, scores, classes and provenance for triage",
+      "license": "CC BY — derived Civicord data; credit Civicord and the named upstream sources",
+      "sha256": "sha256:168a7a433ef1fb7df4d84636b2e7c46b098e151a3288aec04dfdb41bdd30f610",
+      "bytes": 472358,
+      "coverage": {
+        "uniqueUrls": 2136,
+        "subjectRows": 2375,
+        "changedRows": 598,
+        "statusCounts": {
+          "live": 1127,
+          "timeout": 69,
+          "http_error": 432,
+          "dns_error": 338,
+          "robot_denied": 62,
+          "connection_error": 105,
+          "other_error": 3
+        },
+        "transitionCounts": {
+          "live -> live": 1138,
+          "timeout -> timeout": 37,
+          "http_error -> http_error": 284,
+          "http_error -> live": 44,
+          "dns_error -> dns_error": 308,
+          "live -> robot_denied": 43,
+          "http_error -> robot_denied": 18,
+          "connection_error -> connection_error": 55,
+          "dns_error -> connection_error": 31,
+          "live -> dns_error": 12,
+          "live -> http_error": 259,
+          "http_error -> timeout": 10,
+          "live -> timeout": 42,
+          "dns_error -> live": 18,
+          "http_error -> dns_error": 13,
+          "connection_error -> live": 5,
+          "connection_error -> dns_error": 5,
+          "connection_error -> robot_denied": 8,
+          "timeout -> robot_denied": 1,
+          "other_error -> http_error": 5,
+          "live -> connection_error": 18,
+          "connection_error -> http_error": 3,
+          "dns_error -> http_error": 5,
+          "live -> other_error": 1,
+          "timeout -> live": 2,
+          "connection_error -> timeout": 2,
+          "dns_error -> timeout": 1,
+          "timeout -> dns_error": 2,
+          "http_error -> connection_error": 3,
+          "other_error -> other_error": 2
+        },
+        "classCounts": {
+          "restored-or-repointed": 60,
+          "access-blocked": 70,
+          "status-shift": 41,
+          "attestation-shift": 8,
+          "domain-signal": 34,
+          "newly-unreachable": 331,
+          "redirect-shift": 54
+        }
+      },
+      "currentPath": "/api/research/morning-ledger.json"
+    },
+    {
+      "id": "kenya-register",
+      "title": "Kenya 2027 confirmed-address register",
+      "path": "/api/research/releases/public-evidence-2026-12-31-374e2d2843ec/kenya-register.json",
+      "schema": "civicord.kenya-register/v0",
+      "role": "declared aspirants, confirmed campaign addresses, provenance and payment metadata where evidenced",
+      "license": "CC BY — derived Civicord data; credit Civicord and the named upstream sources",
+      "sha256": "sha256:0e8f2ae3f6493eb72e3378ae0b4e6b75bd439bb3f105a735f1c7eaabe721c7f5",
+      "bytes": 8827,
+      "coverage": {
+        "aspirants": 15,
+        "confirmedSites": 8,
+        "note": "Declared aspirants from the named roster source, not an IEBC candidate list."
+      },
+      "currentPath": "/api/research/kenya-register.json"
+    },
+    {
+      "id": "kenya-captures",
+      "title": "Kenya homepage capture hashes",
+      "path": "/api/research/releases/public-evidence-2026-12-31-374e2d2843ec/kenya-captures.json",
+      "schema": "civicord.kenya-captures/v0",
+      "role": "dated fetch status and SHA-256 capture evidence without publishing raw pages",
+      "license": "CC BY — derived Civicord data; credit Civicord and the named upstream sources",
+      "sha256": "sha256:bd2d150496928805317794b470316212c02bb6df1b6a1cd37e61eb8b3c243f55",
+      "bytes": 4776,
+      "coverage": {
+        "runs": 1,
+        "sites": 8
+      },
+      "currentPath": "/api/research/kenya-captures.json"
+    },
+    {
+      "id": "election-calendar",
+      "title": "Election-window capture calendar",
+      "path": "/api/research/releases/public-evidence-2026-12-31-374e2d2843ec/election-calendar.json",
+      "schema": "civicord.election-calendar/v0",
+      "role": "planned capture windows and operational rationale around election events",
+      "license": "CC BY — derived Civicord data; credit Civicord and the named upstream sources",
+      "sha256": "sha256:d389e9a541def3937372dd7b927cd5828995db6bfd9e415628eda1bb615f150c",
+      "bytes": 5215,
+      "coverage": {
+        "elections": 2,
+        "captures": 8
+      },
+      "currentPath": "/api/research/election-calendar.json"
+    }
+  ]
+}

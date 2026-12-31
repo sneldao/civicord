@@ -24,6 +24,10 @@
           "evidence": {
             "label": "Wikipedia",
             "url": "https://en.wikipedia.org/wiki/Boniface_Mwangi"
+          },
+          "registryState": "listed",
+          "payment": {
+            "status": "no_donation_details_recorded"
           }
         }
       ]
@@ -39,6 +43,35 @@
           "evidence": {
             "label": "Campaign statement reported by Kenyans.co.ke, 31 March 2026",
             "url": "https://www.kenyans.co.ke/news/122149-fraudulent-maraga-fundraiser-link-emerges-scammers-target-campaign-season"
+          },
+          "registryState": "listed",
+          "payment": {
+            "status": "donation_details_published",
+            "purpose": "campaign contributions",
+            "donationUrl": "https://donations.davidmaraga.com/",
+            "observedOn": "2026-12-31",
+            "evidence": {
+              "label": "Donation page copy observed 31 December 2026",
+              "url": "https://donations.davidmaraga.com/",
+              "contentSha256": "sha256:4c2b85a6edfe48c79b899cf66fb8ed0e88669292043c9c592cdc875e2f77364e"
+            },
+            "methods": [
+              "M-Pesa",
+              "Stripe",
+              "PayPal",
+              "direct Paybill"
+            ],
+            "processorExpectations": [
+              {
+                "name": "MookPay",
+                "evidenceText": "Transactions processed by MookPay."
+              }
+            ],
+            "recipientExpectation": {
+              "text": "Maraga Campaign",
+              "evidenceText": "You’re donating to the Maraga Campaign."
+            },
+            "caution": "Observed payment copy is not proof of legal authorisation, current control of the page, or how money will be used."
           }
         }
       ]
@@ -54,6 +87,10 @@
           "evidence": {
             "label": "Movement notice reported by Nairobi Leo, 5 November 2026",
             "url": "https://nairobileo.co.ke/news/article/31289/linda-mwananchi-issues-notice-on-official-social-media-accounts-website"
+          },
+          "registryState": "listed",
+          "payment": {
+            "status": "no_donation_details_recorded"
           }
         }
       ]
@@ -69,6 +106,10 @@
           "evidence": {
             "label": "Wikipedia",
             "url": "https://en.wikipedia.org/wiki/Eliud_Owalo"
+          },
+          "registryState": "listed",
+          "payment": {
+            "status": "no_donation_details_recorded"
           }
         }
       ]
@@ -104,6 +145,29 @@
           "evidence": {
             "label": "People Daily, 7 June 2026",
             "url": "https://peopledaily.digital/inside-politics/inside-kalonzos-campaign-platform-where-supporters-can-donate-ahead-of-2027"
+          },
+          "registryState": "listed",
+          "payment": {
+            "status": "donation_details_published",
+            "purpose": "campaign contributions",
+            "donationUrl": "https://stephenkalonzomusyoka.com/donate",
+            "observedOn": "2026-12-31",
+            "evidence": {
+              "label": "Donation page copy observed 31 December 2026",
+              "url": "https://stephenkalonzomusyoka.com/donate",
+              "contentSha256": "sha256:09f98b38fbed89e874b23195d35a4b76cb897d6646646a2a65a92c48df39cd9a"
+            },
+            "methods": [
+              "mobile money",
+              "crypto"
+            ],
+            "directPayment": {
+              "type": "mpesa_paybill",
+              "businessNumber": "400200",
+              "accountNumber": "728282",
+              "evidenceText": "Prefer to pay directly on M-Pesa? Use Paybill 400200, Account 728282, or scan the QR above."
+            },
+            "caution": "The observed page does not give Civicord enough evidence to state the M-Pesa recipient name. Confirm the recipient in the payment app before paying. Observed payment copy is not proof of legal authorisation, current control of the page, or how money will be used."
           }
         }
       ]
@@ -129,6 +193,10 @@
           "evidence": {
             "label": "Wikipedia party article",
             "url": "https://en.wikipedia.org/wiki/Peoples_Party_of_Kenya"
+          },
+          "registryState": "listed",
+          "payment": {
+            "status": "no_donation_details_recorded"
           }
         }
       ]
@@ -149,6 +217,10 @@
           "evidence": {
             "label": "Registrar of Political Parties",
             "url": "https://orpp.or.ke/party/democracy-for-the-citizens-party/"
+          },
+          "registryState": "listed",
+          "payment": {
+            "status": "no_donation_details_recorded"
           }
         }
       ]
@@ -164,9 +236,23 @@
           "evidence": {
             "label": "UDA nomination notice filed with the Registrar of Political Parties, 2026",
             "url": "https://orpp.or.ke/wp-content/uploads/2026/01/UDA-Publishing-of-Party-nomination-particulars.pdf"
+          },
+          "registryState": "listed",
+          "payment": {
+            "status": "no_donation_details_recorded"
           }
         }
       ]
     }
-  ]
+  ],
+  "schema": "civicord.kenya-register/v1",
+  "registerPolicy": {
+    "listingMeaning": "A listed address was named by the campaign, a named public report, the Registrar, or a lower-confidence reference source as recorded in its evidence field. Listing is provenance, not endorsement.",
+    "revocationMeaning": "If a campaign withdraws recognition of an address, the entry must keep the original provenance and gain a revocation date, reason and evidence. Revoked addresses must never confirm as current.",
+    "paymentMeaning": "Payment metadata is dated observed page copy. It is not proof of legal authorisation, current control of the page, or how money will be used.",
+    "mpesaConfirmation": {
+      "label": "Safaricom Hakikisha FAQ — recipient/payee confirmation before completing M-Pesa transactions, including Pay Bill",
+      "url": "https://www.safaricom.co.ke/media-center-landing/frequently-asked-questions/hakikisha"
+    }
+  }
 }

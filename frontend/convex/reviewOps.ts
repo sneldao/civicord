@@ -42,7 +42,8 @@ const MAX_NOTE_LENGTH = 500;
  */
 export const setReviewState = mutation({
   args: {
-    eventId: v.id("evidenceEvents"),
+    importRunId: v.string(),
+    rowKey: v.string(),
     workflowStatus: workflowStatusValidator,
     disposition: dispositionValidator,
     publicNote: v.optional(v.string()),
@@ -51,14 +52,19 @@ export const setReviewState = mutation({
   },
   handler: async (ctx, args) => {
     const steward = await requireSteward(ctx);
-    const event = await ctx.db.get(args.eventId);
+    const event = await ctx.db
+      .query("evidenceEvents")
+      .withIndex("by_importRunId_rowKey", (q) =>
+        q.eq("importRunId", args.importRunId).eq("rowKey", args.rowKey),
+      )
+      .unique();
     if (!event) {
       throw new Error("evidence event not found");
     }
     const note = args.publicNote?.trim() ? args.publicNote.trim().slice(0, MAX_NOTE_LENGTH) : undefined;
     const existing = await ctx.db
       .query("reviewStates")
-      .withIndex("by_eventId", (q) => q.eq("eventId", args.eventId))
+      .withIndex("by_eventId", (q) => q.eq("eventId", event._id))
       .unique();
     if (existing) {
       if (args.expectedRevision === undefined) {
@@ -84,7 +90,7 @@ export const setReviewState = mutation({
       });
     } else {
       await ctx.db.insert("reviewStates", {
-        eventId: args.eventId,
+        eventId: event._id,
         importRunId: event.importRunId,
         rowKey: event.rowKey,
         workflowStatus: args.workflowStatus,
@@ -97,7 +103,7 @@ export const setReviewState = mutation({
       });
     }
     await ctx.db.insert("reviewStateHistory", {
-      eventId: args.eventId,
+      eventId: event._id,
       previousWorkflowStatus: existing?.workflowStatus,
       previousDisposition: existing?.disposition,
       previousPublicNote: existing?.publicNote,

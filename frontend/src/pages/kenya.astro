@@ -43,13 +43,19 @@ function basisText(basis: string): string {
 }
 
 function citation(person: any, site: any, first: any): string {
-  return [
+  const lines = [
     `Civicord — Kenya 2027 register: ${person.name} (${person.party}).`,
     `Confirmed address: ${site.url}`,
     `Basis: ${basisText(site.basis)} — ${site.evidence.label} (${site.evidence.url}).`,
     `First homepage copy: ${fmtDay(first?.fetchedAt) || "not yet copied"}.`,
-    `Record: ${SITE_ORIGIN}/kenya#asp-${slug(person.name)}`,
-  ].join("\n");
+  ];
+  if (site.payment?.status === "donation_details_published") {
+    lines.push(`Payment details observed ${site.payment.observedOn}: ${site.payment.donationUrl}. This observed copy is not payment authorisation.`);
+  } else {
+    lines.push("Payment details: none recorded; verify independently before paying.");
+  }
+  lines.push(`Record: ${SITE_ORIGIN}/kenya#asp-${slug(person.name)}`);
+  return lines.join("\n");
 }
 
 function initials(name: string): string {
@@ -77,6 +83,9 @@ const checkData = seed.aspirants.map((p: any) => ({
     kind: s.kind,
     basis: s.basis,
     evidence: s.evidence,
+    registryState: s.registryState,
+    revocation: s.revocation,
+    payment: s.payment,
   })),
 }));
 
@@ -93,6 +102,9 @@ for (const p of seed.aspirants) {
         kind: s.kind,
         basisLabel: basisText(s.basis),
         evidence: s.evidence,
+        registryState: s.registryState,
+        revocation: s.revocation,
+        payment: s.payment,
         copied: fmtDay(first?.fetchedAt) || null,
         citation: citation(p, s, first),
         thumb: thumbFor(s.url),
@@ -147,7 +159,7 @@ const description =
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta property="og:title" content="Got a campaign link? Check it before you trust it." />
+    <meta property="og:title" content="Got a campaign or donation link? Check it before you trust it." />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={new URL("/kenya", Astro.site ?? SITE_ORIGIN).href} />
@@ -181,9 +193,9 @@ const description =
     <main id="main" tabindex="-1">
       <section class="ke-map-hero">
         <p class="hub-kicker">Kenya · 2027</p>
-        <h1 class="ke-task-title">Got a campaign link? Check it before you trust it.</h1>
+        <h1 class="ke-task-title">Got a campaign or donation link? Check it before you trust it.</h1>
         <p class="ke-task-sub">
-          Kenya votes on 10 August 2027. Paste a campaign link or message below;
+          Kenya votes on 10 August 2027. Paste a campaign or donation link below;
           the check stays on this device.
         </p>
         <div class="ke-margin-line">
@@ -311,8 +323,8 @@ const description =
 
       <section class="hub-tile ke-tile-check" id="ke-check" aria-label="Check a campaign link">
         <p class="hub-kicker">Link check</p>
-        <h2>Got a campaign link?</h2>
-        <p class="ke-sub">Paste it. We check the address.</p>
+        <h2>Got a campaign or donation link?</h2>
+        <p class="ke-sub">Paste it. We check the address and published payment details.</p>
 
         <form id="ke-check-form" role="search" hidden>
           <div class="ke-composer">
@@ -351,7 +363,7 @@ const description =
         <ul class="ke-fraud">
           <li><span class="ke-warn-badge">!</span><span><b>Mar 2026</b> — fake donation links for Maraga's campaign · <a href="https://www.kenyans.co.ke/news/122149-fraudulent-maraga-fundraiser-link-emerges-scammers-target-campaign-season" rel="noopener noreferrer">Kenyans.co.ke</a></span></li>
           <li><span class="ke-warn-badge">!</span><span><b>Jun 2022</b> — fake coalition manifesto on WhatsApp · <a href="https://africacheck.org/fact-checks/spotchecks/beware-fake-and-incendiary-kenya-kwanza-coalition-manifesto" rel="noopener noreferrer">Africa Check</a></span></li>
-          <li><span class="ke-warn-badge ke-warn-badge--dim">◈</span><span>Giving money? Confirm the address with the campaign itself.</span></li>
+          <li><span class="ke-warn-badge ke-warn-badge--dim">◈</span><span>Giving money? Confirm the recipient in your payment app before you send.</span></li>
         </ul>
         <p class="ke-stays muted">Stays on your phone.</p>
       </section>
@@ -399,7 +411,7 @@ const description =
         <ul class="ke-about-list">
           <li><b>≡</b><span>Roster: <a href={seed.rosterSource.url} rel="noopener noreferrer">{seed.rosterSource.label}</a> — not an IEBC candidate list. <a href="/methodology#kenya">How an address gets listed</a>.</span></li>
           <li><b>▦</b><span>Register figures are IEBC status figures, not a certified register.</span></li>
-          <li><b>◍</b><span>Not covered yet: social media, rallies, races other than president, Swahili.</span></li>
+          <li><b>◍</b><span>Not covered yet: social media, rallies, races other than president, full Kiswahili interface.</span></li>
           <li><b>§</b><span>Sources: {counties.sources.map((s: any, i: number) => (<><a href={s.url} rel="noopener noreferrer">{s.label}</a>{" · "}</>))}<a href={counties.registration.source} rel="noopener noreferrer">{counties.registration.sourceLabel}</a></span></li>
           <li><b>⌂</b><span>Something wrong or missing? <a href={ISSUES} rel="noopener noreferrer">GitHub issues</a>.</span></li>
         </ul>
@@ -502,19 +514,31 @@ const description =
         const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         // ── result card ──────────────────────────────────────────────────
-        const shareCheck = async (host: string, statusEl: HTMLElement | null) => {
-          const url = `${location.origin}/kenya#check=${encodeURIComponent(host)}`;
+        const shareCheck = async (v: any, statusEl: HTMLElement | null) => {
+          const url = `${location.origin}/kenya#check=${encodeURIComponent(v.host)}`;
+          const verdict = v.state === "confirmed"
+            ? "the address is on Civicord's confirmed Kenya 2027 register"
+            : v.state === "lookalike"
+              ? "the address is close to, but not the same as, a confirmed campaign address"
+              : v.state === "revoked"
+                ? "the address was previously listed but recognition was revoked"
+                : "the address is not on Civicord's confirmed Kenya 2027 register";
+          const text = [
+            `Civicord Kenya link check: ${verdict}.`,
+            "This checks a web address and dated published payment details only — not legal authorisation, current page control, or how money will be used.",
+            "Before paying, confirm the recipient in your payment app. For M-Pesa, Hakikisha can confirm Pay Bill details before completion.",
+          ].join(" ");
           if (navigator.share) {
             try {
-              await navigator.share({ url });
+              await navigator.share({ text, url });
               return;
             } catch (e: any) {
               if (e?.name === "AbortError") return;
             }
           }
           try {
-            await navigator.clipboard.writeText(url);
-            if (statusEl) statusEl.textContent = " link copied.";
+            await navigator.clipboard.writeText(`${text} ${url}`);
+            if (statusEl) statusEl.textContent = " safety note copied.";
           } catch {
             if (statusEl) statusEl.textContent = ` Could not copy. Link: ${url}`;
           }
@@ -556,6 +580,40 @@ const description =
           return wrap;
         };
 
+        const paymentSafety = (): HTMLElement[] => {
+          const en = el("p", "ke-payment-warning", "Before paying, confirm the recipient in your payment app. For M-Pesa, Hakikisha can confirm Pay Bill details before completion.");
+          const sw = el("p", "ke-payment-warning", "Kabla ya kutuma pesa, hakikisha jina la mpokeaji kwenye simu yako. Kama jina au namba ya Paybill ni tofauti, achana na malipo.");
+          sw.setAttribute("lang", "sw");
+          return [en, sw];
+        };
+
+        const paymentPanel = (site: any): HTMLElement => {
+          const box = el("div", "ke-payment");
+          box.append(el("p", "ke-payment-title", "Giving money?"));
+          const payment = site?.payment;
+          if (payment?.status === "donation_details_published") {
+            const page = el("p", "ke-payment-line");
+            page.append(el("span", "", "Published donation page: "), el("code", "", payment.donationUrl || site.url));
+            box.append(page);
+            if (payment.methods?.length) box.append(el("p", "ke-payment-line", `Page copy mentions: ${payment.methods.join(", ")}.`));
+            if (payment.recipientExpectation?.text) {
+              box.append(el("p", "ke-payment-line", `Page copy says the recipient is “${payment.recipientExpectation.text}”.`));
+            }
+            for (const processor of payment.processorExpectations ?? []) {
+              box.append(el("p", "ke-payment-line", `Page copy says transactions are processed by ${processor.name}.`));
+            }
+            if (payment.directPayment?.type === "mpesa_paybill") {
+              box.append(el("p", "ke-payment-line", `Observed direct-payment copy: Paybill ${payment.directPayment.businessNumber}, account ${payment.directPayment.accountNumber}.`));
+            }
+            box.append(el("p", "ke-payment-line muted", `Observed ${payment.observedOn || "on an earlier date"}; page copy can change.`));
+          } else {
+            box.append(el("p", "ke-payment-line", "No donation details are recorded for this address. Ask the campaign independently before paying."));
+          }
+          box.append(...paymentSafety());
+          box.append(el("p", "ke-tiny muted", "This is dated public evidence, not payment authorisation or proof of how money will be used."));
+          return box;
+        };
+
         const whyDetails = (v: any, hostCount: number): HTMLElement => {
           const det = el("details", "ke-why");
           det.append(el("summary", "", "Why?"));
@@ -568,15 +626,26 @@ const description =
             ol.append(el("li", "ke-step", RULE_WORDS[v.lookalikeOf.rule] ?? "Close to a confirmed address."));
           } else if (v.state === "confirmed") {
             ol.append(el("li", "ke-step", "The address is exactly on the list."));
+          } else if (v.state === "revoked") {
+            ol.append(el("li", "ke-step", "Recognition of this address was revoked; it is not current."));
           } else if (v.state === "unlisted") {
             ol.append(el("li", "ke-step", "No confirmed address matches or comes close."));
           }
-          const match = v.state === "confirmed" ? v.matches?.[0]?.site : v.lookalikeOf?.site;
+          const match = (v.state === "confirmed" || v.state === "revoked") ? v.matches?.[0]?.site : v.lookalikeOf?.site;
           if (match?.evidence?.url) {
             const src = el("li", "ke-step ke-source");
             src.append(el("span", "ke-src-label", `Why ${hostOf(match.url)} is listed: `));
             const a = el("a", "", match.evidence.label ?? "evidence") as HTMLAnchorElement;
             a.href = match.evidence.url;
+            a.rel = "noopener noreferrer";
+            src.append(a);
+            ol.append(src);
+          }
+          if (match?.payment?.evidence?.url) {
+            const src = el("li", "ke-step ke-source");
+            src.append(el("span", "ke-src-label", "Payment details source: "));
+            const a = el("a", "", match.payment.evidence.label ?? "observed payment page") as HTMLAnchorElement;
+            a.href = match.payment.evidence.url;
             a.rel = "noopener noreferrer";
             src.append(a);
             ol.append(src);
@@ -602,21 +671,35 @@ const description =
             addr.append(el("code", "", v.host));
             c.append(addr);
             c.append(el("p", "ke-line", `This is ${m.aspirant.name}'s confirmed address.`));
-            c.append(el("p", "ke-tiny muted", "Address only, not the page or payment."));
+            c.append(el("p", "ke-tiny muted", "The host is confirmed; page contents can still change."));
+            c.append(paymentPanel(m.site));
           } else if (v.state === "lookalike") {
             const m = v.lookalikeOf;
             icon.textContent = "!";
             word.textContent = "Not the same";
             c.append(diffRows(v.host, m.domain));
             c.append(el("p", "ke-line", `Close to ${m.aspirant.name}'s address. Don't send money yet.`));
-            c.append(el("p", "ke-tiny muted", "This doesn't prove it's fake."));
+            c.append(el("p", "ke-tiny muted", "This doesn't prove it's fake. Do not copy payment details from the message; independently open the confirmed campaign address."));
+            c.append(...paymentSafety());
+          } else if (v.state === "revoked") {
+            const m = v.matches[0];
+            icon.textContent = "×";
+            word.textContent = "Recognition revoked";
+            const addr = el("p", "ke-addr");
+            addr.append(el("code", "", v.host));
+            c.append(addr);
+            const when = m?.site?.revocation?.date ? ` on ${m.site.revocation.date}` : "";
+            c.append(el("p", "ke-line", `This address was previously listed for ${m.aspirant.name}, but recognition was revoked${when}. Do not use it as a current campaign or donation destination.`));
+            c.append(el("p", "ke-tiny muted", "The old provenance remains visible so the history cannot be silently rewritten."));
+            c.append(...paymentSafety());
           } else if (v.state === "unlisted") {
             icon.textContent = "?";
             word.textContent = "Not on our list";
             const addr = el("p", "ke-addr");
             addr.append(el("code", "", v.host));
             c.append(addr);
-            c.append(el("p", "ke-line", "It may still be real. Ask the campaign before paying."));
+            c.append(el("p", "ke-line", "It may still be real. Ask the campaign independently before paying. A Paybill number or processor logo is not proof."));
+            c.append(...paymentSafety());
           } else {
             icon.textContent = "·";
             word.textContent = "No link found";
@@ -633,7 +716,7 @@ const description =
             share.type = "button";
             const st = el("span", "ke-act-status muted");
             st.setAttribute("role", "status");
-            share.addEventListener("click", () => shareCheck(v.host, st));
+            share.addEventListener("click", () => shareCheck(v, st));
             acts.append(share, st);
           }
           const again = el("button", "ke-act", "Check another") as HTMLButtonElement;
@@ -765,6 +848,7 @@ const description =
               src.append(ev);
               sheetBody.append(src);
               if (s.copied) sheetBody.append(el("p", "ke-sheet-copied muted", `copied ${s.copied}`));
+              sheetBody.append(paymentPanel(s));
               const open = el("a", "btn-primary btn-sm", "Open site") as HTMLAnchorElement;
               open.href = s.url;
               open.rel = "noopener noreferrer";
@@ -1582,6 +1666,19 @@ const description =
   }
   .ke-act:hover { background: var(--ink); color: var(--paper); }
   .ke-act-status { font-size: 0.75rem; }
+
+  .ke-payment {
+    display: grid; gap: 0.22rem;
+    margin: 0.5rem 0 0; padding: 0.5rem 0.6rem;
+    border: 1px solid var(--rule); border-radius: 6px;
+    background: rgba(255, 252, 246, 0.76);
+  }
+  .ke-payment-title { margin: 0; font-weight: 800; font-size: 0.82rem; }
+  .ke-payment-line, .ke-payment-warning { margin: 0; font-size: 0.8rem; line-height: 1.35; }
+  .ke-payment-line code { font-family: var(--mono); font-size: 0.72rem; overflow-wrap: anywhere; }
+  .ke-payment-warning { font-weight: 650; color: var(--ink); }
+  .ke-v-revoked { border-color: var(--gone); background: rgba(180, 54, 30, 0.07); }
+  .ke-v-revoked .ke-verdict-head { color: var(--gone); }
 
   .ke-v-confirmed { border-color: var(--live); background: rgba(34, 122, 75, 0.06); }
   .ke-v-confirmed .ke-verdict-head { color: var(--live); }

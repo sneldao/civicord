@@ -32,6 +32,7 @@ import {
   unmatchedAdditions,
 } from "../../lib/change-feed";
 import PublicNav from "../../components/PublicNav.astro";
+import { buildEvidencePackMarkdown } from "../../lib/evidence-pack";
 import "../../styles/global.css";
 import constituenciesRaw from "../../data/constituencies.json";
 import hexesRaw from "../../data/hexes.json";
@@ -71,6 +72,14 @@ const follow = candidateFollowRecord(person, claimDiff, contentDiff);
 const refresh = refreshForPerson(person.id);
 const refreshCovered = wasOperationallyRefreshed(person.id);
 const refreshChecked = refreshDateLabel(REFRESH_SOURCE.checkedAt);
+const evidencePack = buildEvidencePackMarkdown({
+  person,
+  claimDiff,
+  contentDiff,
+  refresh,
+  refreshCheckedLabel: refreshChecked,
+  refreshCovered,
+});
 const booleanEvidence = (value: boolean | null | undefined) =>
   value === true ? "surname found" : value === false ? "surname not found" : "not assessed";
 const parties = [...new Set(person.websites.flatMap((w) => w.parties))];
@@ -191,6 +200,7 @@ const personShareText =
     ) : (
       <meta name="twitter:card" content="summary" />
     )}
+    <link rel="alternate" type="application/rss+xml" title={`${person.name} evidence feed`} href={`/feeds/candidates/${person.id}.xml`} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{person.name} — Civicord</title>
     <ClientRouter />
@@ -226,6 +236,7 @@ const personShareText =
       {hasClaimComparison && <a class="btn-ghost" href="#evidence">Source evidence</a>}
       <a class="btn-ghost" href="#correction">Propose a correction</a>
       <a class="btn-ghost" href="#claim">Is this your record? Claim it</a>
+      <a class="btn-ghost" href="#evidence-pack">Evidence pack</a>
       <details class="action-overflow">
         <summary class="btn-ghost">More actions</summary>
         <div class="action-overflow-menu" aria-label="Secondary record actions">
@@ -243,6 +254,7 @@ const personShareText =
           >Save on device</button>
           <a href={`/candidates/${person.id}/reply`}>Reply if this is wrong</a>
           <a href="/journalists">More change stories ↗</a>
+          <a href={`/feeds/candidates/${person.id}.xml`}>RSS updates for this record</a>
           <a href="/steward#following">See saved records</a>
           {person.onchain && <a href="#verification">Verify this record</a>}
           <a href="#agent-view">Query The Graph</a>
@@ -480,6 +492,19 @@ const personShareText =
       )}
     </section>
 
+    <section id="evidence-pack" class="record-evidence evidence-pack" aria-labelledby="evidence-pack-title" tabindex="-1">
+      <h2 id="evidence-pack-title">Evidence pack</h2>
+      <p class="muted">
+        A citation-ready plain-text pack for editors, reviewers and researchers: exact excerpts,
+        URLs, observation dates, states, source digests and caveats in one copyable block.
+      </p>
+      <textarea id="evidence-pack-text" readonly rows="12" spellcheck="false">{evidencePack}</textarea>
+      <p class="evidence-pack-actions">
+        <button type="button" class="btn-primary" id="copy-evidence-pack">Copy evidence pack</button>
+        <span id="evidence-pack-status" class="muted" role="status" aria-live="polite"></span>
+      </p>
+    </section>
+
     <CorrectionRequest personId={person.id} personName={person.name} />
     <ClaimRecord personId={person.id} personName={person.name} />
 
@@ -630,6 +655,21 @@ const personShareText =
             text?.focus();
             text?.select();
             if (status) status.textContent = "Clipboard unavailable. Select and copy the citation below.";
+          }
+        });
+
+        const packButton = document.querySelector<HTMLButtonElement>("#copy-evidence-pack");
+        const packText = document.querySelector<HTMLTextAreaElement>("#evidence-pack-text");
+        packButton?.addEventListener("click", async () => {
+          const status = document.querySelector<HTMLElement>("#evidence-pack-status");
+          if (!packText) return;
+          try {
+            await navigator.clipboard.writeText(packText.value);
+            if (status) status.textContent = " Evidence pack copied.";
+          } catch {
+            packText.focus();
+            packText.select();
+            if (status) status.textContent = " Clipboard unavailable. The pack is selected for manual copying.";
           }
         });
 

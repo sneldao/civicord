@@ -92,6 +92,7 @@ export default defineSchema({
     .index("by_importRunId", ["importRunId"])
     .index("by_importRunId_reviewClass", ["importRunId", "reviewClass"])
     .index("by_rowKey", ["rowKey"])
+    .index("by_importRunId_rowKey", ["importRunId", "rowKey"])
     .searchIndex("search_text", {
       searchField: "searchText",
       filterFields: ["importRunId", "reviewClass"],

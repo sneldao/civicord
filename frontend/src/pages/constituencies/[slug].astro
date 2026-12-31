@@ -137,6 +137,7 @@ const samplePersonId = String(c.candidates?.[0]?.id ?? "5693");
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
+    <link rel="alternate" type="application/rss+xml" title={`${c.name} evidence feed`} href={`/feeds/seats/${c.slug}.xml`} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{c.name} — Civicord</title>
     <ClientRouter />
@@ -345,7 +346,7 @@ const samplePersonId = String(c.candidates?.[0]?.id ?? "5693");
           <button type="button" class="btn-ghost btn-sm" data-copy-text={`curl ${RECORD_ORIGIN}/api/constituencies/${c.slug}`} data-copy-done="Copied.">Copy</button>
         </p>
         <p class="muted">
-          Seat JSON · <a href={`/browse?constituency=${c.slug}`}>filtered archive</a> · per-candidate JSON at <code>/api/candidates/&lt;id&gt;</code> · CSVs and the diff data behind every page are in the repo under <code>frontend/src/data</code>.
+          Seat JSON · <a href={`/browse?constituency=${c.slug}`}>filtered archive</a> · <a href={`/feeds/seats/${c.slug}.xml`}>RSS for this seat</a> · per-candidate JSON at <code>/api/candidates/&lt;id&gt;</code> · CSVs and the diff data behind every page are in the repo under <code>frontend/src/data</code>.
         </p>
       </div>
     </section>

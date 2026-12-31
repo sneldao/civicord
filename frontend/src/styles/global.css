@@ -812,6 +812,31 @@ a.url:hover { color: var(--accent); }
 .cohort-cta { margin: 1.2rem 0 0; }
 .cohort-cta a { color: var(--accent); font-weight: 600; }
 
+/* Candidate evidence pack — citation-ready plain text */
+.evidence-pack textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 18rem;
+  margin: 0.8rem 0;
+  padding: 0.8rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 5px;
+  background: rgba(255, 252, 246, 0.92);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  white-space: pre;
+  overflow: auto;
+}
+.evidence-pack-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 0.4rem 0 0;
+}
+
 /* Browse ledger — pagination */
 .pagination {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem;

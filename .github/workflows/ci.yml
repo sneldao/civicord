@@ -62,8 +62,8 @@ jobs:
       - name: Generate data from committed snapshot
         run: npm run prebuild
         working-directory: frontend
-      - name: Unit tests (corrections + walkback + change feed + record copy + ledger integrity)
-        run: node --experimental-strip-types --test src/lib/corrections.test.mjs src/lib/walkback.test.ts src/lib/audit-summary.test.ts src/lib/change-feed.test.ts src/lib/record-copy.test.ts src/lib/ledger-integrity.test.ts src/lib/steward-rows.test.ts src/lib/kenya.test.ts src/lib/search.test.ts src/lib/kenya-map.test.ts src/lib/kenya-board.test.ts
+      - name: Unit tests
+        run: npm run test:unit
         working-directory: frontend
       - name: Astro check
         run: npx astro check

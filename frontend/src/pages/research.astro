@@ -1,0 +1,123 @@
+---
+import { ClientRouter } from "astro:transitions";
+import CommandPalette from "../components/CommandPalette.astro";
+import MobileEssentials from "../components/MobileEssentials.astro";
+import ScrollReveal from "../components/ScrollReveal.astro";
+import ClientRecordScript from "../components/ClientRecordScript.astro";
+import WebMCP from "../components/WebMCP.astro";
+import PublicNav from "../components/PublicNav.astro";
+import releaseRaw from "../data/research-release.json";
+import "../styles/global.css";
+
+const release: any = releaseRaw as any;
+const fmtBytes = (n: number) => n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`;
+---
+
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Versioned Civicord research releases: immutable JSON artifacts, schema versions, SHA-256 hashes, coverage states and reuse licences." />
+    <meta property="og:title" content="Research releases — Civicord" />
+    <meta property="og:description" content="Immutable, checksummed public evidence artifacts for reproducible research." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Research releases — Civicord</title>
+    <ClientRouter />
+  </head>
+  <body class="reveal-root method">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <PublicNav />
+    <p class="crumb"><a href="/">Civicord</a> / <b>Research releases</b></p>
+
+    <main id="main" tabindex="-1">
+      <header class="masthead">
+        <p class="hub-kicker">Reproducible evidence</p>
+        <h1 class="wordmark">Research releases<span class="dot">.</span></h1>
+        <p class="lede">
+          Immutable JSON artifacts with schema versions, byte counts, SHA-256 hashes and explicit
+          coverage states — so a researcher can cite the exact evidence inputs rather than a moving webpage.
+        </p>
+      </header>
+
+      <article data-reveal>
+        <h2>Current release</h2>
+        <p>
+          <b>{release.title}</b><br />
+          Release ID: <code>{release.releaseId}</code><br />
+          Manifest schema: <code>{release.schema}</code><br />
+          Canonical manifest: <a href={release.canonicalManifestPath}>{release.canonicalManifestPath}</a><br />
+          Artifact core hash: <code>{release.artifactCoreHash}</code>
+        </p>
+        <p>
+          <button type="button" class="btn-primary btn-sm" data-copy-text={`Civicord public evidence release ${release.releaseId}. Manifest: https://civicord.pages.dev${release.canonicalManifestPath}`} data-copy-done="Citation copied.">Copy release citation</button>
+          <span class="pair-copy-status muted" role="status"></span>
+          <a class="btn-ghost btn-sm" href="/api/research/index.json">Machine-readable release index</a>
+        </p>
+
+        <h2>Reuse and provenance boundary</h2>
+        <p>
+          Civicord-derived metadata is offered under the licence named on each artifact. Upstream inputs keep
+          their own terms: Campaign Lab comparison material requires credit, Democracy Club roster terms must be
+          rechecked for future rosters, and campaign-page content itself is not broadly relicensed here. Use the
+          artifact-level licence note and coverage note as the controlling metadata.
+        </p>
+
+        <h2>Artifacts</h2>
+        <table>
+          <thead>
+            <tr><th scope="col">Artifact</th><th scope="col">Schema</th><th scope="col">Hash and size</th><th scope="col">Coverage</th></tr>
+          </thead>
+          <tbody>
+            {release.artifacts.map((artifact: any) => (
+              <tr>
+                <td>
+                  <a href={artifact.path}><b>{artifact.title}</b></a><br />
+                  <span class="muted">{artifact.role}</span><br />
+                  <span class="muted">{artifact.license}</span>
+                </td>
+                <td><code>{artifact.schema}</code></td>
+                <td><code>{artifact.sha256}</code><br /><span class="muted">{fmtBytes(artifact.bytes)}</span></td>
+                <td>
+                  {Object.entries(artifact.coverage ?? {}).filter(([key]) => key !== "note").map(([key, value]) => (
+                    <span><code>{key}</code>: {typeof value === "object" ? <code>{JSON.stringify(value)}</code> : String(value)}<br /></span>
+                  ))}
+                  {artifact.coverage?.note && <span class="muted">{artifact.coverage.note}</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <h2>Coverage states</h2>
+        <p>
+          Analysis code should distinguish these states rather than flattening them into “present”
+          or “missing”. Not every state appears in every artifact.
+        </p>
+        <ul class="facts">
+          {release.coverageStates.map((state: string) => <li><code>{state}</code></li>)}
+        </ul>
+
+        <h2>Limits that travel with the data</h2>
+        <ul class="facts">
+          {release.coverageNotes.map((note: string) => <li>{note}</li>)}
+          <li>Artifacts contain derived metadata, comparisons, short excerpts or capture hashes as named — not blanket redistribution rights for third-party campaign pages.</li>
+          <li>Operational judgement in the Watchroom is downstream and mutable; it is not part of the immutable evidence artifact boundary.</li>
+        </ul>
+      </article>
+    </main>
+
+    <footer>
+      <p>
+        <a href="/">Home</a> · <a href="/methodology">Methodology</a> · <a href="/api/research/index.json">Release index JSON</a> · <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
+      </p>
+    </footer>
+
+    <ClientRecordScript />
+    <CommandPalette />
+    <MobileEssentials />
+    <ScrollReveal />
+    <WebMCP />
+  </body>
+</html>

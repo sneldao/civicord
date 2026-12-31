@@ -86,6 +86,7 @@ const tipViews = tips.map((tip) => ({ ...tip, follow: followFor(tip.personId) })
     <meta property="og:description" content="The story is in the change: leads from the UK candidate-website audit, with citations you can stand behind." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary" />
+    <link rel="alternate" type="application/rss+xml" title="Civicord campaign-web changes" href="/feeds/changes.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>For journalists — Civicord</title>
     <ClientRouter />
@@ -123,6 +124,8 @@ const tipViews = tips.map((tip) => ({ ...tip, follow: followFor(tip.personId) })
         </div>
         <p class="context-line" style="margin-top:1rem">
           Prefer topics to leads? <a href="/themes">See which topics are absent later</a> across all compared records.
+          No account needed for change awareness: <a href="/feeds/changes.xml">subscribe to the RSS evidence feed</a>.
+          Items appear after a public evidence snapshot is republished; this is not a live monitor.
         </p>
       </section>
 
@@ -189,6 +192,7 @@ const tipViews = tips.map((tip) => ({ ...tip, follow: followFor(tip.personId) })
         <h2 id="cite-title">Stand behind your citation</h2>
         <ul class="facts">
           <li>Every record page has <b>Copy citation</b> — candidate, URL, audit date, observed outcome.</li>
+          <li>Every record page has an <b>Evidence pack</b>: exact before/after wording where stored, observation dates, fetch states, source digests and caveats in one copyable block.</li>
           <li>Every filtered archive view has <b>Copy filtered link</b> — a permalink to exactly the rows you saw.</li>
           <li>Selected records carry a public ENS name on Sepolia, so a third party can check what was recorded, when.</li>
           <li>Full sourcing and definitions: <a href="/methodology">methodology</a>. Data: Campaign Lab April 2025 scrape (CC-BY), Democracy Club person IDs.</li>

@@ -11,6 +11,7 @@ import { REFRESH_TOTALS, refreshDateLabel } from "../lib/refresh";
 import PublicNav from "../components/PublicNav.astro";
 import "../styles/global.css";
 import constituenciesRaw from "../data/constituencies.json";
+import electionCalendarRaw from "../data/election-calendar.json";
 
 // Validated at build time by src/content.config.ts.
 const all = await getCollection("candidates");
@@ -26,6 +27,7 @@ const constituencies: any[] = Array.isArray(constituenciesRaw)
 const seatCoverage = coverage(constituencies);
 const onchain = candidates.filter((c) => c.onchain);
 const refreshChecked = refreshDateLabel();
+const electionCalendar: any = electionCalendarRaw as any;
 ---
 
 <html lang="en-GB">
@@ -111,6 +113,55 @@ const refreshChecked = refreshDateLabel();
         a lapsed domain or a change of use. None of those observations proves disappearance, permanence, intent or wrongdoing.
         Name-evidence flips are supporting heuristics only, especially where the later fetch reached a different page.
       </p>
+
+      <h3 id="capture-calendar">Election-window capture calendar</h3>
+      <p>
+        Post-election crawling is often too late. The operating calendar therefore captures before
+        roster, nomination, campaign-launch and election-day boundaries, then repeats during the
+        post-election takedown window. Dates that are not yet officially fixed are labelled as
+        uncertain rather than invented.
+      </p>
+      <table>
+        <thead><tr><th scope="col">Election</th><th scope="col">Capture window</th><th scope="col">Operational action</th></tr></thead>
+        <tbody>
+          {electionCalendar.events.flatMap((event: any) => event.captures.map((capture: any) => (
+            <tr>
+              <td>{event.label}<br /><span class="muted">election {event.electionDate}</span></td>
+              <td><b>{capture.label}</b><br />{capture.window}</td>
+              <td>{capture.action}<br /><span class="muted">{capture.rationale}</span></td>
+            </tr>
+          )))}
+        </tbody>
+      </table>
+      <p class="muted">
+        Machine-readable calendar: <a href="/api/election-calendar.json">/api/election-calendar.json</a>.
+        Every pass must record roster version, fetch vantage, timestamp, fetch state and missingness class;
+        a failed fetch is not the same evidence as a captured “not found” page.
+      </p>
+      <p>
+        <b>Operating cadence.</b> Outside election overrides, the routine loop is a monthly liveness audit
+        (first day of the month, 06:00 UTC) plus a quarterly body re-crawl and claim comparison. A called
+        election overrides that calendar with a pre-election baseline and a post-election transition pass.
+        Snapshot changes arrive through human review; publication does not happen silently merely because a
+        crawl ran.
+      </p>
+
+      <h4>May 2027 English local elections — the first live exercise</h4>
+      <p>
+        The May 2027 locals are the first scheduled test of whether the ingest is roster-agnostic rather than
+        hard-coded to the 2024 parliamentary roster. Democracy Club coverage could make that possible, but the
+        <a href="https://democracyclub.org.uk/blog/2026/11/20/removing-unauthenticated-access-from-our-apis/">current API is authenticated</a>
+        and its reuse terms must be checked at implementation time rather than assumed from an earlier project.
+        The <a href="https://candidates.democracyclub.org.uk/api/docs/terms/">public API documentation</a> presently
+        describes core data as CC-BY 4.0 while excluding items such as logos and photos. Do not republish derived
+        roster data until the then-current terms and exclusions are recorded in the release manifest.
+      </p>
+      <ul class="facts">
+        <li><b>March 2027:</b> roster and access spike — confirm API or CSV access, licence terms, candidate URL coverage and ingest scope.</li>
+        <li><b>When candidate lists close:</b> full baseline ingest, liveness audit, content capture and claim-diff baseline.</li>
+        <li><b>Before election day:</b> repeat only as a bracketing pass; an election-week crawl must never be the first baseline.</li>
+        <li><b>Two to four weeks after election day:</b> post-election transition pass before domains lapse, redirect or are repurposed.</li>
+      </ul>
 
       <h2>3. The public record: ENS names</h2>
       <p>
@@ -201,7 +252,9 @@ const refreshChecked = refreshDateLabel();
         Pipeline, audit, frontend, and publishing scripts are open source
         (AGPL-3.0) at <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>.
         Raw scrape → CSVs → audit → site → on-chain records: every step is
-        scripted and re-runnable.
+        scripted and re-runnable. For exact inputs, use the versioned
+        <a href="/research">research release</a>: immutable artifacts, schema versions,
+        SHA-256 hashes and coverage states.
       </p>
 
       <h2 id="reuse">8. Reuse this for another democracy</h2>
@@ -252,6 +305,22 @@ const refreshChecked = refreshDateLabel();
         comparison, not a fraud finding.
       </p>
       <p>
+        <b>Payment details.</b> Where a confirmed campaign publishes donation
+        details, the register can carry a dated donation address, methods named
+        on the page, processor or recipient wording exactly as observed, direct
+        Paybill details where published, and a digest of the observed copy. This
+        is evidence about what the page said on that date. It is not proof of
+        legal authorisation, current control of the page, or how money will be
+        used. Before paying, confirm the recipient in the payment app; Safaricom
+        says Hakikisha can confirm Pay Bill partner details before completion.
+      </p>
+      <p>
+        <b>Revocation.</b> If a campaign withdraws recognition of an address,
+        the old provenance must remain visible with a revocation date, reason and
+        evidence. A revoked address never confirms as current and is not used as
+        the reference for lookalike spelling comparisons.
+      </p>
+      <p>
         <b>Map.</b> 2022 figures: IEBC Form 34C; 'didn't vote' is registered
         voters minus ballots cast (valid plus rejected). Register and age
         figures: IEBC status update of 8 December 2026, which is not a
@@ -263,7 +332,7 @@ const refreshChecked = refreshDateLabel();
       </p>
       <p>
         <b>Not yet covered:</b> social media, rallies, races other than
-        president, Swahili.
+        president, a full Kiswahili interface.
       </p>
 
       <h2 id="licensing">10. Licensing and reuse</h2>
@@ -278,9 +347,12 @@ const refreshChecked = refreshDateLabel();
         reusable with credit (CC BY) according to the{" "}
         <a href="https://github.com/sneldao/civicord#license">project licensing notes</a>.
         ONS constituency boundary data is available under the Open Government
-        Licence. These permissions cover the material named here — they are not
-        a blanket licence for third-party campaign pages linked from records;
-        check each source before reuse.
+        Licence. Democracy Club / YourNextRepresentative terms are source-, endpoint- and date-specific:
+        earlier roster material has been described as CC-BY-SA, while current API documentation describes
+        core data as CC BY 4.0 with exclusions. Before republishing a derived roster in bulk, record the
+        exact then-current terms and apply any required attribution or share-alike conditions; the CC BY
+        note above does not override them. These permissions cover only the material named here — they are
+        not a blanket licence for third-party campaign pages linked from records; check each source before reuse.
       </p>
       <p>
         The Sepolia testnet record is rehearsal infrastructure, not a

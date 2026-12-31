@@ -3,13 +3,16 @@
 // input back as a link. A "lookalike" verdict is a spelling comparison, not a
 // fraud finding. See methodology §9.
 
-export type CheckState = "empty" | "invalid" | "confirmed" | "unlisted" | "lookalike";
+export type CheckState = "empty" | "invalid" | "confirmed" | "unlisted" | "lookalike" | "revoked";
 
 export interface AspirantSite {
   url: string;
   kind: string;
   basis: string;
   evidence?: { label: string; url: string };
+  registryState?: "listed" | "revoked";
+  revocation?: { date: string; reason: string; evidence?: { label: string; url: string } };
+  payment?: Record<string, any>;
 }
 
 export interface Aspirant {
@@ -179,20 +182,28 @@ export function checkHost(host: string, aspirants: Aspirant[]): CheckResult {
   }
 
   let closest: LookalikeMatch | undefined;
+  const revokedMatches: ConfirmedMatch[] = [];
   for (const aspirant of aspirants) {
     for (const site of aspirant.sites ?? []) {
       const domain = hostOf(site.url);
       if (!domain) continue;
+      const revoked = site.registryState === "revoked" || Boolean(site.revocation);
       if (host === domain || host.endsWith(`.${domain}`)) {
-        result.matches.push({ aspirant, site });
+        (revoked ? revokedMatches : result.matches).push({ aspirant, site });
         continue;
       }
+      // A revoked address is evidence about the past, not a current reference
+      // point for deciding what a lookalike is imitating.
+      if (revoked) continue;
       const rule = lookalike(host, domain);
       if (rule && !closest) closest = { aspirant, site, domain, rule };
     }
   }
   if (result.matches.length) {
     result.state = "confirmed";
+  } else if (revokedMatches.length) {
+    result.state = "revoked";
+    result.matches = revokedMatches;
   } else if (closest) {
     result.state = "lookalike";
     result.lookalikeOf = closest;
@@ -211,7 +222,7 @@ export function checkMessage(message: string, aspirants: Aspirant[]): CheckResul
   if (!hosts.length) {
     return [{ state: "invalid", host: "", punycode: false, matches: [] }];
   }
-  const order: Record<string, number> = { lookalike: 0, unlisted: 1, confirmed: 2 };
+  const order: Record<string, number> = { revoked: 0, lookalike: 1, unlisted: 2, confirmed: 3 };
   return hosts
     .map((h) => checkHost(h, aspirants))
     .sort((a, b) => (order[a.state] ?? 3) - (order[b.state] ?? 3));

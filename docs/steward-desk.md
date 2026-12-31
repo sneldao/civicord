@@ -1,17 +1,18 @@
 # Steward Desk and Watchroom — operational layer plan
 
-> Status 2026-12-16: **Phase 2 accelerated into the Build Break Week 1
-> sprint**. The read-only Watchroom is live in production; the write path
-> (WorkOS steward auth, triage mutations, presence) is now in active
-> development per the sprint plan in [buildbreak.md](buildbreak.md).
-> Convex is a derived operational layer — never the canonical evidence store.
+> Status 2026-12-31: the Watchroom write path is implemented in the frontend
+> and Convex source: WorkOS sign-in, maintainer-seeded steward seats, public
+> triage state, optimistic revision checks and append-only operational history.
+> It still requires a Convex production schema/function redeploy and an
+> authenticated end-to-end steward test before it is considered live. Convex is
+> a derived operational layer — never the canonical evidence store.
 >
-> Implementation state: `/watch` is now a live-readonly Watchroom. It renders
-> the committed static evidence rows first, then progressively upgrades to the
-> derived Convex index for provenance, class counts, full-text search and
-> reactive pagination. If Convex is missing, unreachable or slow, the static
-> snapshot remains usable. Shared review writes and notifications still do not
-> exist.
+> Implementation state: `/watch` renders the committed static evidence rows
+> first, then progressively upgrades to the derived Convex index for
+> provenance, class counts, full-text search and reactive pagination. If Convex
+> is missing, unreachable or slow, the static snapshot remains usable.
+> Signed-out visitors keep the public evidence and any shared triage state
+> read-only; notifications still do not exist.
 >
 > Convex state: the owner has confirmed `thepapajams@gmail.com` as the intended
 > account and team `papa-jams-17d93` as the Civicord boundary. Project
@@ -229,7 +230,7 @@ The first Convex backend is intentionally narrow:
 - import mutations are internal functions, callable by the authenticated CLI or
   dashboard but not public browser clients;
 - read queries are public because the underlying evidence rows are public;
-- no review-state writes, notifications, contact data or private notes exist.
+- notifications, contact data and private notes do not exist; review-state writes are steward-gated and public by default.
 
 Useful commands from `frontend/`:
 
@@ -463,8 +464,10 @@ reviewStateHistory                   append-only, never patched
 - `setReviewState` — public mutation, internally gated: validates enum
   values with `v` validators, enforces the steward allowlist, performs
   optimistic-concurrency checking via `expectedRevision`, and writes the
-  state patch plus history insert in the same transaction. First write on
-  an event may omit `expectedRevision`.
+  state patch plus history insert in the same transaction. Browser clients
+  address evidence by the public immutable `importRunId + rowKey` pair; the
+  mutation resolves that pair to the internal Convex document id. First
+  write on an event may omit `expectedRevision`.
 - `getReviewState(eventId)`, `listReviewStates(filter)` and
   `reviewProgress()` — public queries powering the UI. `reviewProgress`
   returns counts by workflow status and disposition for the queue header.

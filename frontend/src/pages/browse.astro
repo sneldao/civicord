@@ -136,6 +136,7 @@ function slugify(name: string): string {
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary" />
+    <link rel="alternate" type="application/rss+xml" title="Civicord campaign-web changes" href="/feeds/changes.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Archive — Civicord</title>
     <ClientRouter />
@@ -156,12 +157,17 @@ function slugify(name: string): string {
         Every row is a candidate website from Campaign Lab's April 2025 scrape, canonically audited September 2026 and operationally refreshed 15 December 2026.{" "}
         <a href="/methodology">Methodology ↗</a> · <a href="/uk">← Back to UK overview</a>
       </p>
+      <p class="context-line browse-feed-note">
+        Follow published evidence snapshots without an account: <a href="/feeds/changes.xml">RSS for observed changes</a>.
+        Items appear when Civicord republishes a public snapshot; this is not a live monitor or a filter-specific alert.
+      </p>
     </header>
 
     <main id="main" tabindex="-1">
     <div id="constituency-banner" class="constituency-banner" hidden>
       <span>Showing <b id="constituency-banner-name"></b> — <span id="constituency-banner-stats"></span></span>
       <a id="constituency-banner-link" href="#">View seat page ↗</a>
+      <a id="constituency-feed-link" href="/feeds/changes.xml">Seat RSS</a>
       <button type="button" id="clear-constituency">Clear</button>
     </div>
 
@@ -417,6 +423,7 @@ function slugify(name: string): string {
         const bannerName = document.getElementById("constituency-banner-name");
         const bannerStats = document.getElementById("constituency-banner-stats");
         const bannerLink = document.getElementById("constituency-banner-link");
+        const bannerFeedLink = document.getElementById("constituency-feed-link");
         const clearConstituencyBtn = document.getElementById("clear-constituency");
         const VALID_CHANGES = new Set(window.__COHORT_CHANGES ?? []);
         const VALID_SIGS = new Set(window.__COHORT_SIGS ?? []);
@@ -481,6 +488,7 @@ function slugify(name: string): string {
             bannerStats.textContent = "";
           }
           bannerLink.href = `/constituencies/${activeConstituency}`;
+          if (bannerFeedLink) bannerFeedLink.href = `/feeds/seats/${activeConstituency}.xml`;
           banner.hidden = false;
         };
 
