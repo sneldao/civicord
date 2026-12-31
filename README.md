@@ -16,17 +16,19 @@ web-monitoring and the Library of Congress's Elections Web Archive — see
 
 ## Status
 
-**2026-12-31 UTC · Evidence-led homepage rebuilt and verified.** The front
-door now opens with direct candidate/constituency search and a reviewed
-Georgia Gould comparison validated against the committed evidence
-(`verifiedExhibit`); ambiguous multi-election records no longer infer a seat
-or party from array order. The homepage, `/uk` and methodology share tested
-audit denominators — 2,375 candidate records over 2,136 distinct addresses in
-633 of 650 seats — and distinguish redirects from responses. A new `/about`
-page and licensing section explain stewardship, corrections and reuse without
-overstating preservation or endorsement. Production-shape verification: astro
-check 0 errors, 5,417 pages, 108,533 internal links clean, 24/24 smoke and a
-browser pass at five widths. Manual Pages deploy per [docs/ops.md](docs/ops.md).
+**2026-12-31 UTC · Evidence-led homepage rebuilt and deployed**
+(`1dc326ea.civicord.pages.dev`, source commit `d3f25e9`). The front door now
+opens with direct candidate/constituency search and a reviewed Georgia Gould
+comparison validated against the committed evidence (`verifiedExhibit`);
+ambiguous multi-election records no longer infer a seat or party from array
+order. The homepage, `/uk` and methodology share tested audit denominators —
+2,375 candidate records over 2,136 distinct addresses in 633 of 650 seats —
+and distinguish redirects from responses. A new `/about` page and licensing
+section explain stewardship, corrections and reuse without overstating
+preservation or endorsement. Production verification: astro check 0 errors,
+5,417 pages, 108,533 internal links clean, 24/24 smoke, a browser pass at
+five widths and live checks across the homepage, records, hubs, APIs and
+search index. Manual Pages deploy per [docs/ops.md](docs/ops.md).
 
 **2026-12-30 UTC · Experience canon migration complete and deployed**
 (`86c80889.civicord.pages.dev`). The Kenya page's design system is now the
