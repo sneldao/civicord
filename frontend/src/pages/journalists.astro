@@ -23,6 +23,7 @@ import {
 } from "../lib/change-feed";
 import contentDiffsRaw from "../data/content_diffs.json";
 import claimDiffsRaw from "../data/claim_diffs.json";
+import PublicNav from "../components/PublicNav.astro";
 import "../styles/global.css";
 
 const { groups, sampleN } = await stewardGroups();
@@ -47,7 +48,8 @@ const leads: Array<{ href: string; n: number; title: string; meta: string }> = [
   {
     href: "/browse?change=gone",
     n: count("died"),
-    title: "Domains that no longer resolve",      meta: "DNS or connection failures at the September 2026 audit — outages and removals look identical. The steward digest tracks the same set as “Sites that died”.",
+    title: "Domains that no longer resolve",
+    meta: "DNS or connection failures at the September 2026 audit — outages and removals look identical. Website monitoring tracks the same set as “Sites that no longer resolve”.",
   },
   {
     href: "/browse?sig=transformed",
@@ -78,7 +80,7 @@ const tipViews = tips.map((tip) => ({ ...tip, follow: followFor(tip.personId) })
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Civicord for journalists: pre-filtered leads from the candidate-website change feed — dead domains, surname-absent pages, transformed content — each record citable and verifiable."
+      content="Civicord for journalists: pre-filtered leads from the candidate-website change feed — unreachable domains, surname-absent pages, transformed content — each record citable and verifiable."
     />
     <meta property="og:title" content="For journalists — Civicord" />
     <meta property="og:description" content="The story is in the change: leads from the UK candidate-website audit, with citations you can stand behind." />
@@ -90,6 +92,7 @@ const tipViews = tips.map((tip) => ({ ...tip, follow: followFor(tip.personId) })
   </head>
   <body class="reveal-root">
     <a class="skip-link" href="#main">Skip to content</a>
+    <PublicNav />
 
     <p class="crumb"><a href="/">Civicord</a> · <a href="/uk">United Kingdom</a> / <b>For journalists</b></p>
 
@@ -114,12 +117,12 @@ const tipViews = tips.map((tip) => ({ ...tip, follow: followFor(tip.personId) })
               <span class="f-label">{l.n.toLocaleString("en-GB")} sites</span>
               <h3>{l.title}</h3>
               <span class="f-meta">{l.meta}</span>
-              <span class="f-cta">Open the filtered ledger →</span>
+              <span class="f-cta">Open the filtered archive →</span>
             </a>
           ))}
         </div>
         <p class="context-line" style="margin-top:1rem">
-          Prefer topics to leads? <a href="/themes">See which topics get walked back</a> across all compared records.
+          Prefer topics to leads? <a href="/themes">See which topics are absent later</a> across all compared records.
         </p>
       </section>
 
@@ -144,7 +147,7 @@ const tipViews = tips.map((tip) => ({ ...tip, follow: followFor(tip.personId) })
                   data-follow-fingerprint={tip.follow.fingerprint}
                   data-follow-summary={tip.follow.summary}
                   aria-pressed="false"
-                >Follow</button>
+                >Save on device</button>
               </header>
               <div class="pair">
                 <div class="pair-side">
@@ -186,13 +189,13 @@ const tipViews = tips.map((tip) => ({ ...tip, follow: followFor(tip.personId) })
         <h2 id="cite-title">Stand behind your citation</h2>
         <ul class="facts">
           <li>Every record page has <b>Copy citation</b> — candidate, URL, audit date, observed outcome.</li>
-          <li>Every filtered ledger view has <b>Copy filtered link</b> — a permalink to exactly the rows you saw.</li>
+          <li>Every filtered archive view has <b>Copy filtered link</b> — a permalink to exactly the rows you saw.</li>
           <li>Selected records carry a public ENS name on Sepolia, so a third party can check what was recorded, when.</li>
           <li>Full sourcing and definitions: <a href="/methodology">methodology</a>. Data: Campaign Lab April 2025 scrape (CC-BY), Democracy Club person IDs.</li>
         </ul>
         <p class="context-line" style="margin-top:1rem">
           Working on a story from this data, or looking after a roster?
-          <a href="/steward">Try the roster digest</a> — or reach the maintainers via{" "}
+          <a href="/steward">Try website monitoring</a> — or reach the maintainers via{" "}
           <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>.
         </p>
       </section>
@@ -206,7 +209,7 @@ const tipViews = tips.map((tip) => ({ ...tip, follow: followFor(tip.personId) })
 
     <footer>
       <p>
-        <a href="/">Home</a> · <a href="/browse">Ledger</a> · <a href="/steward">Roster digest</a> · <a href="/themes">Themes</a> · <a href="/methodology">Methodology</a> · Audit 2026-09-07
+        <a href="/">Home</a> · <a href="/browse">Archive</a> · <a href="/steward">Website monitoring</a> · <a href="/themes">Themes</a> · <a href="/methodology">Methodology</a> · Audit 2026-09-07
         · <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
       </p>
     </footer>

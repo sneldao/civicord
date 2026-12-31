@@ -34,7 +34,7 @@
       const on = ids.has(keyOf(btn.dataset.followKind || "", btn.dataset.followId || ""));
       btn.setAttribute("aria-pressed", on ? "true" : "false");
       if (!btn.dataset.followLabel || btn.dataset.followLabel === "follow") {
-        btn.textContent = on ? "Following" : "Follow";
+        btn.textContent = on ? "Saved on device" : "Save on device";
       }
     });
   }
@@ -64,7 +64,7 @@
     btn.dataset.followFingerprint = row.fingerprint;
     btn.dataset.followSummary = row.summary;
     btn.dataset.followLabel = "remove";
-    btn.textContent = "Unfollow";
+    btn.textContent = "Remove";
     li.append(document.createTextNode(" "));
     li.append(btn);
     return li;
@@ -80,16 +80,16 @@
     if (!rows.length) {
       const p = document.createElement("p");
       p.className = "muted";
-      p.append(document.createTextNode("Nothing followed in this browser yet. Use Follow on a candidate or a seat — start with "));
+      p.append(document.createTextNode("Nothing saved in this browser yet. Use “Save on device” on a candidate or a seat — start with "));
       const a1 = document.createElement("a");
       a1.href = "/browse";
       a1.dataset.exit = "follow-empty-ledger";
-      a1.textContent = "the ledger";
+      a1.textContent = "the archive";
       p.append(a1, document.createTextNode(" or "));
       const a2 = document.createElement("a");
       a2.href = "/steward";
       a2.dataset.exit = "follow-empty-digest";
-      a2.textContent = "the roster digest";
+      a2.textContent = "website monitoring";
       p.append(a2, document.createTextNode("."));
       panel.append(p);
       return;
@@ -135,7 +135,7 @@
     if (!index) {
       const p = document.createElement("p");
       p.className = "pair-gap";
-      p.textContent = "Showing the summary saved when you followed each record. This page could not refresh it from the current build.";
+      p.textContent = "Showing the summary stored when each record was saved. This page could not refresh it from the current build.";
       panel.append(p);
     }
   }
@@ -178,8 +178,8 @@
     if (!exists) nudgeFollow(btn);
   }
 
-  // Follow payoff: one gentle nudge per session toward the digest where
-  // followed records pay off. The button already flips to "Following".
+  // Saved-record payoff: one gentle nudge per session toward the place where
+  // locally saved records pay off. The button already flips to "Saved on device".
   function nudgeFollow(btn: HTMLButtonElement) {
     try {
       if (sessionStorage.getItem("civicord-follow-nudged") === "1") return;
@@ -192,8 +192,8 @@
     note.setAttribute("role", "status");
     const link = document.createElement("a");
     link.href = "/steward#following";
-    link.textContent = "see it change on your digest";
-    note.append(document.createTextNode(" Tracking — "), link, document.createTextNode("."));
+    link.textContent = "see it in saved records";
+    note.append(document.createTextNode(" Saved on this device — "), link, document.createTextNode("."));
     btn.insertAdjacentElement("afterend", note);
     window.setTimeout(() => note.remove(), 8000);
   }

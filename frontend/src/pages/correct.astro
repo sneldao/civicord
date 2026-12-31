@@ -1,0 +1,114 @@
+---
+// Audience-neutral correction orientation. Unlike /claim, which is for
+// candidates and campaign staff, this page is for anyone who has spotted a
+// mistake in the public record and needs the shortest safe path to report it.
+import { ClientRouter } from "astro:transitions";
+import CommandPalette from "../components/CommandPalette.astro";
+import MobileEssentials from "../components/MobileEssentials.astro";
+import ScrollReveal from "../components/ScrollReveal.astro";
+import WebMCP from "../components/WebMCP.astro";
+import PublicNav from "../components/PublicNav.astro";
+import "../styles/global.css";
+---
+
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Correct a Civicord record: find the UK candidate page, propose a sourced correction, and follow the public review decision. A request is not an edit."
+    />
+    <meta property="og:title" content="Correct a record — Civicord" />
+    <meta
+      property="og:description"
+      content="Anyone can propose a sourced correction. A person reviews it, and the decision is public."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Correct a record — Civicord</title>
+    <ClientRouter />
+  </head>
+  <body class="reveal-root">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <PublicNav />
+
+    <p class="crumb"><a href="/">Civicord</a> · <a href="/uk">United Kingdom</a> / <b>Correct a record</b></p>
+
+    <header class="masthead">
+      <h1 class="wordmark">Correct a record<span class="dot">.</span></h1>
+      <p class="lede">
+        If a name, address, quotation or audit interpretation looks wrong, you can
+        propose a sourced correction. A person reviews it before anything changes.
+      </p>
+      <p class="muted" style="font-size:0.85rem;max-width:70ch">
+        A correction request is not an edit. It enters a public review queue; the
+        published record stays unchanged unless a maintainer accepts and applies
+        the correction in a later publish cycle.
+      </p>
+    </header>
+
+    <main id="main" class="page-narrow" tabindex="-1">
+      <section class="content-chrono" aria-labelledby="find-title" data-reveal>
+        <h2 id="find-title">1. Find the record</h2>
+        <p>Search the UK archive by candidate name, party or constituency:</p>
+        <form class="hero-search" action="/browse" method="get" role="search">
+          <label class="visually-hidden" for="correct-q">UK candidate, party or constituency</label>
+          <input
+            id="correct-q"
+            name="q"
+            type="search"
+            placeholder="UK candidate, party or constituency"
+            autocomplete="off"
+          />
+          <button type="submit">Find the record →</button>
+        </form>
+        <p class="muted">Open the candidate record, then choose <b>“Propose a correction”</b>.</p>
+      </section>
+
+      <section class="content-chrono" aria-labelledby="write-title" data-reveal>
+        <h2 id="write-title">2. Say what should change</h2>
+        <ol>
+          <li><b>What looks wrong</b> — one clear sentence is enough.</li>
+          <li><b>What the record should say instead</b> — stick to the smallest supportable correction.</li>
+          <li><b>A source URL a reviewer can open</b> — for example the candidate’s current site, an official register or a dated public page.</li>
+        </ol>
+        <p class="muted">Your name or email is optional on a correction. It is not treated as proof of identity.</p>
+      </section>
+
+      <section class="content-chrono" aria-labelledby="review-title" data-reveal>
+        <h2 id="review-title">3. Follow the review</h2>
+        <ul class="facts">
+          <li><b>A person reviews every request.</b> Automation can queue a request; it cannot change the record.</li>
+          <li><b>The decision is public.</b> Check the <a href="/review#review-decisions">decisions log</a> or return to the candidate record.</li>
+          <li><b>Accepted does not mean instantly applied.</b> A maintainer applies accepted corrections in the next publish cycle, so the audit history is not silently rewritten.</li>
+        </ul>
+      </section>
+
+      <section class="content-chrono" aria-labelledby="not-title" data-reveal>
+        <h2 id="not-title">What not to use this for</h2>
+        <ul class="facts">
+          <li><b>If the record is yours,</b> use the <a href="/claim">claim your record</a> process instead. Claiming verifies who you are; it still does not hand over control of the public record.</li>
+          <li><b>If you disagree with a political claim,</b> do not use the correction form to rebut it. Civicord records what was published, not whether the campaign promise was true or kept.</li>
+          <li><b>If private or personal information is involved,</b> do not put it in the public form or a public issue. You can open a <a href="https://github.com/sneldao/civicord/issues" rel="noopener noreferrer">careful GitHub issue</a> describing only what can be public, and the maintainers can arrange follow-up.</li>
+        </ul>
+        <p class="tagline">
+          <a href="/browse">Search the archive ↗</a> · <a href="/review">Public review queue</a> · <a href="/methodology#verified">What is verified</a>
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        <a href="/">Home</a> · <a href="/browse">Archive</a> · <a href="/uk">Findings</a> · <a href="/journalists">Changes</a> · <a href="/methodology">Methodology</a> ·
+        <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
+      </p>
+    </footer>
+
+    <CommandPalette />
+    <MobileEssentials />
+    <ScrollReveal />
+    <WebMCP />
+  </body>
+</html>

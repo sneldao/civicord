@@ -63,7 +63,7 @@ const emptyCount = hexes.filter((h) => h.stats.sites === 0).length;
   <section class="hexmap-wrap" id="map" data-uk-hub={hub ? "1" : undefined} aria-label={`Jurisdiction map — ${hexes.length || 650} equal hexes, halftone by HTTP response rate`}>
     <div class="hexmap-head">
       <h2>One hex, one seat</h2>
-      <p class="muted hexmap-lede">Colour and dots encode HTTP response rate at the audit, not content survival. {hub ? "Tap a seat — the board reacts." : "Click to peek."}</p>
+      <p class="muted hexmap-lede">Colour and dots encode HTTP response rate at the audit, not content survival. {hub ? "Choose a seat — the board reacts." : "Select a seat to peek."}</p>
       <div class="hex-legend" role="group" aria-label="Map legend">
         <span class="hl"><i class="sq" style="background: var(--live)"></i> 66–100% responding <b class="dotmark">·</b></span>
         <span class="hl"><i class="sq" style="background: var(--warn)"></i> 40–65% responding <b class="dotmark">··</b></span>
@@ -73,7 +73,7 @@ const emptyCount = hexes.filter((h) => h.stats.sites === 0).length;
     </div>
     <div class="hexmap-frame">
       <p class="visually-hidden" id="hexmap-kbd-hint">
-        Keyboard: Tab moves to the map, arrow keys move between constituencies, Enter opens one. The full data table below (Browse the ledger) is the accessible alternative.
+        Keyboard: Tab moves to the map, arrow keys move between constituencies, Enter opens one. The full data table below (Browse the archive) is the accessible alternative.
       </p>
       <svg
         class="hexmap-svg"
@@ -148,11 +148,11 @@ const emptyCount = hexes.filter((h) => h.stats.sites === 0).length;
         <b id="hexmap-tip-name"></b> <span id="hexmap-tip-stats"></span>
       </div>
     </div>
-    <p class="muted hexmap-foot">{hexes.length || 650} seats · {hexes.length ? hexes.length - emptyCount : 633} with scraped sites · <span class="hexmap-empty-note">{emptyCount} empty.</span> <a href="/methodology">Methodology ↗</a> · Automatic Knowledge v5 (OGL) + ONS. <a href="/browse">Browse ledger ↗</a></p>
+    <p class="muted hexmap-foot">{hexes.length || 650} seats · {hexes.length ? hexes.length - emptyCount : 633} with scraped sites · <span class="hexmap-empty-note">{emptyCount} empty.</span> <a href="/methodology">Methodology ↗</a> · Automatic Knowledge v5 (OGL) + ONS. <a href="/browse">Search the archive ↗</a></p>
   </section>
 ) : (
   <section class="hexmap-wrap hexmap-empty" id="map">
-    <p class="muted">Map data missing — run <code>node scripts/build-map.mjs</code> after <code>civicord ingest</code>. The ledger below is still complete.</p>
+    <p class="muted">Map data missing — run <code>node scripts/build-map.mjs</code> after <code>civicord ingest</code>. The archive below is still complete.</p>
   </section>
 )}
 

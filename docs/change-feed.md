@@ -16,7 +16,7 @@ every delta can point at a public name and an auditable fact.
 | **Change signals v0** | **Shipped** | What *kind* of change does the Apr 2025 → Sep 2026 audit imply? |
 | Content chronology | Spike (174 scored / 287 targets) | Normalized Wayback vs April text → significance on candidate pages + browse `?sig=` |
 | Second corpus (recrawl-v1) | Shipped 2026-09-21 | Re-crawled all 2,375 roster URLs storing normalized bodies: 1,457 texts (6.9 MB), robots-aware, protocol versioned — the comparable second snapshot claim-level diffing builds on |
-| Theme rollup | Later | Which topics get walked back across seats and parties? |
+| Theme rollup | Later | Which topics are no longer found across seats and parties? |
 
 ## Against the original brief
 
@@ -34,7 +34,7 @@ Honest scorecard (2026-09-21):
 | Message shifts / deleted claims / new priorities | Candidates, not conclusions — per-person top claims with a homepage-vs-site scope caveat; theme rollup is Later |
 | Campaign evolution | Partial — per-candidate chronology on the spike sample |
 
-The steward digest and journalist surfaces show *where* to look; none can yet
+The website-monitoring and journalist surfaces show *where* to look; none can yet
 say *what* changed semantically. Don't demo otherwise — the project's
 credibility rests on precise language.
 

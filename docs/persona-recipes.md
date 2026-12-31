@@ -5,26 +5,26 @@ No setup. No login. Human browsing is free. Each recipe ends in something you ca
 ## Public — check your seat (30 seconds)
 
 1. Go to `/` → type a seat (“Leeds Central”) or candidate (“Farage”) in hero search.
-2. Open `/constituencies/[slug]` — read `n of m sites responding` + party breakdown + worst-first “gone dark or suspect” watchlist.
-3. Share: seat page URL, or `Browse filtered ledger` (`/browse?constituency=[slug]`) for the rows behind it.
+2. Open `/constituencies/[slug]` — read `n of m sites responding` + party breakdown + worst-first “unreachable or needing review” watchlist.
+3. Share: seat page URL, or `Browse filtered archive` (`/browse?constituency=[slug]`) for the rows behind it.
 
-Plain-English rule: `live` = HTTP success at audit, not proof content survived. Every seat shows `last-checked` date.
+Plain-English rule: `live` = HTTP success at audit, not proof content survived. Every seat shows `last-checked` date. If something looks wrong, `/correct` explains how to propose a sourced correction and follow the public review decision.
 
 ## Journalist — citable lead in 60 seconds
 
-1. Go to `/journalists` — pick one of Three pre-filtered leads (surname-absent, died, transformed).
-2. Open the filtered ledger (`?change=` / `?sig=`) → `Copy filtered link` for the exact view you saw.
+1. Go to `/journalists` — pick one of Three pre-filtered leads (surname-absent, unreachable, transformed).
+2. Open the filtered archive (`?change=` / `?sig=`) → `Copy filtered link` for the exact view you saw.
 3. Open a record → `Copy citation` (candidate, URL, audit date, observed outcome) → check `/methodology` for what you can and cannot claim.
 
 Worked starters: Dawn Furness record shows HTTP 200 landing on a domain-sale page; largest redirect cluster is listed on the same page.
 
-## Roster steward — week's work in 2 minutes
+## Website steward — week's work in 2 minutes
 
-1. Go to `/steward` — groups are worst-first: Sites that died → parked/for-sale → surname-absent (review needed) → redirected → material content change → disappeared claims.
+1. Go to `/steward` — groups are worst-first: Sites that no longer resolve → parked/for-sale → surname-absent (review needed) → redirected → material content change → disappeared claims.
 2. Per group: `Export CSV (n rows)` or `Copy as table` for chat/email; top parties/seats chips link to the same rows in `/browse`.
-3. Act: nudge candidate, fix record, flag dead site. Caveats (“outage looks like removal”, “redirect intent unread”) are on each group — quote them.
+3. Act: nudge candidate, fix record, flag unreachable site. Caveats (“outage looks like removal”, “redirect intent unread”) are on each group — quote them.
 
-The digest rebuilds from every audit pass; its age is the data's age.
+Website monitoring rebuilds from every audit pass; its age is the data's age.
 
 ## Candidate / agent — fix your record in 2 minutes
 

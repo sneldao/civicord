@@ -16,6 +16,23 @@ web-monitoring and the Library of Congress's Elections Web Archive — see
 
 ## Status
 
+**2026-12-31 UTC · Public wayfinding and correction-journey coherence pass.**
+The public surface now uses one navigation vocabulary — Archive, Findings,
+Changes, Corrections, Methodology, About — with mobile essentials reduced to
+Archive, Findings, Changes, Correct and Jump. `/correct` is the
+audience-neutral correction orientation; `/claim` remains candidate- and
+agent-specific; `/review` leads with the public queue and keeps maintainer
+token controls inside a maintainer sign-in disclosure. Candidate records put
+before/after evidence and correction ahead of operational diagnostics,
+secondary actions move into overflow, and local storage is labelled “Save on
+device” rather than “Follow”. Browse opens as the Archive with search/status
+primary and advanced comparison filters collapsed; Kenya leads with
+campaign-link checking and UK findings use a semantic heading. Verification:
+92/92 focused tests, astro check 0 errors, 5,418 pages, 144,085 internal
+links clean, OG 0/650 missing, API 0 missing, plus ego-browser checks at
+mobile and desktop widths. Deployment is the manual Pages flow in
+[docs/ops.md](docs/ops.md).
+
 **2026-12-31 UTC · Evidence-led homepage rebuilt and deployed**
 (`1dc326ea.civicord.pages.dev`, source commit `d3f25e9`). The front door now
 opens with direct candidate/constituency search and a reviewed Georgia Gould
@@ -351,7 +368,7 @@ Deployed via Cloudflare Pages (https://civicord.pages.dev); see
 | [docs/experience.md](docs/experience.md) | **Experience canon**: surface species (hub/record/utility), composition principles, shared kit, honesty invariants, migration ledger |
 | [docs/personas.md](docs/personas.md) | **North star**: who actually uses this, their cadence and jobs; roadmap re-derived from it |
 | [docs/stakeholder-usability.md](docs/stakeholder-usability.md) | Stakeholder usability: one idea per door, per-persona barriers/fixes, homepage contract audit |
-| [docs/persona-recipes.md](docs/persona-recipes.md) | Copy-paste recipes: public 30s, journalist 60s, steward 2min, candidate 2min, researcher bulk |
+| [docs/persona-recipes.md](docs/persona-recipes.md) | Copy-paste recipes: public 30s, journalist 60s, website steward 2min, candidate 2min, researcher bulk |
 | [docs/ux-review.md](docs/ux-review.md) | Holistic UX review: all 19 routes + 17 components, phased plan tracker (Phases 1–3 done 2026-11-30) |
 | [docs/cadence.md](docs/cadence.md) | Refresh loop: monthly audit, quarterly re-crawl, election overrides |
 | [docs/claim-flow.md](docs/claim-flow.md) | Take-the-pen design: candidate claim flow, abuse model, MVP scope |

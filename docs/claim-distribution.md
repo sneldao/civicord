@@ -24,6 +24,10 @@ promises distributors must not make.
    accepted corrections applied in the next publish cycle. The form says
    all of this before submit, not after.
 
+`/claim` is deliberately candidate/agent-specific. A member of the public who
+only wants to report an error should use `/correct`; partners distributing the
+ownership path should continue to send candidates and agents to `/claim`.
+
 ## Forwardable copy (paste-ready)
 
 ### Short text message

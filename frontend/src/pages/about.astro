@@ -4,6 +4,7 @@ import CommandPalette from "../components/CommandPalette.astro";
 import MobileEssentials from "../components/MobileEssentials.astro";
 import ScrollReveal from "../components/ScrollReveal.astro";
 import WebMCP from "../components/WebMCP.astro";
+import PublicNav from "../components/PublicNav.astro";
 import "../styles/global.css";
 
 const description =
@@ -25,6 +26,7 @@ const description =
   </head>
   <body class="reveal-root method">
     <a class="skip-link" href="#main">Skip to content</a>
+    <PublicNav />
     <p class="crumb"><a href="/">← Civicord</a> · <a href="/methodology">Methodology</a></p>
 
     <main id="main" tabindex="-1">

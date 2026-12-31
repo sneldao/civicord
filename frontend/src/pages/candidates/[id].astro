@@ -31,6 +31,7 @@ import {
   listGap,
   unmatchedAdditions,
 } from "../../lib/change-feed";
+import PublicNav from "../../components/PublicNav.astro";
 import "../../styles/global.css";
 import constituenciesRaw from "../../data/constituencies.json";
 import hexesRaw from "../../data/hexes.json";
@@ -65,6 +66,7 @@ const claimDiff: any = (claimsRoot?.byPerson ?? claimsRoot?.default?.byPerson ??
 const claimPairs = beforeAfterPairs(person.id, person.name, claimDiff);
 const claimAdditions = unmatchedAdditions(claimDiff);
 const claimListGap = listGap(claimDiff);
+const hasClaimComparison = !!(claimDiff && (claimDiff.deleted?.length > 0 || claimDiff.added?.length > 0));
 const follow = candidateFollowRecord(person, claimDiff, contentDiff);
 const refresh = refreshForPerson(person.id);
 const refreshCovered = wasOperationallyRefreshed(person.id);
@@ -195,8 +197,9 @@ const personShareText =
   </head>
   <body class="reveal-root">
     <a class="skip-link" href="#main">Skip to content</a>
+    <PublicNav />
     <p class="crumb">
-      <a href="/">Civicord</a> · <a href="/uk">UK</a> · <a href="/browse">Browse</a> / {party}{primarySeatInfo?.constituency ? <> / <a href={`/constituencies/${primarySeatInfo.constituency.slug}`}>{seat}</a></> : seat ? <> / {seat}</> : null} / <b>{person.name}</b>
+      <a href="/">Civicord</a> · <a href="/uk">UK</a> · <a href="/browse">Archive</a> / {party}{primarySeatInfo?.constituency ? <> / <a href={`/constituencies/${primarySeatInfo.constituency.slug}`}>{seat}</a></> : seat ? <> / {seat}</> : null} / <b>{person.name}</b>
     </p>
 
     <p class="context-line">
@@ -215,28 +218,32 @@ const personShareText =
     </header>
 
     <div class="record-actions record-actions--primary" aria-label="Use this record">
-      <button type="button" class="btn-primary" id="copy-citation" data-citation={candidateCitation(person)}>Copy citation</button>
-      <a class="btn-ghost" href="#evidence">View evidence</a>
-      {claimDiff && (claimDiff.deleted?.length > 0 || claimDiff.added?.length > 0) && <a class="btn-ghost" href="#claims">Before and after</a>}
+      {hasClaimComparison ? (
+        <a class="btn-primary" href="#claims">Before and after</a>
+      ) : (
+        <a class="btn-primary" href="#evidence">View evidence</a>
+      )}
+      {hasClaimComparison && <a class="btn-ghost" href="#evidence">Source evidence</a>}
       <a class="btn-ghost" href="#correction">Propose a correction</a>
       <a class="btn-ghost" href="#claim">Is this your record? Claim it</a>
-      <button
-        type="button"
-        class="btn-ghost follow-btn"
-        data-follow-kind="candidate"
-        data-follow-id={person.id}
-        data-follow-name={person.name}
-        data-follow-href={`/candidates/${person.id}`}
-        data-follow-fingerprint={follow.fingerprint}
-        data-follow-summary={follow.summary}
-        aria-pressed="false"
-      >Follow</button>
       <details class="action-overflow">
         <summary class="btn-ghost">More actions</summary>
         <div class="action-overflow-menu" aria-label="Secondary record actions">
+          <button type="button" class="btn-ghost" id="copy-citation" data-citation={candidateCitation(person)}>Copy citation</button>
+          <button
+            type="button"
+            class="btn-ghost follow-btn"
+            data-follow-kind="candidate"
+            data-follow-id={person.id}
+            data-follow-name={person.name}
+            data-follow-href={`/candidates/${person.id}`}
+            data-follow-fingerprint={follow.fingerprint}
+            data-follow-summary={follow.summary}
+            aria-pressed="false"
+          >Save on device</button>
           <a href={`/candidates/${person.id}/reply`}>Reply if this is wrong</a>
           <a href="/journalists">More change stories ↗</a>
-          <a href="/steward#following">See what you follow</a>
+          <a href="/steward#following">See saved records</a>
           {person.onchain && <a href="#verification">Verify this record</a>}
           <a href="#agent-view">Query The Graph</a>
         </div>
@@ -247,7 +254,7 @@ const personShareText =
       <label for="citation-text">Copy this citation manually</label>
       <textarea id="citation-text" readonly rows="7">{candidateCitation(person)}</textarea>
     </div>
-    <p class="muted record-limit">Canonical September audit plus a December operational refresh overlay — neither is a live check. <a href="/methodology#verified">What this proves — and what it doesn't</a>.</p>
+    <p class="muted record-limit">The September audit is the reference record; the December recheck is operational context. Neither is a live check. <a href="/methodology#verified">What this proves — and what it doesn't</a>.</p>
 
     {recordFigurePct != null && (
       <p class="record-figure"><b>{recordFigurePct}%</b><span>responding at audit · {respondingSites} of {auditedSites.length} audited {auditedSites.length === 1 ? "site" : "sites"}</span></p>
@@ -262,70 +269,6 @@ const personShareText =
         Next: {primarySeatInfo?.constituency ? <><a href={`/constituencies/${primarySeatInfo.constituency.slug}`} data-exit="gone-seat">See others in {primarySeatInfo.constituency.name}</a> · </> : null}<a href="/browse?status=gone" data-exit="gone-unreachable">Browse unreachable sites</a> · <a href="/methodology#verified" data-exit="gone-methodology">What “unreachable” means</a>
       </p>
     )}
-
-    {refresh && (
-      <section class="evidence-refresh-panel" aria-labelledby="december-refresh-title" data-motion-evidence>
-        <p class="evidence-refresh-kicker">Latest operational fetch · {refreshChecked}</p>
-        <div class="refresh-main">
-          <div>
-            <h2 id="december-refresh-title">{refreshClassLabel(refresh.reviewClass)}</h2>
-            <div class="evidence-refresh-ribbon" aria-label={`December transition: ${refreshStatusLabel(refresh.priorStatus)} to ${refreshStatusLabel(refresh.currentStatus)}`}>
-              <span>{refreshStatusLabel(refresh.priorStatus)}</span>
-              <i>→</i>
-              <span>{refreshStatusLabel(refresh.currentStatus)}</span>
-              <small>{refreshHostLabel(refresh)}</small>
-            </div>
-          </div>
-          <a class="refresh-link" href="/methodology#operational-refresh">How to read this ↗</a>
-        </div>
-        <dl>
-          <div>
-            <dt>Final URL at fetch</dt>
-            <dd>{refresh.finalUrl ? <a href={refresh.finalUrl} rel="noopener noreferrer">{refresh.finalUrl}</a> : "unresolved"}</dd>
-          </div>
-          <div>
-            <dt>HTTP result</dt>
-            <dd>{refresh.statusCode ? `HTTP ${refresh.statusCode}` : refresh.error ?? "no HTTP status returned"}</dd>
-          </div>
-          <div>
-            <dt>Name evidence</dt>
-            <dd>{booleanEvidence(refresh.priorNameFound)} → {booleanEvidence(refresh.currentNameFound)}</dd>
-          </div>
-          <div>
-            <dt>Movement observed</dt>
-            <dd>{refresh.reasons.length ? refresh.reasons.join("; ") : "fetch-state change recorded"}</dd>
-          </div>
-        </dl>
-        <p class="refresh-caveat">
-          Operational fetch evidence only. Robots denial, outages, redirects and host movement are not proof of disappearance,
-          permanence, intent or wrongdoing; this overlay does not overwrite the September audit.
-        </p>
-      </section>
-    )}
-
-    {!refresh && refreshCovered && (
-      <section class="evidence-refresh-panel" aria-labelledby="december-refresh-title" data-motion-evidence>
-        <p class="evidence-refresh-kicker">Latest operational fetch · {refreshChecked}</p>
-        <div class="refresh-main">
-          <div>
-            <h2 id="december-refresh-title">No fetch-state movement</h2>
-            <div class="evidence-refresh-ribbon">
-              <span>{statusLabels[firstStatus ?? "not_audited"] ?? "not audited"}</span>
-              <i>→</i>
-              <span>{statusLabels[firstStatus ?? "not_audited"] ?? "not audited"}</span>
-              <small>status, final URL and redirect state unchanged</small>
-            </div>
-          </div>
-          <a class="refresh-link" href="/methodology#operational-refresh">How to read this ↗</a>
-        </div>
-        <p class="refresh-caveat">
-          The December distributed recheck recorded no status, redirect or final-URL movement for this address. That is not proof
-          that page wording, ownership or campaign intent remained unchanged.
-        </p>
-      </section>
-    )}
-
-    <RecordAutopsy person={person} />
 
     {compareAvg !== null && personShare !== null && compareParty && (
       <p class="compare-line">
@@ -379,7 +322,7 @@ const personShareText =
           </p>
           <div class="seat-actions">
             <a class="btn-primary btn-sm" href={`/constituencies/${primarySeatInfo.constituency.slug}`}>View {primarySeatInfo.constituency.name} ↗</a>
-            <a class="btn-ghost btn-sm" href={`/browse?constituency=${primarySeatInfo.constituency.slug}`}>Filtered ledger — {primarySeatInfo.constituency.stats.sites} sites ↗</a>
+            <a class="btn-ghost btn-sm" href={`/browse?constituency=${primarySeatInfo.constituency.slug}`}>Filtered archive — {primarySeatInfo.constituency.stats.sites} sites ↗</a>
           </div>
         </div>
       </section>
@@ -401,11 +344,11 @@ const personShareText =
       <li><b>Sep 2026</b><span>audited</span></li>
       <li aria-hidden="true" class="tick">→</li>
       <li class={person.onchain ? "" : "pending"}>
-        <b>{person.onchain ? "Recorded" : "Pending"}</b><span>Sepolia</span>
+        <b>{person.onchain ? "Recorded" : "Pending"}</b><span>testnet record</span>
       </li>
     </ol>
 
-    {claimDiff && (claimDiff.deleted?.length > 0 || claimDiff.added?.length > 0) && (
+    {hasClaimComparison && (
       <section class="content-chrono" id="claims" aria-label="Before and after" tabindex="-1">
         <h2>Before and after</h2>
         <p class="muted">
@@ -423,9 +366,6 @@ const personShareText =
         )}
       </section>
     )}
-
-    <CorrectionRequest personId={person.id} personName={person.name} />
-    <ClaimRecord personId={person.id} personName={person.name} />
 
     {contentDiff && (
       <section class="content-chrono" aria-label="Content chronology">
@@ -540,6 +480,74 @@ const personShareText =
       )}
     </section>
 
+    <CorrectionRequest personId={person.id} personName={person.name} />
+    <ClaimRecord personId={person.id} personName={person.name} />
+
+
+    {refresh && (
+      <section class="evidence-refresh-panel" aria-labelledby="december-refresh-title" data-motion-evidence>
+        <p class="evidence-refresh-kicker">Latest operational fetch · {refreshChecked}</p>
+        <div class="refresh-main">
+          <div>
+            <h2 id="december-refresh-title">{refreshClassLabel(refresh.reviewClass)}</h2>
+            <div class="evidence-refresh-ribbon" aria-label={`December transition: ${refreshStatusLabel(refresh.priorStatus)} to ${refreshStatusLabel(refresh.currentStatus)}`}>
+              <span>{refreshStatusLabel(refresh.priorStatus)}</span>
+              <i>→</i>
+              <span>{refreshStatusLabel(refresh.currentStatus)}</span>
+              <small>{refreshHostLabel(refresh)}</small>
+            </div>
+          </div>
+          <a class="refresh-link" href="/methodology#operational-refresh">How to read this ↗</a>
+        </div>
+        <dl>
+          <div>
+            <dt>Final URL at fetch</dt>
+            <dd>{refresh.finalUrl ? <a href={refresh.finalUrl} rel="noopener noreferrer">{refresh.finalUrl}</a> : "unresolved"}</dd>
+          </div>
+          <div>
+            <dt>HTTP result</dt>
+            <dd>{refresh.statusCode ? `HTTP ${refresh.statusCode}` : refresh.error ?? "no HTTP status returned"}</dd>
+          </div>
+          <div>
+            <dt>Name evidence</dt>
+            <dd>{booleanEvidence(refresh.priorNameFound)} → {booleanEvidence(refresh.currentNameFound)}</dd>
+          </div>
+          <div>
+            <dt>Movement observed</dt>
+            <dd>{refresh.reasons.length ? refresh.reasons.join("; ") : "fetch-state change recorded"}</dd>
+          </div>
+        </dl>
+        <p class="refresh-caveat">
+          Operational fetch evidence only. Robots denial, outages, redirects and host movement are not proof of disappearance,
+          permanence, intent or wrongdoing; this overlay does not overwrite the September audit.
+        </p>
+      </section>
+    )}
+
+    {!refresh && refreshCovered && (
+      <section class="evidence-refresh-panel" aria-labelledby="december-refresh-title" data-motion-evidence>
+        <p class="evidence-refresh-kicker">Latest operational fetch · {refreshChecked}</p>
+        <div class="refresh-main">
+          <div>
+            <h2 id="december-refresh-title">No fetch-state movement</h2>
+            <div class="evidence-refresh-ribbon">
+              <span>{statusLabels[firstStatus ?? "not_audited"] ?? "not audited"}</span>
+              <i>→</i>
+              <span>{statusLabels[firstStatus ?? "not_audited"] ?? "not audited"}</span>
+              <small>status, final URL and redirect state unchanged</small>
+            </div>
+          </div>
+          <a class="refresh-link" href="/methodology#operational-refresh">How to read this ↗</a>
+        </div>
+        <p class="refresh-caveat">
+          The December distributed recheck recorded no status, redirect or final-URL movement for this address. That is not proof
+          that page wording, ownership or campaign intent remained unchanged.
+        </p>
+      </section>
+    )}
+
+    <RecordAutopsy person={person} />
+
     {person.onchain && (
       <details id="verification" class="ens-record" aria-label="Public record" tabindex="-1">
         <summary>Public record <span class="onchain-chip">Sepolia testnet</span> — verify on-chain</summary>
@@ -580,7 +588,7 @@ const personShareText =
     <nav class="prevnext" aria-label="More candidates">
       {prevId ? <a href={`/candidates/${prevId}`}>← Previous candidate</a> : <span />}
       <span class="prevnext-mid">
-        <a href="/browse">Browse ledger</a>
+        <a href="/browse">Search the archive</a>
         {primarySeatInfo?.constituency && <span> · <a href={`/browse?constituency=${primarySeatInfo.constituency.slug}`}>More from {primarySeatInfo.name}</a></span>}
         {parties.length === 1 && <span> · <a href={`/browse?party=${encodeURIComponent(parties[0].toLowerCase())}`}>More {parties[0]}</a></span>}
       </span>
@@ -592,7 +600,7 @@ const personShareText =
 
     <footer>
       <p>
-        <a href="/">Home</a> · <a href="/browse">Ledger</a> · <a href="/steward">Roster digest</a> · <a href="/methodology">Methodology</a> ·
+        <a href="/">Home</a> · <a href="/browse">Archive</a> · <a href="/steward">Website monitoring</a> · <a href="/methodology">Methodology</a> ·
         <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
       </p>
     </footer>

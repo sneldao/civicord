@@ -35,6 +35,16 @@ middleware — use `astro dev` for local API parity.
 Ownership settled 2026-09-21: candidate updates are ours and the candidates'
 to design; Campaign Lab is distribution, not owner.
 
+Audience separation update (2026-12-31): `/correct` is now the
+audience-neutral correction orientation for any reader; `/claim` remains the
+candidate/agent path that this document designs. `/review` leads with the
+public queue and decisions and keeps reviewer-token controls inside a
+maintainer sign-in disclosure. Candidate records place evidence and the
+correction/claim actions ahead of operational diagnostics. These are routing
+and presentation changes only: queued requests still are not edits, and an
+accepted correction is still applied by a maintainer in a later publish
+cycle.
+
 ## Problem
 
 Candidates are the only persona with a selfish reason to return ("that's my
@@ -68,8 +78,7 @@ depends on. Today a candidate who spots an error has no path except GitHub.
 
 ## MVP scope
 
-Correction-request form → review queue (email or tracker, not a bespoke
-dashboard) → accepted corrections published as ledger facts with provenance
-→ Campaign Lab distributes the "claim your record" path to candidates.
+Correction-request form → public review queue → accepted corrections
+published as archive facts with provenance → Campaign Lab distributes the "claim your record" path to candidates.
 On-chain delegate writes follow once the off-chain loop works — chain as
 verifiability, not as the application.

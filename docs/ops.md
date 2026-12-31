@@ -258,14 +258,16 @@ PY
 
 **Important:** `frontend/dist/` is gitignored, and `data/` (the pipeline CSVs +
 GeoJSON used by `build-data.mjs` / `build-map.mjs`) is also gitignored. There is
-no GitHub Actions workflow and no Cloudflare Pages Git integration that can auto-build
-this repo. A commit/push to `main` does **not** make the site live — you must build
-locally and run `wrangler pages deploy`.
+no Cloudflare Pages Git integration that auto-builds this repository. A
+commit/push to `main` does **not** make the site live — build the exact commit
+(normally in Daytona with `npm run build:daytona`, so the heavy build stays off
+the operator Mac), download the resulting `frontend/dist`, verify the Cloudflare
+account, and run `wrangler pages deploy`.
 
 ```bash
 cd frontend
-npm ci                 # if node_modules is missing
-npm run build          # regenerates src/data/* and dist/
+# Builds remotely and downloads dist/ back into this checkout.
+PUBLIC_CONVEX_URL=https://fleet-barracuda-329.convex.cloud npm run build:daytona
 
 # If you have leftover CLOUDFLARE_API_KEY / CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_BASE_URL
 # from a Workers AI key, unset them — they break Pages auth and land deploys in the

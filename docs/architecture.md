@@ -232,9 +232,11 @@ Boundaries/hex are static OGL/MIT/Open Parliament — cached in `data/boundaries
 
 ## Frontend map layer (static — no tile server)
 
-Two lenses on the same register: **Ledger = text, Map = picture.** Same filters,
+Two lenses on the same register: **Archive = text, Map = picture.** Same filters,
 same URL — `?q&party&status&constituency&page`. Toggle `[ List | Map ]` above
-the ledger; no panning of a slippy map — *search + click* wins for 650 seats.
+the archive; no panning of a slippy map — *search + click* wins for 650 seats.
+The machine-readable export and internal APIs may still use `ledger` names;
+the public navigation label is Archive.
 
 - **Hero pointillist** — static `<svg>` with `<clipPath id="uk">` from ONS BUC +
   2,375 `<circle>` jittered inside, fixed `r=1.2`, colour = status

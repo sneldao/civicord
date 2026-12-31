@@ -7,6 +7,7 @@ import CommandPalette from "../components/CommandPalette.astro";
 import MobileEssentials from "../components/MobileEssentials.astro";
 import ScrollReveal from "../components/ScrollReveal.astro";
 import WebMCP from "../components/WebMCP.astro";
+import PublicNav from "../components/PublicNav.astro";
 import "../styles/global.css";
 import { CHANGE_LABELS } from "../lib/change-labels";
 import { REFRESH_CLASS_LABELS, REFRESH_TOTALS, refreshCompactTransition, refreshForPerson } from "../lib/refresh";
@@ -128,7 +129,7 @@ function slugify(name: string): string {
       name="description"
       content={`Browse all ${candidates.length.toLocaleString("en-GB")} UK candidate records — filter by party, status, constituency and search. ${live.length} URLs responding, ${dead.length} DNS failures at the audit.`}
     />
-    <meta property="og:title" content="Browse the ledger — Civicord" />
+    <meta property="og:title" content="Search the archive — Civicord" />
     <meta
       property="og:description"
       content={`All ${candidates.length.toLocaleString("en-GB")} candidates, filterable by party, constituency and HTTP outcome.`}
@@ -136,21 +137,22 @@ function slugify(name: string): string {
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Browse — Civicord</title>
+    <title>Archive — Civicord</title>
     <ClientRouter />
   </head>
   <body class="reveal-root">
     <a class="skip-link" href="#main">Skip to content</a>
+    <PublicNav />
     <div class="progress" aria-hidden="true"><b id="progress-bar"></b></div>
 
-    <p class="crumb"><a href="/">Civicord</a> · <a href="/uk">United Kingdom</a> / <b>Browse</b></p>
+    <p class="crumb"><a href="/">Civicord</a> · <a href="/uk">United Kingdom</a> / <b>Archive</b></p>
 
     <header class="masthead">
-      <p class="hub-kicker">Utility · Ledger</p>
-      <h1 class="wordmark">Browse<span class="dot">.</span></h1>
+      <p class="hub-kicker">Utility · Archive</p>
+      <h1 class="wordmark">Archive<span class="dot">.</span></h1>
       <p class="lede">All {candidates.length.toLocaleString("en-GB")} candidates — filter, search, then open the record.</p>
       <p class="muted" style="font-size:0.85rem;max-width:70ch">Responding means HTTP success at the September 2026 audit, not proof that campaign content survived. Redirects overlap HTTP outcomes.</p>
-      <p class="tagline">
+      <p class="tagline browse-provenance">
         Every row is a candidate website from Campaign Lab's April 2025 scrape, canonically audited September 2026 and operationally refreshed 15 December 2026.{" "}
         <a href="/methodology">Methodology ↗</a> · <a href="/uk">← Back to UK overview</a>
       </p>
@@ -164,46 +166,64 @@ function slugify(name: string): string {
     </div>
 
     <div class="filterbar" role="search" aria-label="Filter candidates">
-      <input id="q" type="search" placeholder="Filter by candidate, party, constituency, website… — try “Starmer” or “Ynys Môn”" autocomplete="off" aria-label="Search" list="browse-constituencies" />
-      <datalist id="browse-constituencies">
-        {constituencyNamesForDatalist.map((n) => <option value={n}></option>)}
-      </datalist>
-      <label class="visually-hidden" for="status">Filter by status</label>
-      <select id="status" aria-label="Filter by status">
-        <option value="all">All statuses</option>
-        {Object.entries(statusLabels).map(([value, label]) => <option value={value}>{label}</option>)}
-      </select>
-      <label class="visually-hidden" for="change">Filter by change</label>
-      <select id="change" aria-label="Filter by what changed">
-        <option value="all">All changes</option>
-        {Object.entries(CHANGE_LABELS).map(([value, label]) => (
-          <option value={value}>{label}</option>
-        ))}
-      </select>
-      <label class="visually-hidden" for="sig">Filter by content significance</label>
-      <select id="sig" aria-label="Filter by content significance (Wayback spike)">
-        <option value="all">All content diffs ({significanceSampleN} scored)</option>
-        {Object.entries(significanceFilterLabels).map(([value, label]) => (
-          <option value={value}>
-            {label} ({significanceCounts[value] ?? 0})
-          </option>
-        ))}
-      </select>
-      <label class="visually-hidden" for="refresh">Filter by December refresh state</label>
-      <select id="refresh" aria-label="Filter by December refresh state">
-        <option value="all">All December refresh states</option>
-        <option value="changed">Changed rows ({REFRESH_TOTALS.changedRows.toLocaleString("en-GB")})</option>
-        <option value="unchanged">No recorded state change ({(REFRESH_TOTALS.subjectRows - REFRESH_TOTALS.changedRows).toLocaleString("en-GB")})</option>
-        {refreshFilterEntries.map(([value, count]) => (
-          <option value={value}>{REFRESH_CLASS_LABELS[value] ?? value} ({count.toLocaleString("en-GB")})</option>
-        ))}
-      </select>
-      <p class="evidence-refresh-filter-note">December is an operational fetch overlay: it records status, redirect and host movement without overwriting the September audit.</p>
-      <label class="visually-hidden" for="party">Filter by party</label>
-      <select id="party" aria-label="Filter by party">
-        <option value="all">All parties</option>
-        {parties.map((p) => <option value={p.toLowerCase()}>{p}</option>)}
-      </select>
+      <div class="filter-search">
+        <label for="q">Search the archive</label>
+        <input id="q" type="search" placeholder="Try “Starmer” or “Ynys Môn”" autocomplete="off" list="browse-constituencies" />
+        <datalist id="browse-constituencies">
+          {constituencyNamesForDatalist.map((n) => <option value={n}></option>)}
+        </datalist>
+      </div>
+      <span class="filter-field filter-field--primary">
+        <label for="status">Status</label>
+        <select id="status">
+          <option value="all">All statuses</option>
+          {Object.entries(statusLabels).map(([value, label]) => <option value={value}>{label}</option>)}
+        </select>
+      </span>
+      <details class="advanced-filters" id="advanced-filters">
+        <summary>More filters</summary>
+        <div class="advanced-filter-grid">
+          <span class="filter-field">
+            <label for="change">What changed</label>
+            <select id="change">
+              <option value="all">All changes</option>
+              {Object.entries(CHANGE_LABELS).map(([value, label]) => (
+                <option value={value}>{label}</option>
+              ))}
+            </select>
+          </span>
+          <span class="filter-field">
+            <label for="sig">Content comparison</label>
+            <select id="sig">
+              <option value="all">All content comparisons ({significanceSampleN} scored)</option>
+              {Object.entries(significanceFilterLabels).map(([value, label]) => (
+                <option value={value}>
+                  {label} ({significanceCounts[value] ?? 0})
+                </option>
+              ))}
+            </select>
+          </span>
+          <span class="filter-field">
+            <label for="refresh">December recheck</label>
+            <select id="refresh">
+              <option value="all">All December recheck states</option>
+              <option value="changed">Changed rows ({REFRESH_TOTALS.changedRows.toLocaleString("en-GB")})</option>
+              <option value="unchanged">No recorded state change ({(REFRESH_TOTALS.subjectRows - REFRESH_TOTALS.changedRows).toLocaleString("en-GB")})</option>
+              {refreshFilterEntries.map(([value, count]) => (
+                <option value={value}>{REFRESH_CLASS_LABELS[value] ?? value} ({count.toLocaleString("en-GB")})</option>
+              ))}
+            </select>
+          </span>
+          <span class="filter-field">
+            <label for="party">Party</label>
+            <select id="party">
+              <option value="all">All parties</option>
+              {parties.map((p) => <option value={p.toLowerCase()}>{p}</option>)}
+            </select>
+          </span>
+          <p class="evidence-refresh-filter-note">December is an operational recheck: it records status, redirect and host movement without overwriting the September audit.</p>
+        </div>
+      </details>
       <span id="count" class="count" role="status" aria-live="polite"></span>
     </div>
 
@@ -226,7 +246,7 @@ function slugify(name: string): string {
     </div>
 
     <div class="table-wrap" id="browse-results">
-      <table aria-label="Candidate ledger">
+      <table aria-label="Candidate archive">
         <thead>
           <tr><th scope="col">Candidate</th><th scope="col">Party</th><th scope="col">Election</th><th scope="col">Website</th><th scope="col">Status</th></tr>
         </thead>
@@ -285,12 +305,12 @@ function slugify(name: string): string {
         </tbody>
       </table>
       <noscript>
-        <p class="muted">Showing the first 50 of {websites.length.toLocaleString("en-GB")} websites — enable JavaScript to search and filter the full ledger.</p>
+        <p class="muted">Showing the first 50 of {websites.length.toLocaleString("en-GB")} websites — enable JavaScript to search and filter the full archive.</p>
       </noscript>
     </div>
 
     <div id="noresults" class="noresults" hidden>
-      <p><b>No matches</b><span id="noresults-query"></span> — the ledger covers {candidates.length.toLocaleString("en-GB")} candidates across {constituencies.length.toLocaleString("en-GB")} constituencies. Try a different spelling or filter.</p>
+      <p><b>No matches</b><span id="noresults-query"></span> — the archive covers {candidates.length.toLocaleString("en-GB")} candidates across {constituencies.length.toLocaleString("en-GB")} constituencies. Try a different spelling or filter.</p>
       <p id="noresults-suggest" class="muted" hidden></p>
       <div class="noresults-actions">
         <button type="button" id="clear" class="btn-primary btn-sm">Clear filters</button>
@@ -310,7 +330,7 @@ function slugify(name: string): string {
 
     <footer>
       <p>
-        <a href="/uk">← UK overview</a> · <a href="/">Home</a> · <a href="/steward">Roster digest</a> · <a href="/themes">Themes</a> · <a href="/methodology">Methodology</a> · Map: Automatic Knowledge v5 (OGL) · Data: Campaign Lab April 2025 · Democracy Club IDs · Audit 2026-09-07
+        <a href="/uk">← UK overview</a> · <a href="/">Home</a> · <a href="/steward">Website monitoring</a> · <a href="/themes">Themes</a> · <a href="/methodology">Methodology</a> · Map: Automatic Knowledge v5 (OGL) · Data: Campaign Lab April 2025 · Democracy Club IDs · Audit 2026-09-07
         · <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
       </p>
     </footer>
@@ -342,6 +362,7 @@ function slugify(name: string): string {
         const change = document.getElementById("change");
         const sig = document.getElementById("sig");
         const refresh = document.getElementById("refresh");
+        const advancedFilters = document.getElementById("advanced-filters");
         const party = document.getElementById("party");
         const count = document.getElementById("count");
         const noresults = document.getElementById("noresults");
@@ -665,13 +686,13 @@ function slugify(name: string): string {
             }
           } else if (isDefault) {
             const pctLive = Math.round((filteredLive / total) * 100);
-            const scopeNote = hydrated ? "" : " · full ledger failed to load — showing first 50";
+            const scopeNote = hydrated ? "" : " · full archive failed to load — showing first 50";
             count.textContent = `${total.toLocaleString("en-GB")} entries · ${pctLive}% responding in Sept · page ${currentPage} of ${totalPages}${scopeNote}`;
           } else {
             const pctLive = Math.round((filteredLive / total) * 100);
             const label = activeConstituency ? constituencyBySlug.get(activeConstituency)?.name ?? activeConstituency : "";
             const prefix = activeConstituency ? `${label} · ` : "";
-            const scopeNote = hydrated ? "" : " · full ledger failed to load";
+            const scopeNote = hydrated ? "" : " · full archive failed to load";
             const fuzzyNote = fuzzyFallback
               ? `No exact match for “${q.value.trim().slice(0, 40)}”. Showing names with those letters in order. `
               : "";
@@ -828,6 +849,9 @@ function slugify(name: string): string {
           if (refresh && qrefresh && VALID_REFRESH.has(qrefresh)) refresh.value = qrefresh;
           if (qc && bootConstituencies.includes(qc)) activeConstituency = qc;
           if (qq) q.value = qq.slice(0, 120);
+          if (advancedFilters instanceof HTMLDetailsElement) {
+            advancedFilters.open = Boolean(qp || qchange || qsig || qrefresh);
+          }
           if (Number.isFinite(qpage) && qpage > 1) currentPage = Math.min(qpage, 500);
 
           // virtual statuses that map to filtered views (cohort deeplinks)

@@ -57,15 +57,15 @@ Claim it* → scroll to the form. Then switch tab to **`/claim`**.
   corrections apply in the next publish cycle. Bot-blocked ≠ dead applies
   to claims too — verification is a person, not a heuristic.
 
-## Act 3 — The roster-steward digest: their network's weekly tool (4 min)
+## Act 3 — The website-monitoring digest: their network's weekly tool (4 min)
 
-**Show:** `/steward` → *Since the last snapshots* → open *Sites that died*.
+**Show:** `/steward` → *Since the last snapshots* → open *Sites that no longer resolve*.
 
-- Grouped by action needed, worst-first: died, parked/for-sale,
+- Grouped by action needed, worst-first: no longer resolving, parked/for-sale,
   surname-absent, redirected elsewhere, material content changes, claims
   that disappeared — each with its own caveat about what it cannot prove.
 - Party and constituency rollup chips deep-link straight into filtered
-  ledger views.
+  archive views.
 - **Click Export CSV** (download runs live), mention *Copy as table* for
   pasting into messages/sheets. Exports carry every row from the JSON —
   and refuse rather than truncate if data fails to load.

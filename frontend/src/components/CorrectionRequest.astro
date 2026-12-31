@@ -11,7 +11,7 @@ const { personId, personName } = Astro.props;
   <p class="muted">
     If a URL, name, or sentence on this record is wrong, send a sourced request.
     It is queued for a person to review. It does not change the audit, the April
-    scrape, the sentence comparison, or the Sepolia record.
+    scrape, the sentence comparison, or the prototype public record.
     <a href="/methodology#verified">What is verified, and what is not</a>.
   </p>
   <form id="correction-form" action="/api/corrections" method="post" data-person-id={personId} data-person-name={personName}>

@@ -1,0 +1,30 @@
+---
+// Persistent public destinations. Specialist surfaces (stewarding, watchroom,
+// morning desk) remain reachable from their contexts without becoming primary
+// public navigation.
+const links = [
+  { href: "/browse", label: "Archive" },
+  { href: "/uk", label: "Findings" },
+  { href: "/journalists", label: "Changes" },
+  { href: "/correct", label: "Corrections" },
+  { href: "/methodology", label: "Methodology" },
+  { href: "/about", label: "About" },
+];
+const rawPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+let path = rawPath;
+if (rawPath.startsWith("/candidates") || rawPath.startsWith("/cohorts")) path = "/browse";
+else if (rawPath.startsWith("/constituencies")) path = "/uk";
+else if (rawPath === "/review" || rawPath === "/claim") path = "/correct";
+const currentState = (href: string) => {
+  const inSection = path === href || (href !== "/" && path.startsWith(`${href}/`));
+  if (!inSection) return undefined;
+  const exactPage = rawPath === href || (href !== "/" && rawPath.startsWith(`${href}/`));
+  return exactPage ? "page" : "location";
+};
+---
+
+<nav class="public-nav" aria-label="Primary">
+  {links.map((link) => (
+    <a href={link.href} aria-current={currentState(link.href)}>{link.label}</a>
+  ))}
+</nav>

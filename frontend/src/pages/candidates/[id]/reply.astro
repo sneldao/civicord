@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import { ClientRouter } from "astro:transitions";
 import ClaimPairs from "../../../components/ClaimPairs.astro";
 import ClientRecordScript from "../../../components/ClientRecordScript.astro";
+import PublicNav from "../../../components/PublicNav.astro";
 import {
   AUDIT_LABEL,
   beforeAfterPairs,
@@ -48,6 +49,7 @@ const parties = [...new Set(person.websites.flatMap((site) => site.parties))];
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    <PublicNav />
     <p class="crumb">
       <a href="/">Civicord</a> · <a href={`/candidates/${person.id}`}>{person.name}</a> / <b>Reply</b>
     </p>
@@ -129,8 +131,8 @@ const parties = [...new Set(person.websites.flatMap((site) => site.parties))];
             data-follow-fingerprint={follow.fingerprint}
             data-follow-summary={follow.summary}
             aria-pressed="false"
-          >Follow</button>
-          <a class="btn-ghost btn-sm" href="/steward#following">See what you follow</a>
+          >Save on device</button>
+          <a class="btn-ghost btn-sm" href="/steward#following">See saved records</a>
         </p>
         <label for="reply-draft">Text of the suggestion</label>
         <p class="pair-actions">
@@ -146,7 +148,7 @@ const parties = [...new Set(person.websites.flatMap((site) => site.parties))];
 
     <footer>
       <p>
-        <a href={`/candidates/${person.id}`}>Back to the record</a> · <a href="/">Home</a> · <a href="/browse">Ledger</a> ·
+        <a href={`/candidates/${person.id}`}>Back to the record</a> · <a href="/">Home</a> · <a href="/browse">Archive</a> ·
         <a href="/methodology">Methodology</a> ·
         <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
       </p>

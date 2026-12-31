@@ -14,6 +14,7 @@ import { RECORD_ORIGIN } from "../lib/record-copy";
 import { formatIsoDate } from "../lib/change-feed";
 import { REFRESH_TOTALS, refreshDateLabel, refreshStatusLabel } from "../lib/refresh";
 import { slugify } from "../lib/slug";
+import PublicNav from "../components/PublicNav.astro";
 import "../styles/global.css";
 
 const { groups, sampleN, claims } = await stewardGroups();
@@ -44,27 +45,28 @@ const leadRefreshTransition = Object.entries(REFRESH_TOTALS.transitionCounts)
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Roster-care digest for people who look after candidate websites: what died, what now points at a parked domain, what changed — grouped by action needed, with CSV export."
+      content="Candidate website monitoring for people who look after a roster: what no longer resolves, what now points at a parked domain, what changed — grouped by action needed, with CSV export."
     />
-    <meta property="og:title" content="Roster digest — Civicord" />
+    <meta property="og:title" content="Website monitoring — Civicord" />
     <meta
       property="og:description"
-      content={`Sites that died, sites now parked, surname-absent pages and material content changes at the ${CHECKED_AT} audit — grouped by action needed.`}
+      content={`Sites that no longer resolve, sites now parked, surname-absent pages and material content changes at the ${CHECKED_AT} audit — grouped by action needed.`}
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Roster digest — Civicord</title>
+    <title>Website monitoring — Civicord</title>
     <ClientRouter />
   </head>
   <body class="reveal-root">
     <a class="skip-link" href="#main">Skip to content</a>
+    <PublicNav />
 
-    <p class="crumb"><a href="/">Civicord</a> · <a href="/uk">United Kingdom</a> / <b>Roster digest</b></p>
+    <p class="crumb"><a href="/">Civicord</a> · <a href="/uk">United Kingdom</a> / <b>Website monitoring</b></p>
 
     <header class="masthead">
-      <p class="hub-kicker">Utility · Roster digest</p>
-      <h1 class="wordmark">Roster digest<span class="dot">.</span></h1>
+      <p class="hub-kicker">Utility · Website monitoring</p>
+      <h1 class="wordmark">Website monitoring<span class="dot">.</span></h1>
       <p class="lede">
         For whoever is looking after a roster of campaign websites: what changed
         since the April 2025 scrape, grouped by the action it asks for.
@@ -72,10 +74,10 @@ const leadRefreshTransition = Object.entries(REFRESH_TOTALS.transitionCounts)
       <p class="muted" style="font-size:0.85rem;max-width:70ch">
         One audit pass ({checkedLabel}<span id="audit-age"></span>) over {groups.reduce((n, g) => n + g.rows.length, 0).toLocaleString("en-GB")} flagged
         websites across {needsAttention.toLocaleString("en-GB")} candidates. These are HTTP observations, not judgements — each group says
-        what it can and cannot prove. This digest rebuilds from every audit pass, so its age is the data's age.
+        what it can and cannot prove. This page rebuilds from every audit pass, so its age is the data's age.
       </p>
       <p class="tagline">
-        Prefer the whole ledger? <a href="/browse">Browse filtered views ↗</a> · <a href="/methodology">Methodology ↗</a>
+        Prefer the whole archive? <a href="/browse">Browse filtered views ↗</a> · <a href="/methodology">Methodology ↗</a>
       </p>
     </header>
 
@@ -83,7 +85,7 @@ const leadRefreshTransition = Object.entries(REFRESH_TOTALS.transitionCounts)
       <section class="content-chrono" aria-labelledby="since-title" data-reveal>
         <h2 id="since-title">Since the last snapshots</h2>
         <p>
-          This digest is the difference between the snapshots on the site: the April 2025 scrape,
+          This page is the difference between the snapshots on the site: the April 2025 scrape,
           the {checkedLabel} HTTP audit, and the {claimWhen} homepage comparison
           ({claims.compared.toLocaleString("en-GB")} records). The September audit remains the canonical basis for the groups below; the December operational refresh is a newer triage overlay, not a rewrite.
         </p>
@@ -91,7 +93,7 @@ const leadRefreshTransition = Object.entries(REFRESH_TOTALS.transitionCounts)
           <li><a href="#dg-died">{groups.find((g) => g.key === "died")?.rows.length.toLocaleString("en-GB")} sites no longer resolved</a></li>
           <li>
             <a href="#dg-parked">{claims.parkedByHost.toLocaleString("en-GB")} URLs ended on a for-sale or parked domain</a>
-            {parkedElsewhere > 0 && <> — {parkedLedger.toLocaleString("en-GB")} are in the redirected filter; {parkedElsewhere.toLocaleString("en-GB")} {parkedElsewhere === 1 ? "is" : "are"} filed under surname-absent because that ledger check wins when the surname is missing.</>}
+            {parkedElsewhere > 0 && <> — {parkedLedger.toLocaleString("en-GB")} are in the redirected filter; {parkedElsewhere.toLocaleString("en-GB")} {parkedElsewhere === 1 ? "is" : "are"} filed under surname-absent because the surname-absent rule takes precedence when the surname is missing.</>}
           </li>
           <li><a href="#dg-redirected">{groups.find((g) => g.key === "redirected")?.rows.length.toLocaleString("en-GB")} redirected elsewhere</a></li>
           <li><a href="#dg-material">{groups.find((g) => g.key === "material")?.rows.length.toLocaleString("en-GB")} material text-overlap scores</a> in a Wayback sample of {sampleN.toLocaleString("en-GB")}. Sentence text for those scores is not in the snapshot.</li>
@@ -191,7 +193,7 @@ const leadRefreshTransition = Object.entries(REFRESH_TOTALS.transitionCounts)
                         data-follow-fingerprint={r.followFingerprint}
                         data-follow-summary={r.followSummary}
                         aria-pressed="false"
-                      >Follow</button>
+                      >Save on device</button>
                     </td>
                     <td class="muted" data-label="Party">{r.party}</td>
                     <td class="muted" data-label="Seat">{r.seat}</td>
@@ -229,7 +231,7 @@ const leadRefreshTransition = Object.entries(REFRESH_TOTALS.transitionCounts)
         <summary><b>What we can’t tell you</b></summary>
         <ul>
           <li>The canonical comparison is between the April 2025 scrape, the {checkedLabel} HTTP audit, and the {claimWhen} homepage fetch. The December refresh is operational triage, not yet a weekly canonical delta.</li>
-          <li>“Died” means DNS or connection failure on the day. Temporary outages look identical to removals.</li>
+          <li>“No longer resolved” means DNS or connection failure on the day. Temporary outages look identical to removals.</li>
           <li>Redirect intent is unread: a redirect may be a legitimate move, a lapse, or a change of use. Parked detection reads the destination's domain, not the page.</li>
           <li>“Surname absent” is a heuristic — it asks for review, it does not establish repurposing.</li>
           <li>Content-change classes cover a Wayback sample ({sampleN} candidates), not the whole roster.</li>
@@ -242,7 +244,7 @@ const leadRefreshTransition = Object.entries(REFRESH_TOTALS.transitionCounts)
 
     <footer>
       <p>
-        <a href="/">Home</a> · <a href="/uk">UK overview</a> · <a href="/browse">Ledger</a> · <a href="/themes">Themes</a> · <a href="/methodology">Methodology</a> · Audit 2026-09-07
+        <a href="/">Home</a> · <a href="/uk">UK overview</a> · <a href="/browse">Archive</a> · <a href="/themes">Themes</a> · <a href="/methodology">Methodology</a> · Audit 2026-09-07
         · <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
       </p>
     </footer>
@@ -304,7 +306,7 @@ const leadRefreshTransition = Object.entries(REFRESH_TOTALS.transitionCounts)
           const dest = finalUrl ? `<div class="dg-dest">↳ ${escapeHtml(redirectHost(finalUrl))}</div>` : "";
           const noteHtml = note ? `<div class="dg-note">${escapeHtml(note)}</div>` : "";
           const sigHtml = sig ? `<span class="sig-chip sig-${escapeHtml(sig)}">${escapeHtml(sig)}</span>` : "";
-          return `<tr data-candidate="${escapeHtml(name)}" data-id="${escapeHtml(id)}" data-party="${escapeHtml(party)}" data-seat="${escapeHtml(seat)}" data-url="${escapeHtml(url)}" data-status="${escapeHtml(statusLabel(st))}" data-final="${escapeHtml(finalUrl)}" data-signal="${escapeHtml(signalLabel(signal))}" data-note="${escapeHtml(note)}"><td class="who"><a class="who-name" href="/candidates/${escapeHtml(id)}">${escapeHtml(name)}</a><button type="button" class="btn-ghost btn-sm follow-btn" data-follow-kind="candidate" data-follow-id="${escapeHtml(id)}" data-follow-name="${escapeHtml(name)}" data-follow-href="/candidates/${escapeHtml(id)}" data-follow-fingerprint="${escapeHtml(fp)}" data-follow-summary="${escapeHtml(fsummary)}" aria-pressed="false">Follow</button></td><td class="muted" data-label="Party">${escapeHtml(party)}</td><td class="muted" data-label="Seat">${escapeHtml(seat)}</td><td class="url" data-label="Website"><a class="url" href="${escapeHtml(url)}" rel="noopener noreferrer">${escapeHtml(stripUrl(url))}</a>${dest}${noteHtml}</td><td data-label="At audit"><span class="badge ${escapeHtml(st)}">${escapeHtml(statusLabel(st))}</span>${sigHtml}</td></tr>`;
+          return `<tr data-candidate="${escapeHtml(name)}" data-id="${escapeHtml(id)}" data-party="${escapeHtml(party)}" data-seat="${escapeHtml(seat)}" data-url="${escapeHtml(url)}" data-status="${escapeHtml(statusLabel(st))}" data-final="${escapeHtml(finalUrl)}" data-signal="${escapeHtml(signalLabel(signal))}" data-note="${escapeHtml(note)}"><td class="who"><a class="who-name" href="/candidates/${escapeHtml(id)}">${escapeHtml(name)}</a><button type="button" class="btn-ghost btn-sm follow-btn" data-follow-kind="candidate" data-follow-id="${escapeHtml(id)}" data-follow-name="${escapeHtml(name)}" data-follow-href="/candidates/${escapeHtml(id)}" data-follow-fingerprint="${escapeHtml(fp)}" data-follow-summary="${escapeHtml(fsummary)}" aria-pressed="false">Save on device</button></td><td class="muted" data-label="Party">${escapeHtml(party)}</td><td class="muted" data-label="Seat">${escapeHtml(seat)}</td><td class="url" data-label="Website"><a class="url" href="${escapeHtml(url)}" rel="noopener noreferrer">${escapeHtml(stripUrl(url))}</a>${dest}${noteHtml}</td><td data-label="At audit"><span class="badge ${escapeHtml(st)}">${escapeHtml(statusLabel(st))}</span>${sigHtml}</td></tr>`;
         };
         // One cached fetch feeds both hydration and the exports below:
         // export-from-JSON, never from a (possibly first-25-rows) DOM.
@@ -341,7 +343,7 @@ const leadRefreshTransition = Object.entries(REFRESH_TOTALS.transitionCounts)
           document.querySelectorAll(".follow-btn").forEach((btn) => {
             const hit = on.has(`${btn.dataset.followKind || ""}:${btn.dataset.followId || ""}`);
             btn.setAttribute("aria-pressed", hit ? "true" : "false");
-            btn.textContent = hit ? "Following" : "Follow";
+            btn.textContent = hit ? "Saved on device" : "Save on device";
           });
         };
         const hydrate = async () => {

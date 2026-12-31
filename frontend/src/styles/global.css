@@ -49,6 +49,8 @@ a:hover { text-decoration-color: var(--accent); color: var(--accent); }
 
 .muted { color: var(--muted); }
 
+.page-narrow { max-width: 46rem; }
+
 .visually-hidden {
   position: absolute;
   width: 1px; height: 1px;
@@ -406,8 +408,50 @@ details.specimens > summary:hover { color: var(--accent); }
   padding: 0.6rem 0;
   background: color-mix(in srgb, var(--paper) 94%, transparent);
 }
+.filter-search {
+  flex: 1 1 260px;
+  display: grid;
+  gap: 0.18rem;
+  min-width: min(100%, 15rem);
+}
+.filter-search > label,
+.filter-field > label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.filter-field {
+  display: grid;
+  gap: 0.18rem;
+}
+.filter-field--primary {
+  flex: 0 1 11rem;
+}
+.advanced-filters {
+  flex: 1 1 100%;
+}
+.advanced-filters summary {
+  width: max-content;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-bottom: 1.5px solid var(--accent);
+}
+.advanced-filter-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.55rem 0.8rem;
+  margin-top: 0.55rem;
+}
+.advanced-filter-grid .filter-field { flex: 1 1 13rem; }
+.advanced-filter-grid .evidence-refresh-filter-note { flex-basis: 100%; margin: 0; }
 .filterbar input[type="search"] {
-  flex: 1 1 240px;
+  width: 100%;
+  box-sizing: border-box;
   font: inherit;
   color: var(--ink);
   background: transparent;
@@ -723,6 +767,44 @@ a.url:hover { color: var(--accent); }
   border-radius: 999px; padding: 0.5rem 1rem;
 }
 .btn-ghost:hover { border-color: var(--ink); color: var(--accent); }
+
+/* Small audience-orientation search forms (/correct and /claim). */
+.hero-search {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  max-width: 42rem;
+  margin: 0.55rem 0 0.7rem;
+}
+.hero-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+  padding: 0.42rem 0.15rem;
+}
+.hero-search input:focus { outline: none; border-bottom-color: var(--accent); }
+.hero-search button {
+  flex: 0 0 auto;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.48rem 0.9rem;
+  cursor: pointer;
+}
+.hero-search button:hover { background: var(--accent); border-color: var(--accent); }
+@media (max-width: 560px) {
+  .hero-search { align-items: stretch; flex-direction: column; }
+  .hero-search button { width: max-content; }
+}
+
 .browse-hint { margin: 0.6rem 0 0; font-size: 0.78rem; }
 @media (max-width: 560px) { .search-hero { flex-direction: column; } }
 
@@ -750,6 +832,19 @@ a.url:hover { color: var(--accent); }
 .pagination .page-ellipsis { padding: 0 0.15rem; color: var(--muted); }
 .pagination .page-info { margin-left: auto; font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .pagination .page-info { width: 100%; margin-left: 0; order: 99; } }
+
+
+@media (max-width: 640px) {
+  /* Mobile archive: keep the caveat and primary filters, but do not let
+     provenance or secondary exploration tools push every result offscreen. */
+  .browse-provenance,
+  .browse-toolbar #random-browse,
+  .browse-toolbar a[href="#browse-map"],
+  .browse-toolbar .toolbar-hint {
+    display: none;
+  }
+  .browse-toolbar { margin-bottom: 0.35rem; }
+}
 
 /* Browse toolbar — delight row above the ledger */
 .browse-toolbar {
@@ -1676,6 +1771,65 @@ tbody tr.is-settling {
 .palette-trigger:hover { border-color: var(--ink); color: var(--ink); }
 
 /* Mobile essentials — bottom bar; desktop keeps floating ⌘K */
+
+/* Persistent public navigation on content pages. Mobile uses the bottom
+   essentials bar instead, so this is hidden there to avoid duplicating chrome. */
+.public-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.3rem 1rem;
+  margin: 0 0 0.45rem;
+  font-size: 0.78rem;
+}
+.public-nav a {
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.public-nav a:hover,
+.public-nav a:focus-visible,
+.public-nav a[aria-current] {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+@media (max-width: 640px) {
+  .public-nav { display: none; }
+}
+
+
+/* Public review queue: maintainer controls are available but do not dominate
+   the transparency surface. */
+.maintainer-tools {
+  margin: 0.8rem 0 0.7rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  background: rgba(255,255,255,0.42);
+  font-size: 0.84rem;
+}
+.maintainer-tools summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ink);
+}
+.maintainer-tools p { margin: 0.55rem 0 0; }
+
+/* Queue rows are publicly readable; decision controls appear only after the
+   maintainer disclosure is opened. */
+.review-actions { display: none; margin-top: 0.4rem; }
+body.maintainer-mode .review-actions { display: block; }
+
+.maintainer-tools input {
+  font: inherit;
+  width: min(100%, 18rem);
+  margin-left: 0.35rem;
+  padding: 0.25rem 0.45rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: #fff;
+}
+
 .mobile-essentials {
   display: none;
 }
@@ -1842,7 +1996,7 @@ tbody tr.is-settling {
   .filterbar select { max-width: 100%; }
 }
 
-/* ── Persona paths: roster digest (docs/personas.md) ── */
+/* ── Persona paths: website monitoring (docs/personas.md) ── */
 
 .digest-group { margin: 1.4rem 0 0; border-top: 1px solid var(--rule); padding-top: 0.6rem; }
 .digest-group > summary {
@@ -3082,15 +3236,24 @@ h3.change-kicker {
   background: var(--paper);
   box-shadow: 4px 4px 0 var(--rule);
 }
-.action-overflow-menu a {
+.action-overflow-menu a,
+.action-overflow-menu button {
+  appearance: none;
+  width: 100%;
   padding: 0.48rem 0.55rem;
+  border: 0;
   border-radius: 4px;
+  background: transparent;
   color: var(--ink);
+  font: inherit;
   font-size: 0.84rem;
   font-weight: 650;
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
 }
-.action-overflow-menu a:hover {
+.action-overflow-menu a:hover,
+.action-overflow-menu button:hover {
   background: var(--paper-deep);
   color: var(--accent);
 }

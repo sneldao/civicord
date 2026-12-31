@@ -1,6 +1,7 @@
 ---
 import { ClientRouter } from "astro:transitions";
 import MobileEssentials from "../components/MobileEssentials.astro";
+import PublicNav from "../components/PublicNav.astro";
 import "../styles/global.css";
 ---
 
@@ -8,37 +9,46 @@ import "../styles/global.css";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Review queue — corrections and record claims waiting for human review. Nothing here has been applied to any record." />
+    <meta name="description" content="Corrections and record claims waiting for human review. Nothing here has been applied to any record." />
     <meta name="robots" content="noindex" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Review queue — Civicord</title>
+    <title>Corrections and claims review — Civicord</title>
     <ClientRouter />
   </head>
   <body class="reveal-root">
     <a class="skip-link" href="#main">Skip to content</a>
+    <PublicNav />
 
     <header class="masthead">
-      <div class="masthead-top">
-        <h1 class="wordmark"><a href="/" aria-label="Civicord home">Civicord<span class="dot">.</span></a></h1>
-      </div>
-      <p class="crumb"><a href="/">Civicord</a> / <b>Review queue</b></p>
+      <p class="crumb"><a href="/">Civicord</a> / <b>Corrections and claims review</b></p>
+      <h1 class="wordmark">Corrections and claims review<span class="dot">.</span></h1>
       <p class="lede">
-        Corrections and record claims waiting for a human to review. Nothing on
-        this page has been applied — a queued request is not an edit, and a
-        decision only marks the queue. Applying an accepted correction to the
-        record is a separate maintainer act. Filed a correction from a record page?
-        It lands here — the queue and the decisions log below are public, and
-        deciding needs a maintainer token. Questions about a request? Ask via{" "}
-        <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>.
+        Correction and record-claim requests waiting for human review. Nothing
+        here has been applied to a record: a queued request is not an edit, and
+        a decision records the review rather than rewriting the audit.
+      </p>
+      <p class="muted" style="font-size:0.85rem;max-width:70ch">
+        The queue and decisions log are public. Maintainer actions require a
+        token, but reading the queue does not. To report a mistake, start with{" "}
+        <a href="/correct">correct a record</a>.
       </p>
     </header>
 
     <main id="main" tabindex="-1">
-      <p class="muted">
-        <label for="review-token">Reviewer token</label>
-        <input id="review-token" type="password" autocomplete="off" placeholder="Required to accept or reject" />
-        <span class="muted" id="review-token-hint">stored in this browser only</span>
-      </p>
+      <details class="maintainer-tools" id="maintainer-tools">
+        <summary>Maintainer sign-in</summary>
+        <p class="muted">
+          <label for="review-token">Reviewer token</label>
+          <input id="review-token" type="password" autocomplete="off" placeholder="Required to accept or reject" />
+          <span class="muted" id="review-token-hint">stored in this browser only</span>
+        </p>
+        <p class="muted">
+          Maintainer note: accepted corrections are inputs to the next publish/audit
+          cycle, never queue-side edits. An accepted claim may be followed by an ENSv2
+          delegate grant with <code>python scripts/publish/grant.py --account 0x… --key vnd.civicord.corrections</code>;
+          that key grant covers the key on every name on the resolver.
+        </p>
+      </details>
       <p class="muted" id="review-status" role="status" aria-live="polite">Loading the queue…</p>
       <section id="review-claims" aria-labelledby="claims-h" hidden>
         <h2 id="claims-h">Record claims</h2>
@@ -52,13 +62,10 @@ import "../styles/global.css";
         <h2 id="decisions-h">Decisions log</h2>
         <ol class="correction-queue" id="review-decisions-list"></ol>
         <p class="muted">
-          After accepting: an accepted correction is applied to the record in the next
-          publish/audit cycle (input to the pipeline, never a queue-side edit). An accepted claim
-          may be followed by an ENSv2 delegate grant —
-          <code>python scripts/publish/grant.py --account 0x… --key vnd.civicord.corrections</code>
-          — noting the key grant covers that key on every name on the resolver
-          (see <code>docs/claim-flow.md</code> in the repository). Accepted rows are
-          also surfaced on the candidate record page.
+          A decision records the outcome of review. Accepted corrections are applied
+          to the published record by a maintainer in a later publish cycle, never by
+          editing the queue entry itself. Accepted rows are also surfaced on the
+          candidate record page.
         </p>
       </section>
     </main>
@@ -88,6 +95,7 @@ import "../styles/global.css";
 
       function actions(li, r) {
         const wrap = document.createElement("div");
+        wrap.className = "review-actions";
         const note = document.createElement("input");
         note.type = "text";
         note.placeholder = "Reviewer note (optional, public)";
@@ -210,7 +218,7 @@ import "../styles/global.css";
             if (rows.length) {
               status.textContent = `${rows.length} request${rows.length === 1 ? "" : "s"} — ${pending} awaiting review, ${claims.length} claim${claims.length === 1 ? "" : "s"}, ${corrections.length} correction${corrections.length === 1 ? "" : "s"}.`;
             } else {
-              status.innerHTML = `The queue is empty. New here? <a href="/methodology">How review works</a> · <a href="/browse">find a record to correct</a>.`;
+              status.innerHTML = `The queue is empty. New here? <a href="/methodology">How review works</a> · <a href="/correct">how to correct a record</a>.`;
             }
           }
           if (claims.length) {
@@ -229,9 +237,19 @@ import "../styles/global.css";
         loadDecisions();
       }
 
+      const maintainerTools = document.getElementById("maintainer-tools");
+      const syncMaintainerMode = () => {
+        const open = maintainerTools instanceof HTMLDetailsElement && maintainerTools.open;
+        document.body.classList.toggle("maintainer-mode", open);
+      };
+      if (maintainerTools instanceof HTMLDetailsElement) {
+        maintainerTools.addEventListener("toggle", syncMaintainerMode);
+      }
       const tokenInput = document.getElementById("review-token");
       if (tokenInput instanceof HTMLInputElement) {
         tokenInput.value = localStorage.getItem("civicord-review-token") || "";
+        if (tokenInput.value && maintainerTools instanceof HTMLDetailsElement) maintainerTools.open = true;
+        syncMaintainerMode();
         tokenInput.addEventListener("change", () => {
           localStorage.setItem("civicord-review-token", tokenInput.value);
         });
@@ -242,7 +260,7 @@ import "../styles/global.css";
 
     <footer>
       <p>
-        <a href="/">Home</a> · <a href="/browse">Ledger</a> · <a href="/steward">Roster digest</a> · <a href="/methodology">Methodology</a> ·
+        <a href="/">Home</a> · <a href="/browse">Archive</a> · <a href="/correct">Correct a record</a> · <a href="/methodology">Methodology</a> ·
         <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
       </p>
     </footer>

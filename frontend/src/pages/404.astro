@@ -2,6 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 import CommandPalette from "../components/CommandPalette.astro";
 import MobileEssentials from "../components/MobileEssentials.astro";
+import PublicNav from "../components/PublicNav.astro";
 import ScrollReveal from "../components/ScrollReveal.astro";
 import WebMCP from "../components/WebMCP.astro";
 import "../styles/global.css";
@@ -19,6 +20,7 @@ import "../styles/global.css";
   </head>
   <body class="reveal-root miss-page">
     <a class="skip-link" href="#main">Skip to content</a>
+    <PublicNav />
 
     <header class="masthead">
       <p class="wordmark wordmark-link">
@@ -27,14 +29,14 @@ import "../styles/global.css";
       <p class="crumb"><a href="/">Civicord</a> / <b>Missing</b></p>
       <h1 class="region-title">This page isn’t in the record.</h1>
       <p class="lede">
-        Either it never was, or the link drifted. The ledger is still here — every candidate record from the April 2025 scrape, re-checked September 2026.
+        Either it never was, or the link drifted. The archive is still here — every candidate record from the April 2025 scrape, re-checked September 2026.
       </p>
     </header>
 
     <main id="main" tabindex="-1" data-reveal>
       <div class="miss-actions" role="group" aria-label="Where to go">
-        <a class="btn-primary" href="/uk">UK genesis dataset →</a>
-        <a class="btn-ghost" href="/browse">Browse the ledger</a>
+        <a class="btn-primary" href="/uk">UK findings →</a>
+        <a class="btn-ghost" href="/browse">Browse the archive</a>
         <a class="btn-ghost" href="/">Home</a>
       </div>
       <p class="muted miss-note">
@@ -45,7 +47,7 @@ import "../styles/global.css";
 
     <footer>
       <p>
-        <a href="/">Home</a> · <a href="/browse">Ledger</a> · <a href="/methodology">Methodology</a> ·
+        <a href="/">Home</a> · <a href="/browse">Archive</a> · <a href="/methodology">Methodology</a> ·
         <a href="https://github.com/sneldao/civicord">Source</a>
       </p>
     </footer>

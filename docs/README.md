@@ -12,8 +12,8 @@ history.
 | Doc | Owns |
 |---|---|
 | [architecture.md](architecture.md) | System design: data model, pipeline phases, data sources, frontend map layer, what we deliberately did not choose |
-| [experience.md](experience.md) | How surfaces are designed: the three species (hub / record / utility), composition principles, the shared kit, honesty invariants, migration ledger |
-| [cartography.md](cartography.md) | Map language: *Ledger = text, Map = picture* — halftone hex + pointillist encodes, visual encoding and a11y methods |
+| [experience.md](experience.md) | How surfaces are designed: the three species (hub / record / utility), composition principles, shared kit, honesty invariants, public wayfinding, migration ledger |
+| [cartography.md](cartography.md) | Map language: *Archive = text, Map = picture* — halftone hex + pointillist encodes, visual encoding and a11y methods |
 | [ops.md](ops.md) | How we run it (internal): Cloudflare accounts, deploys, data snapshots, ENS publish, gotchas. **Read the deploy section before any deploy** |
 
 Companion rule, stated once here: `architecture.md` owns data principles,

@@ -1,6 +1,8 @@
 ---
 import { ClientRouter } from "astro:transitions";
 import CommandPalette from "../components/CommandPalette.astro";
+import MobileEssentials from "../components/MobileEssentials.astro";
+import PublicNav from "../components/PublicNav.astro";
 import EvidenceMotion from "../components/EvidenceMotion.astro";
 import RegionPicker from "../components/RegionPicker.astro";
 import "../styles/global.css";
@@ -159,13 +161,14 @@ const description =
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    <PublicNav />
 
     <header class="masthead">
       <div class="masthead-top">
         <p class="wordmark wordmark-link">
           <a href="/" aria-label="Civicord home">Civicord<span class="dot">.</span></a>
         </p>
-        <RegionPicker current="kenya" ukMeta="genesis dataset" />
+        <RegionPicker current="kenya" ukMeta="candidate websites" />
         <nav class="hub-dock" aria-label="Board tiles">
           <button type="button" class="hub-dock-chip" data-tile="county" aria-pressed="true">County</button>
           <button type="button" class="hub-dock-chip" data-tile="register" aria-pressed="true">Register</button>
@@ -178,6 +181,11 @@ const description =
     <main id="main" tabindex="-1">
       <section class="ke-map-hero">
         <p class="hub-kicker">Kenya · 2027</p>
+        <h1 class="ke-task-title">Got a campaign link? Check it before you trust it.</h1>
+        <p class="ke-task-sub">
+          Kenya votes on 10 August 2027. Paste a campaign link or message below;
+          the check stays on this device.
+        </p>
         <div class="ke-margin-line">
           <div class="ke-margin-num">
             <b>233,211</b>
@@ -185,7 +193,7 @@ const description =
               {Array.from({ length: 47 }).map(() => <i />)}
             </span>
           </div>
-          <h1>votes separated first and second in 2022.</h1>
+          <p class="ke-margin-copy">votes separated first and second in 2022.</p>
         </div>
         <p class="ke-lede"><b>7.8 million</b> registered voters didn't vote.</p>
       </section>
@@ -249,7 +257,7 @@ const description =
       <article class="hub-tile ke-tile-county" id="ke-county-tile" aria-label="County">
         <p class="hub-kicker">County</p>
         <div class="ke-cc-empty" id="ke-county-empty">
-          <p class="ke-cc-hint">Tap the map</p>
+          <p class="ke-cc-hint">Choose a county</p>
           <select id="ke-county-select" aria-label="Find your county">
             <option value="">All 47 counties…</option>
             {counties.counties.map((c: any) => <option value={c.slug}>{c.name}</option>)}
@@ -1128,6 +1136,7 @@ const description =
     </script>
     <EvidenceMotion />
     <CommandPalette />
+    <MobileEssentials />
   </body>
 </html>
 
@@ -1156,12 +1165,27 @@ const description =
   .ke-margin-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--gone); }
   .ke-margin-dots.ke-dots-sm { grid-template-columns: repeat(10, 4px); gap: 2px; }
   .ke-margin-dots.ke-dots-sm i { width: 4px; height: 4px; }
-  .ke-margin-line h1 {
+  .ke-task-title {
+    font-family: var(--serif);
+    font-size: clamp(1.7rem, 5.6vw, 2.7rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    margin: 0.2rem 0 0.45rem;
+    max-width: 15em;
+  }
+  .ke-task-sub { margin: 0 0 0.8rem; max-width: 38rem; line-height: 1.4; }
+  .ke-margin-copy {
     font-size: clamp(1.15rem, 4.6vw, 1.6rem); font-weight: 500; line-height: 1.25;
     margin: 0; max-width: 16em; flex: 1 1 12rem;
   }
   .ke-lede { font-family: var(--serif); font-size: clamp(1.15rem, 4.4vw, 1.5rem); margin: 0.5rem 0 0; }
   .ke-lede b { color: var(--gone); font-variant-numeric: tabular-nums; }
+
+
+  @media (max-width: 899px) {
+    .hub-board { display: flex; flex-direction: column; }
+    .ke-tile-check { order: -1; }
+  }
 
   /* ── tiles: mobile stack — cards slide under the sticky map ───────── */
 
@@ -1437,7 +1461,8 @@ const description =
   @media (min-width: 1024px) {
     .hub-board { grid-template-areas: "m m c r" "m m k k" "m m a a"; }
     main { max-width: none; padding: 0 1.2rem; }
-    .ke-map-hero { display: none; }
+    .ke-map-hero { margin-top: 0.4rem; }
+    .ke-map-hero .ke-margin-line, .ke-map-hero .ke-lede { display: none; }
     .ke-tile-map { grid-area: m; position: static; height: auto; min-height: calc(100svh - 11.5rem); display: flex; flex-direction: column; border-bottom-width: 1.5px; padding: 0.55rem 0.8rem; }
     .ke-tile-county { grid-area: c; }
     .ke-tile-register { grid-area: r; }

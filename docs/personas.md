@@ -11,14 +11,14 @@ for them, and current status. Roadmap work is re-derived from this page.
 
 ## 1. Roster stewards (election-transparency staff)
 
-**Cadence:** weekly. **Status: shipped — `/steward`** (action-needed groups worst-first, CSV export; JSON-hydrated since 2026-12-14, 194KB HTML).
+**Cadence:** weekly. **Status: shipped — `/steward`, presented publicly as website monitoring** (action-needed groups worst-first, CSV export; JSON-hydrated since 2026-12-14, 194KB HTML).
 
 They look after a roster of hundreds of candidate websites (Candidate
 Central, party digital teams-in-trust, fact-checking desks). Their job is
 not to browse a ledger; it is to notice what changed and act: nudge a
-candidate, fix a record, flag a dead site. They should barely have to visit
+candidate, fix a record, flag an unreachable site. They should barely have to visit
 the site — the digest groups records by *action needed*, worst-first, with
-per-group CSV export and deep links into the filtered ledger. The experience
+per-group CSV export and deep links into the filtered archive. The experience
 is "here's your week's work," not "here's our data model." The next operational
 layer is Steward Desk/Watchroom: shared triage memory, dispositions and
 follow-ups over the same public evidence, planned in
@@ -51,6 +51,12 @@ status (queued / accepted / rejected, plain text), decisions are a public
 log with a per-record filter, and `/review` states the maintainer next
 steps including the ENSv2 delegate grant path.
 
+**Update (2026-12-31): audience separation is explicit.** `/claim` remains
+the candidate/agent ownership path. `/correct` is the public correction
+orientation for any reader; `/review` leads with public queue transparency
+and keeps maintainer sign-in collapsed. Candidate records now place evidence
+and correction/claim actions before operational diagnostics.
+
 ## 2b. Campaigners and agents (new, 2026-11-30)
 
 **Cadence:** during a campaign. **Status: building — the campaign lens on
@@ -60,10 +66,10 @@ Campaign Lab's core community: organizers and agents running digital
 campaigns in a seat. Their question: "what is the digital picture in this
 constituency?" The **campaign lens** section on every
 `/constituencies/[slug]` page answers it without any framing translation:
-party-by-party response classes, a worst-first "gone dark or suspect"
-watchlist, the biggest published-claim losses (scored sentence diffs,
+party-by-party response classes, a worst-first "unreachable or needing
+review" watchlist, the biggest published-claim losses (scored sentence diffs,
 `deleted_count` — the same number the record page shows), and a one-line
-data exit (`curl` the seat JSON, filtered ledger, per-candidate JSON).
+data exit (`curl` the seat JSON, filtered archive, per-candidate JSON).
 Copy is party-neutral on purpose: any campaign points it at any party,
 including their own — the platform stays a public good, the use is theirs.
 
@@ -75,7 +81,7 @@ The change feed is a tip line: which losing candidates' sites now serve
 gambling ads, which domains were put up for sale, which seat has lost every
 candidate site since 2024. They need the story surfaced fast and citations
 they can stand behind — every record already carries a Copy citation, and
-filtered ledger views carry a copyable permalink. The orientation page
+filtered archive views carry a copyable permalink. The orientation page
 frames the three pre-filtered leads and the worked examples. In the
 operational plan they consume triaged evidence leads and exhibit candidates,
 not the raw steward queue: [steward-desk.md](steward-desk.md).
@@ -135,7 +141,7 @@ becoming a bare quote card. Guard against that: the page must always carry
 - **The core action in the hero.** A labelled search form beside the
   headline — candidate or constituency, with accessible combobox suggestions
   (arrows, Enter, Escape) layered on a standard GET to `/browse`; exact seat
-  names open the seat, everything else filters the ledger.
+  names open the seat, everything else filters the archive.
 - **Scale as credibility.** Candidate records, distinct web addresses and
   constituencies with records under the dated audit line, plus the
   unreachable-address caveat in the same breath.

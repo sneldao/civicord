@@ -8,6 +8,7 @@ import ScrollReveal from "../components/ScrollReveal.astro";
 import WebMCP from "../components/WebMCP.astro";
 import { auditSummary, coverage } from "../lib/audit-summary";
 import { REFRESH_TOTALS, refreshDateLabel } from "../lib/refresh";
+import PublicNav from "../components/PublicNav.astro";
 import "../styles/global.css";
 import constituenciesRaw from "../data/constituencies.json";
 
@@ -48,11 +49,12 @@ const refreshChecked = refreshDateLabel();
   </head>
   <body class="reveal-root method">
     <a class="skip-link" href="#main">Skip to content</a>
+    <PublicNav />
     <p class="crumb"><a href="/">← Civicord</a> · <a href="/uk">United Kingdom</a></p>
 
     <main id="main" tabindex="-1">
     <header class="masthead">
-      <h1 class="wordmark">Method<span class="dot">.</span></h1>
+      <h1 class="wordmark">Methodology<span class="dot">.</span></h1>
       <p class="lede">What Civicord claims, where it comes from, and how you can check it yourself.</p>
     </header>
 
@@ -291,14 +293,14 @@ const refreshChecked = refreshDateLabel();
 
     <footer>
       <p>
-        <a href="/">Home</a> · <a href="/browse">Ledger</a> · <a href="/steward">Roster digest</a> · data: Campaign Lab scrape (April 2025) ·{" "}
+        <a href="/">Home</a> · <a href="/browse">Archive</a> · <a href="/steward">Website monitoring</a> · data: Campaign Lab scrape (April 2025) ·{" "}
         <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
       </p>
     </footer>
 
     <p class="toolbar-hint muted" style="text-align:center">
       Press <kbd>⌘K</kbd> to jump to any candidate, seat, or party — or try it
-      against the live data in the <a href="/browse">ledger</a>.
+      against the live data in the <a href="/browse">archive</a>.
     </p>
 
     <CommandPalette />

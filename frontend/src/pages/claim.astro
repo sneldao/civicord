@@ -8,6 +8,7 @@ import { ClientRouter } from "astro:transitions";
 import CommandPalette from "../components/CommandPalette.astro";
 import MobileEssentials from "../components/MobileEssentials.astro";
 import ScrollReveal from "../components/ScrollReveal.astro";
+import PublicNav from "../components/PublicNav.astro";
 import "../styles/global.css";
 ---
 
@@ -32,6 +33,7 @@ import "../styles/global.css";
   </head>
   <body class="reveal-root">
     <a class="skip-link" href="#main">Skip to content</a>
+    <PublicNav />
 
     <p class="crumb"><a href="/">Civicord</a> · <a href="/uk">United Kingdom</a> / <b>Claim your record</b></p>
 
@@ -50,10 +52,10 @@ import "../styles/global.css";
       </p>
     </header>
 
-    <main id="main" tabindex="-1">
+    <main id="main" class="page-narrow" tabindex="-1">
       <section class="content-chrono" aria-labelledby="find-title" data-reveal>
         <h2 id="find-title">1. Find your record</h2>
-        <p>Search the ledger for your name or your constituency:</p>
+        <p>Search the archive for your name or your constituency:</p>
         <form class="hero-search" action="/browse" method="get" role="search">
           <label class="visually-hidden" for="claim-q">Your name or constituency</label>
           <input
@@ -71,7 +73,7 @@ import "../styles/global.css";
       <section class="content-chrono" aria-labelledby="steps-title" data-reveal>
         <h2 id="steps-title">2. Claim it — three steps</h2>
         <ol>
-          <li><b>Open your record</b> and tap <b>“Is this your record? Claim it”</b>.</li>
+          <li><b>Open your record</b> and choose <b>“Is this your record? Claim it”</b>.</li>
           <li><b>Say who you are</b> — the candidate, or staff/agent working for them — and an email a reviewer can reach you at. Your email is <b>never published</b>.</li>
           <li><b>Say how a reviewer can verify it</b>, in one short sentence. Any of these works: an email address at your campaign domain, a page you control that names you, or your Democracy Club profile. For example: <i>“Email me at alex@alexsmithforparliament.org.uk — that domain is on my live campaign site.”</i></li>
         </ol>
@@ -92,17 +94,17 @@ import "../styles/global.css";
         <ul class="facts">
           <li><b>No account, password, wallet or crypto is needed</b> to read a record or to claim one.</li>
           <li><b>It is not a judgement.</b> The record shows what an automated check could see on the audit date — a missing sentence is not proof of removal, and an unchanged page is not proof of anything beyond answering.</li>
-          <li><b>Not you — or something's wrong?</b> Anyone can <a href="/browse">propose a correction</a> from a candidate record, or use the record's “Reply if this is wrong” page. A person reviews every one.</li>
+          <li><b>Not you — or something's wrong?</b> Anyone can <a href="/correct">propose a correction</a> from a candidate record, or use the record's “Reply if this is wrong” page. A person reviews every one.</li>
         </ul>
         <p class="tagline">
-          <a href="/browse">Browse the ledger ↗</a> · <a href="/methodology">How the record is made ↗</a> · <a href="/review">How claims and corrections are reviewed ↗</a>
+          <a href="/browse">Search the archive ↗</a> · <a href="/methodology">How the record is made ↗</a> · <a href="/review">How claims and corrections are reviewed ↗</a>
         </p>
       </section>
     </main>
 
     <footer>
       <p>
-        <a href="/">Home</a> · <a href="/uk">UK overview</a> · <a href="/browse">Ledger</a> · <a href="/steward">Roster digest</a> · <a href="/methodology">Methodology</a> · Audit 2026-09-07
+        <a href="/">Home</a> · <a href="/uk">UK overview</a> · <a href="/browse">Archive</a> · <a href="/steward">Website monitoring</a> · <a href="/methodology">Methodology</a> · Audit 2026-09-07
         · <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
       </p>
     </footer>

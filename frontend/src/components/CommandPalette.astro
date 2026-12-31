@@ -58,16 +58,19 @@
 
   const ACTIONS: Entry[] = [
     { kind: "Go", label: "Home — any democracy", sub: "mission and regions", href: "/" },
-    { kind: "Go", label: "United Kingdom — genesis dataset", sub: "stats, map, cohorts", href: "/uk" },
+    { kind: "Go", label: "United Kingdom — findings", sub: "stats, map, constituencies and parties", href: "/uk" },
     { kind: "Go", label: "Kenya 2027 — campaign website register", sub: "check an address, confirmed 2027 sites", href: "/kenya" },
-    { kind: "Go", label: "Browse the full ledger", sub: "2,375 records", href: "/browse" },
-    { kind: "Go", label: "Roster digest — care view", sub: "action-needed groups, CSV export", href: "/steward" },
-    { kind: "Go", label: "Theme rollup — walked-back topics", sub: "deleted vs new claims by topic", href: "/themes" },
-    { kind: "Go", label: "For journalists — the story is in the change", sub: "change feed as tip line", href: "/journalists" },
+    { kind: "Go", label: "Search the archive", sub: "2,375 candidate records", href: "/browse" },
+    { kind: "Go", label: "Correct a record", sub: "how to propose a sourced correction", href: "/correct" },
+    { kind: "Go", label: "Corrections and claims review", sub: "public queue and decisions", href: "/review" },
+    { kind: "Go", label: "Website monitoring — specialist care view", sub: "action-needed groups, CSV export", href: "/steward" },
+    { kind: "Go", label: "Theme rollup — topics absent later", sub: "absent vs new claims by topic", href: "/themes" },
+    { kind: "Go", label: "Changes — for journalists", sub: "change feed as tip line", href: "/journalists" },
     { kind: "Cohort", label: "Unreachable URLs", sub: "DNS or connection failures at the audit", href: "/cohorts/gone" },
     { kind: "Cohort", label: "Redirected URLs", sub: "destinations differed at the audit", href: "/cohorts/redirected" },
     { kind: "Cohort", label: "Responding URLs", sub: "HTTP success, not content survival", href: "/cohorts/live" },
     { kind: "Read", label: "Methodology — how we checked", sub: "sources and definitions", href: "/methodology" },
+    { kind: "Read", label: "About Civicord", sub: "scope, stewardship and limits", href: "/about" },
   ];
 
   // Subsequence match with word-start and adjacency bonuses — the same idea as
@@ -127,7 +130,7 @@
           out.push({
             kind: "Party",
             label: name,
-            sub: "filter the ledger by party",
+            sub: "filter the archive by party",
             href: `/browse?party=${encodeURIComponent(name.toLowerCase())}`,
           });
         }

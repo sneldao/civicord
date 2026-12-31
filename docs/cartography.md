@@ -1,7 +1,11 @@
 # Cartography brief — Civicord's halftone hex & pointillist map
 
 **Date:** 2026-09-10 · **Sources:** Parallel Search API (3 passes, 22 sources) + manual verification · **Status:** ready to build
-**Question:** how does Civicord show 2,375 candidate sites across 650 constituencies without reinventing cartography? Two lenses on one public register: **Ledger = text, Map = picture.** Same filters, same URL.
+**Question:** how does Civicord show 2,375 candidate sites across 650 constituencies without reinventing cartography? Two lenses on one public register: **Archive = text, Map = picture.** Same filters, same URL.
+
+Terminology update (2026-12-31): Archive is the public label for the text
+lens. `ledger.json`, `filter_ledger` and similar machine/API names remain
+unchanged for compatibility.
 
 ---
 
@@ -11,7 +15,7 @@
 
 ```
 /                  Hero pointillist (2,375 dots = UK silhouette) + 3 cohort cards + search
-/map  [ List | Map ] toggle — same filtered ledger underneath
+/map  [ List | Map ] toggle — same filtered archive underneath
 /browse?q=&party=&status=&constituency=   ← every filter is a shareable deep-link
 /constituencies/[slug]                    ← 650 new static pages (one per posts constituency)
 /candidates/[id]                          ← now shows "in Leeds Central — 2/6 sites live"
@@ -22,8 +26,8 @@ All built at `astro build` from `candidates.json` JOIN boundaries. No tile serve
 ### Four journeys (what the user feels)
 
 **Public — "what happened *here*?" (viral hook)**
-1. Lands on `/` → sees the pointillist hero: a UK silhouette *made* of 2,375 dots. Recording red = gone, paper = live. Voids where towns went dark (Humberside, Teesside), dense where London holds. Instantly: *half the dots vanished.*
-2. Types `Leeds` or taps the hero → `/constituencies/leeds-central` → halftone hex thumb + `2 of 6 sites still live`, 6 names, party chips, `p{id}.civicord.eth` for each, `See filtered ledger →`.
+1. Lands on `/` → sees the pointillist hero: a UK silhouette *made* of 2,375 dots. Recording red = gone, paper = live. Voids where towns no longer resolve (Humberside, Teesside), dense where London holds. Instantly: *half the dots vanished.*
+2. Types `Leeds` or taps the hero → `/constituencies/leeds-central` → halftone hex thumb + `2 of 6 sites still live`, 6 names, party chips, `p{id}.civicord.eth` for each, `See filtered archive →`.
 3. Clicks `Copy link` → OG image is a stipple deed they can post: `Leeds Central — 2/6 still live — civicord.eth`.
 
 **Journalist / researcher — patch reporting**

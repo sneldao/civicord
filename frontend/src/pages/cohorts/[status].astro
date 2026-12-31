@@ -4,6 +4,7 @@ import { ClientRouter } from "astro:transitions";
 import { statusCohorts, type StatusCohort } from "../../lib/cohorts";
 import CommandPalette from "../../components/CommandPalette.astro";
 import MobileEssentials from "../../components/MobileEssentials.astro";
+import PublicNav from "../../components/PublicNav.astro";
 import ScrollReveal from "../../components/ScrollReveal.astro";
 import WebMCP from "../../components/WebMCP.astro";
 import "../../styles/global.css";
@@ -54,6 +55,7 @@ const blurb: Record<StatusCohort["slug"], string> = {
   </head>
   <body class="reveal-root">
     <a class="skip-link" href="#main">Skip to content</a>
+    <PublicNav />
     <p class="crumb">
       <a href="/">Civicord</a> · <a href="/uk">United Kingdom</a> / <b>{cohort.title}</b>
     </p>
@@ -100,7 +102,7 @@ const blurb: Record<StatusCohort["slug"], string> = {
     )}
 
     <p class="cohort-cta">
-      <a href={indexLink}>Browse these sites in the full ledger ↗</a>
+      <a href={indexLink}>Browse these sites in the full archive ↗</a>
     </p>
     <p class="cohort-cta muted">
       <a href="/methodology">How the audit works ↗</a>
@@ -113,7 +115,7 @@ const blurb: Record<StatusCohort["slug"], string> = {
 
     <footer>
       <p>
-        <a href="/">Home</a> · <a href="/browse">Ledger</a> · <a href="/steward">Roster digest</a> · <a href="/methodology">Methodology</a> · {cohort.title} · <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
+        <a href="/">Home</a> · <a href="/browse">Archive</a> · <a href="/steward">Website monitoring</a> · <a href="/methodology">Methodology</a> · {cohort.title} · <a href="https://github.com/sneldao/civicord">github.com/sneldao/civicord</a>
       </p>
     </footer>
 

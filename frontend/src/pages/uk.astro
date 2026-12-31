@@ -6,6 +6,8 @@ import { cohortStats, statusCohorts } from "../lib/cohorts";
 import HalftoneHexMap from "../components/HalftoneHexMap.astro";
 import RegionPicker from "../components/RegionPicker.astro";
 import CommandPalette from "../components/CommandPalette.astro";
+import MobileEssentials from "../components/MobileEssentials.astro";
+import PublicNav from "../components/PublicNav.astro";
 import ScrollReveal from "../components/ScrollReveal.astro";
 import WebMCP from "../components/WebMCP.astro";
 import "../styles/global.css";
@@ -76,21 +78,22 @@ const randomIds = candidates.map((c) => c.id);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="UK genesis dataset: candidate-linked websites scraped April 2025, re-checked in September 2026 across distinct stored addresses, recorded under public names. Tap a seat on the hex map — the audit, parties and ledger react."
+      content="UK candidate websites scraped April 2025 and re-checked in September 2026 across distinct stored addresses. Choose a seat on the hex map; the audit, parties and archive react."
     />
-    <meta property="og:title" content="United Kingdom — Civicord genesis dataset" />
+    <meta property="og:title" content="United Kingdom findings — Civicord" />
     <meta
       property="og:description"
-      content="UK candidate-linked websites, audited and recorded. Tap a seat; verify each claim."
+      content="UK candidate-linked websites, audited and recorded. Choose a seat; verify each claim."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>United Kingdom — Civicord genesis dataset</title>
+    <title>United Kingdom findings — Civicord</title>
     <ClientRouter />
   </head>
   <body class="reveal-root">
     <a class="skip-link" href="#main">Skip to content</a>
+    <PublicNav />
     <div class="progress" aria-hidden="true"><b id="progress-bar"></b></div>
 
     <header class="masthead">
@@ -110,17 +113,17 @@ const randomIds = candidates.map((c) => c.id);
 
     <main id="main" tabindex="-1">
       <section class="uk-hero" aria-label="Audit headline">
-        <p class="hub-kicker">United Kingdom · Genesis dataset</p>
-        <div class="uk-hero-line">
-          <b class="uk-hero-num">{livePctNow}%</b>
-          <h1>of candidate records linked to a responding address in September 2026.</h1>
-        </div>
+        <p class="hub-kicker">United Kingdom · Candidate websites</p>
+        <h1 class="uk-hero-line">
+          <span class="uk-hero-num">{livePctNow}%</span>{" "}
+          <span class="uk-hero-copy">of candidate records linked to a responding address in September 2026.</span>
+        </h1>
         <p class="uk-hero-sub">
           {audited.length.toLocaleString("en-GB")} candidate records across{" "}
           {uniqueAudited.toLocaleString("en-GB")} distinct addresses ·{" "}
           {uniqueGone.toLocaleString("en-GB")} addresses unreachable. Scraped April 2025 →
           audited September 2026. A response is not proof campaign content survived.{" "}
-          <b>Tap a seat.</b>
+          <b>Choose a seat.</b>
         </p>
       </section>
 
@@ -132,7 +135,7 @@ const randomIds = candidates.map((c) => c.id);
         <article class="hub-tile uk-tile-seat" id="uk-seat-tile" aria-label="Seat">
           <p class="hub-kicker">Seat</p>
           <div id="uk-seat-empty">
-            <p class="uk-seat-hint">Tap a hex — or pick a seat.</p>
+            <p class="uk-seat-hint">Choose a hex — or pick a seat.</p>
             <select id="uk-seat-select" aria-label="Find a constituency">
               <option value="">{seatsTotal} seats…</option>
               {constituenciesForSearch.map((c) => <option value={c.slug}>{c.name}</option>)}
@@ -167,7 +170,7 @@ const randomIds = candidates.map((c) => c.id);
             <ul class="uk-seat-cands" id="uk-seat-cands" aria-label="Candidates in this seat"></ul>
             <p class="uk-seat-actions">
               <a class="btn-primary btn-sm" id="uk-seat-open" href="#">Open full record ↗</a>
-              <a class="btn-ghost btn-sm" id="uk-seat-filter" href="#">Filter the ledger</a>
+              <a class="btn-ghost btn-sm" id="uk-seat-filter" href="#">Filter the archive</a>
             </p>
           </div>
         </article>
@@ -253,9 +256,9 @@ const randomIds = candidates.map((c) => c.id);
             </datalist>
             <button type="button" id="q-go-top">Search →</button>
           </div>
-          <p class="muted uk-find-hint">Exact seat names open the seat; anything else filters the ledger.</p>
+          <p class="muted uk-find-hint">Exact seat names open the seat; anything else filters the archive.</p>
           <p class="uk-find-actions">
-            <a class="btn-primary btn-sm" href="/browse">Browse the ledger ↗</a>
+            <a class="btn-primary btn-sm" href="/browse">Browse the archive ↗</a>
             <button type="button" id="random-home-top" class="btn-ghost btn-sm">Surprise me</button>
           </p>
           <p class="uk-outcomes muted">
@@ -331,7 +334,7 @@ const randomIds = candidates.map((c) => c.id);
     <footer>
       <p>
         Data: Campaign Lab April 2025 · Democracy Club IDs · Audit 2026-09-07 ·
-        <a href="/">Home</a> · <a href="/browse">Ledger</a> · <a href="/steward">Roster digest</a> ·
+        <a href="/">Home</a> · <a href="/browse">Archive</a> · <a href="/steward">Website monitoring</a> ·
         <a href="/methodology">Methodology</a> · Code <a href="https://github.com/sneldao/civicord">AGPL-3.0</a>
       </p>
     </footer>
@@ -593,10 +596,11 @@ const randomIds = candidates.map((c) => c.id);
         font-size: clamp(2.6rem, 11vw, 4.4rem); line-height: 1; color: var(--ink);
         font-variant-numeric: tabular-nums;
       }
-      .uk-hero-line h1 {
+      .uk-hero-line {
         font-size: clamp(1.15rem, 4.6vw, 1.6rem); font-weight: 500; line-height: 1.25;
-        margin: 0; max-width: 16em; flex: 1 1 12rem;
+        margin: 0;
       }
+      .uk-hero-copy { max-width: 16em; flex: 1 1 12rem; }
       .uk-hero-sub { font-family: var(--serif); font-size: clamp(1.05rem, 3.6vw, 1.35rem); margin: 0.5rem 0 0; }
       .uk-hero-sub b { color: var(--gone); }
 
@@ -754,6 +758,7 @@ const randomIds = candidates.map((c) => c.id);
     </style>
     <ScrollReveal />
     <CommandPalette />
+    <MobileEssentials />
     <WebMCP />
   </body>
 </html>

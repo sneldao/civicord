@@ -226,7 +226,7 @@ export async function stewardGroups(): Promise<{
   });
 
   const groups = [
-    group("died", "Sites that died", "First thing to check: are these real removals or temporary outages?", died, {
+    group("died", "Sites that no longer resolve", "First thing to check: are these real removals or temporary outages?", died, {
       open: true,
       changeParam: "gone",
       caveat: `DNS or connection failures at the ${CHECKED_AT} audit — this does not prove permanent removal.`,

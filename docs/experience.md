@@ -2,7 +2,7 @@
 
 **Status:** canonical from 2026-12-30 · **Reference implementation:** `/kenya`
 **Companions:** [architecture.md](architecture.md) (data principles) ·
-[cartography.md](cartography.md) (map language: *Ledger = text, Map = picture*)
+[cartography.md](cartography.md) (map language: *Archive = text, Map = picture*)
 
 This is the standard every user-facing surface is held to. It exists so that
 new surfaces converge by construction rather than by review. When the practice
@@ -157,7 +157,36 @@ move. `kenya.astro`'s artifact tile shows the pattern.
   (`wrangler pages deploy`, see ops.md) and needs explicit approval —
   a push to `main` is not a deploy.
 
-## 9. Migration ledger
+## 9. Wayfinding, vocabulary and audience separation
+
+Public wayfinding uses one stable vocabulary. The persistent public
+navigation is **Archive**, **Findings**, **Changes**, **Corrections**,
+**Methodology** and **About**; mobile essentials are **Archive**, **Findings**,
+**Changes**, **Correct** and **Jump**. Internal names such as `ledger.json`,
+Morning Ledger, Watchroom or `filter_ledger` may remain accurate product/API
+names, but they do not compete with those labels as primary navigation.
+
+- `aria-current="page"` marks exact destinations; `aria-current="location"`
+  may mark the parent section for record, cohort, constituency and review
+  journeys.
+- Headings orient the reader in plain language. A striking statistic may be
+  visual emphasis, but the semantic heading must still say what the page is.
+- Corrections are audience-separated: `/correct` is the neutral public path,
+  `/claim` is specifically for candidates and agents, and `/review` presents
+  the public queue and decisions before maintainer tooling. Reviewer token
+  and operational instructions belong inside a maintainer disclosure.
+- Action labels must not overpromise. Browser-local storage is “Save on
+  device”, not Follow; queued requests are correction or claim requests, not
+  edits; accepted corrections are applied later by a maintainer.
+- Records put public meaning before operational machinery: before/after or
+  source evidence and correction actions come before refresh diagnostics,
+  autopsy, provenance and agent tooling. Secondary actions belong in overflow.
+- Utilities disclose complexity progressively: the archive exposes search and
+  the primary status filter first, while comparison, refresh and party filters
+  live behind a clearly labelled advanced control. Deep links may reopen that
+  control when they need it.
+
+## 10. Migration ledger
 
 | Surface | Species | Status |
 |---|---|---|
@@ -166,6 +195,7 @@ move. `kenya.astro`'s artifact tile shows the pattern.
 | `/` | routing layer | audit anatomy slimmed to a pointer strip at `/uk`; 2026-12-30 restructure — hero instrument panel removed (it competed with the exhibit for the first screen and duplicated hub figures), exhibit is now the first-screen artifact at every width, numbers+caveat live in a one-line `.audit-strip` under it, December refresh detail moved to `/steward`; 2026-12-31 broadsheet rebuild — slim nav masthead, 55:45 headline/search first screen ending in a ruled two-excerpt exhibit (`verifiedExhibit`, reviewed person-keyed selection), three serif figures with the unreachable-address caveat, four numbered task rows, trust line, collections last; dead door/persona/strip rules removed from `global.css`; deployed `1dc326ea` 2026-12-31 |
 | `/candidates/*`, `/constituencies/*` | record | migrated 2026-12-30 — species kicker in the head, serif `.record-figure` (share responding at audit), `.record-prov` provenance line on every entry (scrape + audit date + "not a live check") adjacent to its facts; verdict/entry status accents were already canonical. Also fixed a latent record bug: claim-pair columns blew past a 390px viewport (`.pair` now `minmax(0,…)` with `overflow-wrap:anywhere` on `.pair-side`) |
 | `/browse`, `/steward`, `/watch`, `/morning` | utility | assessed + aligned 2026-12-30 — no collage added (canon §2). Browse/steward gained the species kicker (`Utility · …`); watch/morning kickers prefixed `Utility ·`. All four already carried the honesty conventions (responding≠survived / operational-fetch caveats) adjacent to their data; density and workbench behaviour unchanged |
+| Cross-cutting wayfinding and corrections | cross-cutting | coherence pass 2026-12-31 — persistent `PublicNav` and mobile essentials use the public vocabulary; `/correct` added as the audience-neutral correction guide; `/review` separates public transparency from maintainer sign-in; candidate records reorder evidence/correction before operational diagnostics and move secondary actions into overflow; Browse exposes search/status first with advanced filters collapsed; Kenya opens with campaign-link checking and UK uses a semantic findings heading |
 
 **Deployed 2026-12-30** — Cloudflare Pages `86c80889.civicord.pages.dev`
 (commits `96c4d85` + `256ebde`); live-verified markers on `/uk`, candidate
