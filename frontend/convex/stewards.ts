@@ -79,14 +79,44 @@ export const upsertSteward = internalMutation({
     active: v.boolean(),
   },
   handler: async (ctx, args) => {
-    const existing = await ctx.db
+    const email = args.email.toLowerCase();
+    const forSubject = await ctx.db
       .query("stewards")
       .withIndex("by_workosUserId", (q) => q.eq("workosUserId", args.workosUserId))
       .unique();
+    const emailRows = await ctx.db
+      .query("stewards")
+      .withIndex("by_email", (q) => q.eq("email", email))
+      .collect();
+    const unboundInvites = emailRows.filter((row) => row.workosUserId === "");
+    // A first operational binding may happen before the email-claim path is
+    // fixed. If that leaves both an unbound invite and a subject-bound row,
+    // keep the subject-bound row: review history can already reference its
+    // steward id. Unbound invites are operational scaffolding, not history.
+    if (forSubject) {
+      for (const invite of unboundInvites) {
+        await ctx.db.delete(invite._id);
+      }
+    }
+    const conflictingBoundRow = emailRows.find(
+      (row) => row.workosUserId && row.workosUserId !== args.workosUserId,
+    );
+    if (!forSubject && conflictingBoundRow) {
+      throw new Error("steward email is already bound to a different WorkOS user");
+    }
+    let inviteToBind: (typeof unboundInvites)[number] | null = null;
+    if (!forSubject && unboundInvites.length) {
+      inviteToBind = unboundInvites[0] ?? null;
+      for (const duplicate of unboundInvites.slice(1)) {
+        await ctx.db.delete(duplicate._id);
+      }
+    }
+    const existing = forSubject ?? inviteToBind;
     const now = Date.now();
     if (existing) {
       await ctx.db.patch(existing._id, {
-        email: args.email,
+        workosUserId: args.workosUserId,
+        email,
         displayLabel: args.displayLabel,
         role: args.role,
         active: args.active,
@@ -96,7 +126,7 @@ export const upsertSteward = internalMutation({
     }
     const stewardId = await ctx.db.insert("stewards", {
       workosUserId: args.workosUserId,
-      email: args.email,
+      email,
       displayLabel: args.displayLabel,
       role: args.role,
       active: args.active,
