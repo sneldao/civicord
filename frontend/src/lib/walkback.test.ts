@@ -3,7 +3,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { reviewedExhibit, scopeExplanation, verifiedExhibit } from "./walkback.ts";
+import {
+  isReadableWalkback,
+  pickLeadWalkback,
+  reviewedExhibit,
+  scopeExplanation,
+  verifiedExhibit,
+} from "./walkback.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const claims = JSON.parse(readFileSync(path.join(here, "../data/claim_diffs.json"), "utf8"));
@@ -77,4 +83,50 @@ test("a second record sharing the source URL rejects the exhibit", () => {
 test("no matching diff row means no exhibit", () => {
   assert.equal(verifiedExhibit({ byPerson: {} }, people), null);
   assert.equal(verifiedExhibit({}, people), null);
+});
+
+test("discovery picker quotes stored text and never infers ambiguous metadata", () => {
+  assert.equal(
+    isReadableWalkback(
+      "As your MP I will champion council housing as I have always done, and put the community at its heart.",
+    ),
+    true,
+  );
+  const claims = {
+    byPerson: {
+      "20": {
+        name: "Later",
+        url: "https://later.example",
+        checked_at: "2026-09-21",
+        scope_note: "april site-wide vs recrawl homepage",
+        deleted: [
+          {
+            text: "If elected I will fund the local clinic, keep the library open, and publish a surgery diary every month.",
+            topics: ["nhs"],
+          },
+        ],
+      },
+      "3": {
+        name: "Earlier",
+        url: "https://earlier.example",
+        checked_at: "2026-09-21",
+        scope_note: "april site-wide vs recrawl homepage",
+        deleted: [
+          {
+            text: "As your MP I will keep the weekly surgery, answer casework in public, and report the constituency grants.",
+            topics: ["democracy"],
+          },
+        ],
+      },
+    },
+  };
+  const people = [
+    { id: "20", websites: [{ parties: ["Labour Party"], posts: ["Later Seat"] }] },
+    { id: "3", websites: [{ parties: ["Green Party", "Independent"], posts: ["Earlier Seat", "Other Seat"] }] },
+  ];
+  const lead = pickLeadWalkback(claims, people);
+  assert.equal(lead?.personId, "3");
+  assert.equal(lead?.party, "");
+  assert.equal(lead?.seat, "");
+  assert.equal(lead?.text.includes("weekly surgery"), true);
 });
